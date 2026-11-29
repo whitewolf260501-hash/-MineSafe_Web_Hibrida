@@ -1,0 +1,80 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="https://minesafe.example/documentacion">
+  <bpmn:process id="Process_1" name="Operador de terreno" isExecutable="false">
+    <bpmn:startEvent id="Start" name="Inicio" />
+    <bpmn:task id="Access" name="Acceso y cuenta" />
+    <bpmn:exclusiveGateway id="Choose" name="Seleccionar opción" />
+    <bpmn:exclusiveGateway id="Merge" name="Finalizar consulta" />
+    <bpmn:endEvent id="End" name="Fin" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start" targetRef="Access" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Access" targetRef="Choose" />
+    <bpmn:task id="Task_1" name="Consulta de lecturas" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Choose" targetRef="Task_1" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_1" targetRef="Merge" />
+    <bpmn:task id="Task_2" name="Consulta de alertas" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Choose" targetRef="Task_2" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_2" targetRef="Merge" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Merge" targetRef="End" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Process_1">
+      <bpmndi:BPMNShape id="Shape_Start" bpmnElement="Start">
+        <dc:Bounds x="30" y="112.0" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Access" bpmnElement="Access">
+        <dc:Bounds x="100" y="95.0" width="145" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Choose" bpmnElement="Choose">
+        <dc:Bounds x="285" y="105.0" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Merge" bpmnElement="Merge">
+        <dc:Bounds x="650" y="105.0" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End" bpmnElement="End">
+        <dc:Bounds x="750" y="112.0" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_1" bpmnElement="Flow_1">
+        <di:waypoint x="66" y="130.0" />
+        <di:waypoint x="100" y="130.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_2" bpmnElement="Flow_2">
+        <di:waypoint x="245" y="130.0" />
+        <di:waypoint x="285" y="130.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Shape_Task_1" bpmnElement="Task_1">
+        <dc:Bounds x="420" y="45" width="160" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_3" bpmnElement="Flow_3">
+        <di:waypoint x="335" y="130.0" />
+        <di:waypoint x="365" y="130.0" />
+        <di:waypoint x="365" y="80" />
+        <di:waypoint x="420" y="80" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_4" bpmnElement="Flow_4">
+        <di:waypoint x="580" y="80" />
+        <di:waypoint x="620" y="80" />
+        <di:waypoint x="620" y="130.0" />
+        <di:waypoint x="650" y="130.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Shape_Task_2" bpmnElement="Task_2">
+        <dc:Bounds x="420" y="145" width="160" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_5" bpmnElement="Flow_5">
+        <di:waypoint x="335" y="130.0" />
+        <di:waypoint x="365" y="130.0" />
+        <di:waypoint x="365" y="180" />
+        <di:waypoint x="420" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_6" bpmnElement="Flow_6">
+        <di:waypoint x="580" y="180" />
+        <di:waypoint x="620" y="180" />
+        <di:waypoint x="620" y="130.0" />
+        <di:waypoint x="650" y="130.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_7" bpmnElement="Flow_7">
+        <di:waypoint x="700" y="130.0" />
+        <di:waypoint x="750" y="130.0" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,1 @@
+Modelos BPMN 2.0 conceptuales, no ejecutables, derivados de los apartados 8 de los manuales MU-01 a MU-05. Las ramas representan selección de funcionalidades, no secuencias de operación ni autorización efectiva. No verificados contra el video; requieren revisión en un modelador BPMN y aprobación del equipo. No constituyen protocolos de emergencia.

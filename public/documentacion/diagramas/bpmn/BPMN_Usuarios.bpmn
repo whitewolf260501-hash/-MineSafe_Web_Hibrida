@@ -1,0 +1,134 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="https://minesafe.example/documentacion">
+  <bpmn:process id="Process_1" name="Acceso a MineSafe por perfil" isExecutable="false">
+    <bpmn:startEvent id="Start" name="Inicio" />
+    <bpmn:task id="Access" name="Acceder a plataforma" />
+    <bpmn:exclusiveGateway id="Choose" name="Seleccionar opción" />
+    <bpmn:exclusiveGateway id="Merge" name="Finalizar consulta" />
+    <bpmn:endEvent id="End" name="Fin" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start" targetRef="Access" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Access" targetRef="Choose" />
+    <bpmn:task id="Task_1" name="Operador de terreno" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Choose" targetRef="Task_1" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_1" targetRef="Merge" />
+    <bpmn:task id="Task_2" name="Supervisor de operaciones" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Choose" targetRef="Task_2" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_2" targetRef="Merge" />
+    <bpmn:task id="Task_3" name="Administrador de empresa" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Choose" targetRef="Task_3" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_3" targetRef="Merge" />
+    <bpmn:task id="Task_4" name="Admin corporativo MineSafe" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Choose" targetRef="Task_4" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_4" targetRef="Merge" />
+    <bpmn:task id="Task_5" name="Superadministrador" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Choose" targetRef="Task_5" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Task_5" targetRef="Merge" />
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Merge" targetRef="End" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Process_1">
+      <bpmndi:BPMNShape id="Shape_Start" bpmnElement="Start">
+        <dc:Bounds x="30" y="262.0" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Access" bpmnElement="Access">
+        <dc:Bounds x="100" y="245.0" width="145" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Choose" bpmnElement="Choose">
+        <dc:Bounds x="285" y="255.0" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Merge" bpmnElement="Merge">
+        <dc:Bounds x="650" y="255.0" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End" bpmnElement="End">
+        <dc:Bounds x="750" y="262.0" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_1" bpmnElement="Flow_1">
+        <di:waypoint x="66" y="280.0" />
+        <di:waypoint x="100" y="280.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_2" bpmnElement="Flow_2">
+        <di:waypoint x="245" y="280.0" />
+        <di:waypoint x="285" y="280.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Shape_Task_1" bpmnElement="Task_1">
+        <dc:Bounds x="420" y="45" width="160" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_3" bpmnElement="Flow_3">
+        <di:waypoint x="335" y="280.0" />
+        <di:waypoint x="365" y="280.0" />
+        <di:waypoint x="365" y="80" />
+        <di:waypoint x="420" y="80" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_4" bpmnElement="Flow_4">
+        <di:waypoint x="580" y="80" />
+        <di:waypoint x="620" y="80" />
+        <di:waypoint x="620" y="280.0" />
+        <di:waypoint x="650" y="280.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Shape_Task_2" bpmnElement="Task_2">
+        <dc:Bounds x="420" y="145" width="160" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_5" bpmnElement="Flow_5">
+        <di:waypoint x="335" y="280.0" />
+        <di:waypoint x="365" y="280.0" />
+        <di:waypoint x="365" y="180" />
+        <di:waypoint x="420" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_6" bpmnElement="Flow_6">
+        <di:waypoint x="580" y="180" />
+        <di:waypoint x="620" y="180" />
+        <di:waypoint x="620" y="280.0" />
+        <di:waypoint x="650" y="280.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Shape_Task_3" bpmnElement="Task_3">
+        <dc:Bounds x="420" y="245" width="160" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_7" bpmnElement="Flow_7">
+        <di:waypoint x="335" y="280.0" />
+        <di:waypoint x="365" y="280.0" />
+        <di:waypoint x="365" y="280" />
+        <di:waypoint x="420" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_8" bpmnElement="Flow_8">
+        <di:waypoint x="580" y="280" />
+        <di:waypoint x="620" y="280" />
+        <di:waypoint x="620" y="280.0" />
+        <di:waypoint x="650" y="280.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Shape_Task_4" bpmnElement="Task_4">
+        <dc:Bounds x="420" y="345" width="160" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_9" bpmnElement="Flow_9">
+        <di:waypoint x="335" y="280.0" />
+        <di:waypoint x="365" y="280.0" />
+        <di:waypoint x="365" y="380" />
+        <di:waypoint x="420" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_10" bpmnElement="Flow_10">
+        <di:waypoint x="580" y="380" />
+        <di:waypoint x="620" y="380" />
+        <di:waypoint x="620" y="280.0" />
+        <di:waypoint x="650" y="280.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Shape_Task_5" bpmnElement="Task_5">
+        <dc:Bounds x="420" y="445" width="160" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_11" bpmnElement="Flow_11">
+        <di:waypoint x="335" y="280.0" />
+        <di:waypoint x="365" y="280.0" />
+        <di:waypoint x="365" y="480" />
+        <di:waypoint x="420" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_12" bpmnElement="Flow_12">
+        <di:waypoint x="580" y="480" />
+        <di:waypoint x="620" y="480" />
+        <di:waypoint x="620" y="280.0" />
+        <di:waypoint x="650" y="280.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_13" bpmnElement="Flow_13">
+        <di:waypoint x="700" y="280.0" />
+        <di:waypoint x="750" y="280.0" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

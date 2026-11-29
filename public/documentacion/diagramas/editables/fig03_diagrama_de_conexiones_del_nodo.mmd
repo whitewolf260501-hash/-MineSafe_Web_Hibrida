@@ -1,0 +1,20 @@
+flowchart LR
+  classDef pins fill:#e3f2fd,stroke:#1565c0,color:#000
+  classDef unk fill:#fff3e0,stroke:#ef6c00,stroke-dasharray:5 3,color:#000
+
+  ESP["ESP32-DevKitC-32<br/>30 pines, CH340C, USB-C<br/>placa de expansión HW-394"]:::pins
+
+  MQ["Sensor de gas MQ-2<br/>salida analógica"]:::pins -->|"GPIO 34"| ESP
+  PO["Polvo Open-Smart PM2.5<br/>salida analógica"]:::pins -->|"salida a GPIO 35"| ESP
+  ESP -->|"LED del sensor: GPIO 33"| PO
+  DH["DHT11"]:::pins -->|"GPIO 22"| ESP
+  BT["Botones"]:::pins -->|"GPIO 0 y GPIO 4"| ESP
+
+  ESP -->|"DIN GPIO 21, CLK GPIO 19, CS GPIO 17"| MX["Matriz LED<br/>4 módulos MAX7219 (8×32)"]:::pins
+  ESP -->|"I2S: BCLK GPIO 25, LRC GPIO 12, DIN GPIO 27"| AMP["Amplificador MAX98357"]:::pins
+  AMP --> SPK["Parlante"]:::pins
+  ESP -->|"SPI, pines por confirmar"| TFT["Pantalla TFT ST7789V 2 pulgadas"]:::unk
+
+  PWR["Cargador USB 5 V enchufado a 220 V"]:::pins --> ESP
+
+  NOTA["Diagrama de conexiones según el firmware.<br/>No es un plano eléctrico: no muestra<br/>niveles de tensión ni componentes pasivos."]:::unk

@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="770" viewBox="0 0 1400 770" font-family="Arial, Helvetica, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<defs><marker id="ak" markerWidth="14" markerHeight="12" refX="13" refY="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L14,6 L0,12 z" fill="#333"/></marker><marker id="ab" markerWidth="14" markerHeight="12" refX="13" refY="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L14,6 L0,12 z" fill="#2f6fb7"/></marker><marker id="ao" markerWidth="14" markerHeight="12" refX="13" refY="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L14,6 L0,12 z" fill="#e07b24"/></marker><marker id="ag" markerWidth="14" markerHeight="12" refX="13" refY="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L14,6 L0,12 z" fill="#3b8c4a"/></marker><marker id="ap" markerWidth="14" markerHeight="12" refX="13" refY="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L14,6 L0,12 z" fill="#7d4ea0"/></marker><marker id="ar" markerWidth="14" markerHeight="12" refX="13" refY="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L14,6 L0,12 z" fill="#c0504d"/></marker><marker id="ow" markerWidth="15" markerHeight="13" refX="14" refY="6.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L14,6.5 L0,13 z" fill="#fff" stroke="#333" stroke-width="1.5"/></marker></defs>
+<rect width="1400" height="770" fill="#fff"/>
+<rect x="405" y="18" width="980" height="86" rx="0" fill="#eef1f5" stroke="#999" stroke-width="1.2"/>
+<polyline points="405,58 1385,58" fill="none" stroke="#999" stroke-width="1.2"/>
+<text x="549.1176470588235" y="45.0" font-size="20" text-anchor="middle" fill="#111" font-weight="bold">2025</text>
+<text x="1039.1176470588234" y="45.0" font-size="20" text-anchor="middle" fill="#111" font-weight="bold">2026</text>
+<polyline points="693.2352941176471,18 693.2352941176471,58" fill="none" stroke="#999" stroke-width="1.6"/>
+<text x="433.8235294117647" y="87.7" font-size="19" text-anchor="middle" fill="#111" font-weight="bold">Ago</text>
+<polyline points="405.0,58 405.0,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<text x="491.4705882352941" y="87.7" font-size="19" text-anchor="middle" fill="#111" font-weight="bold">Sep</text>
+<polyline points="462.6470588235294,58 462.6470588235294,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<text x="549.1176470588235" y="87.7" font-size="19" text-anchor="middle" fill="#111" font-weight="bold">Oct</text>
+<polyline points="520.2941176470588,58 520.2941176470588,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<text x="606.764705882353" y="87.7" font-size="19" text-anchor="middle" fill="#111" font-weight="bold">Nov</text>
+<polyline points="577.9411764705883,58 577.9411764705883,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<text x="664.4117647058824" y="87.7" font-size="19" text-anchor="middle" fill="#111" font-weight="bold">Dic</text>
+<polyline points="635.5882352941177,58 635.5882352941177,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<text x="722.0588235294118" y="87.7" font-size="19" text-anchor="middle" fill="#111" font-weight="bold">Ene</text>
+<polyline points="693.2352941176471,58 693.2352941176471,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<text x="779.7058823529412" y="87.7" font-size="19" text-anchor="middle" fill="#111" font-weight="bold">Feb</text>
+<polyline points="750.8823529411765,58 750.8823529411765,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<text x="837.3529411764706" y="87.7" font-size="19" text-anchor="middle" fill="#111" font-weight="bold">Mar</text>
+<polyline points="808.5294117647059,58 808.5294117647059,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<text x="895.0000000000001" y="87.7" font-size="19" text-anchor="middle" fill="#111" font-weight="bold">Abr</text>
+<polyline points="866.1764705882354,58 866.1764705882354,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<text x="952.6470588235295" y="87.7" font-size="19" text-anchor="middle" fill="#111" font-weight="bold">May</text>
+<polyline points="923.8235294117648,58 923.8235294117648,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<text x="1010.2941176470589" y="87.7" font-size="19" text-anchor="middle" fill="#111" font-weight="bold">Jun</text>
+<polyline points="981.4705882352941,58 981.4705882352941,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<text x="1067.941176470588" y="87.7" font-size="19" text-anchor="middle" fill="#111" font-weight="bold">Jul</text>
+<polyline points="1039.1176470588234,58 1039.1176470588234,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<text x="1125.5882352941176" y="87.7" font-size="19" text-anchor="middle" fill="#111" font-weight="bold">Ago</text>
+<polyline points="1096.764705882353,58 1096.764705882353,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<text x="1183.235294117647" y="87.7" font-size="19" text-anchor="middle" fill="#111" font-weight="bold">Sep</text>
+<polyline points="1154.4117647058824,58 1154.4117647058824,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<text x="1240.8823529411764" y="87.7" font-size="19" text-anchor="middle" fill="#111" font-weight="bold">Oct</text>
+<polyline points="1212.0588235294117,58 1212.0588235294117,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<text x="1298.5294117647059" y="87.7" font-size="19" text-anchor="middle" fill="#111" font-weight="bold">Nov</text>
+<polyline points="1269.7058823529412,58 1269.7058823529412,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<text x="1356.1764705882354" y="87.7" font-size="19" text-anchor="middle" fill="#111" font-weight="bold">Dic</text>
+<polyline points="1327.3529411764707,58 1327.3529411764707,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<polyline points="1385,58 1385,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<rect x="8" y="112" width="1377" height="44" rx="0" fill="#f6f7f9" stroke="none" stroke-width="0"/>
+<text x="18" y="141.0" font-size="20" text-anchor="start" fill="#111">I1 Problema y requerimientos</text>
+<rect x="407.0" y="120" width="111.29411764705883" height="28" rx="5" fill="#dbe8f7" stroke="#2f6fb7" stroke-width="2"/>
+<text x="18" y="185.0" font-size="20" text-anchor="start" fill="#111">I2 Diseño y base web</text>
+<rect x="522.2941176470588" y="164" width="53.64705882352941" height="28" rx="5" fill="#dbe8f7" stroke="#2f6fb7" stroke-width="2"/>
+<rect x="8" y="200" width="1377" height="44" rx="0" fill="#f6f7f9" stroke="none" stroke-width="0"/>
+<text x="18" y="229.0" font-size="20" text-anchor="start" fill="#111">I3 Sensores en banco y documentación</text>
+<rect x="579.9411764705883" y="208" width="111.29411764705883" height="28" rx="5" fill="#dbe8f7" stroke="#2f6fb7" stroke-width="2"/>
+<text x="18" y="273.0" font-size="20" text-anchor="start" fill="#111">Receso de verano</text>
+<rect x="695.2352941176471" y="252" width="111.29411764705883" height="28" rx="5" fill="#eeeeee" stroke="#888" stroke-width="2"/>
+<rect x="8" y="288" width="1377" height="44" rx="0" fill="#f6f7f9" stroke="none" stroke-width="0"/>
+<text x="18" y="317.0" font-size="20" text-anchor="start" fill="#111">I4 Firebase, sesión y roles</text>
+<rect x="810.5294117647059" y="296" width="53.64705882352941" height="28" rx="5" fill="#dcefdc" stroke="#3b8c4a" stroke-width="2"/>
+<text x="18" y="361.0" font-size="20" text-anchor="start" fill="#111">I5 Firmware del nodo</text>
+<rect x="868.1764705882354" y="340" width="53.64705882352941" height="28" rx="5" fill="#dcefdc" stroke="#3b8c4a" stroke-width="2"/>
+<rect x="8" y="376" width="1377" height="44" rx="0" fill="#f6f7f9" stroke="none" stroke-width="0"/>
+<text x="18" y="405.0" font-size="20" text-anchor="start" fill="#111">I6 Gateway y nube</text>
+<rect x="925.8235294117648" y="384" width="53.64705882352941" height="28" rx="5" fill="#dcefdc" stroke="#3b8c4a" stroke-width="2"/>
+<text x="18" y="449.0" font-size="20" text-anchor="start" fill="#111">I7 Panel, alertas e historial</text>
+<rect x="983.4705882352941" y="428" width="93.99999999999996" height="28" rx="5" fill="#dcefdc" stroke="#3b8c4a" stroke-width="2"/>
+<rect x="8" y="464" width="1377" height="44" rx="0" fill="#f6f7f9" stroke="none" stroke-width="0"/>
+<text x="18" y="493.0" font-size="20" text-anchor="start" fill="#111">Receso de invierno</text>
+<rect x="1081.4705882352941" y="472" width="70.94117647058827" height="28" rx="5" fill="#eeeeee" stroke="#888" stroke-width="2"/>
+<text x="18" y="537.0" font-size="20" text-anchor="start" fill="#111">I8 Consolidación y formulación</text>
+<rect x="1156.4117647058824" y="516" width="53.64705882352941" height="28" rx="5" fill="#fdebc8" stroke="#c98a1a" stroke-width="2"/>
+<rect x="8" y="552" width="1377" height="44" rx="0" fill="#f6f7f9" stroke="none" stroke-width="0"/>
+<text x="18" y="581.0" font-size="20" text-anchor="start" fill="#111">I9 Reformulación y modelo MaaS</text>
+<rect x="1214.0588235294117" y="560" width="53.64705882352941" height="28" rx="5" fill="#fdebc8" stroke="#c98a1a" stroke-width="2"/>
+<text x="18" y="625.0" font-size="20" text-anchor="start" fill="#111">I10 Pruebas, informe y defensa</text>
+<rect x="1271.7058823529412" y="604" width="76.7058823529411" height="28" rx="5" fill="#fdebc8" stroke="#c98a1a" stroke-width="2"/>
+<polyline points="405.0,104 405.0,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<polyline points="462.6470588235294,104 462.6470588235294,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<polyline points="520.2941176470588,104 520.2941176470588,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<polyline points="577.9411764705883,104 577.9411764705883,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<polyline points="635.5882352941177,104 635.5882352941177,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<polyline points="693.2352941176471,104 693.2352941176471,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<polyline points="750.8823529411765,104 750.8823529411765,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<polyline points="808.5294117647059,104 808.5294117647059,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<polyline points="866.1764705882354,104 866.1764705882354,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<polyline points="923.8235294117648,104 923.8235294117648,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<polyline points="981.4705882352941,104 981.4705882352941,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<polyline points="1039.1176470588234,104 1039.1176470588234,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<polyline points="1096.764705882353,104 1096.764705882353,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<polyline points="1154.4117647058824,104 1154.4117647058824,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<polyline points="1212.0588235294117,104 1212.0588235294117,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<polyline points="1269.7058823529412,104 1269.7058823529412,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<polyline points="1327.3529411764707,104 1327.3529411764707,640" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>
+<polyline points="1181.3137254901962,104 1181.3137254901962,654" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="6,5"/>
+<path d="M1181.3137254901962,652 l9,10 l-9,10 l-9,-10 z" fill="#c0392b"/>
+<text x="1181.3137254901962" y="692.6" font-size="19" text-anchor="middle" fill="#c0392b" font-weight="bold">1</text>
+<polyline points="1273.549019607843,104 1273.549019607843,654" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="6,5"/>
+<path d="M1273.549019607843,652 l9,10 l-9,10 l-9,-10 z" fill="#c0392b"/>
+<text x="1273.549019607843" y="692.6" font-size="19" text-anchor="middle" fill="#c0392b" font-weight="bold">2</text>
+<polyline points="1300.450980392157,104 1300.450980392157,654" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="6,5"/>
+<path d="M1300.450980392157,652 l9,10 l-9,10 l-9,-10 z" fill="#c0392b"/>
+<text x="1300.450980392157" y="692.6" font-size="19" text-anchor="middle" fill="#c0392b" font-weight="bold">3</text>
+<polyline points="1327.3529411764707,104 1327.3529411764707,654" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="6,5"/>
+<path d="M1327.3529411764707,652 l9,10 l-9,10 l-9,-10 z" fill="#c0392b"/>
+<text x="1327.3529411764707" y="692.6" font-size="19" text-anchor="middle" fill="#c0392b" font-weight="bold">4</text>
+<polyline points="1342.7254901960785,104 1342.7254901960785,654" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="6,5"/>
+<path d="M1342.7254901960785,652 l9,10 l-9,10 l-9,-10 z" fill="#c0392b"/>
+<text x="1342.7254901960785" y="692.6" font-size="19" text-anchor="middle" fill="#c0392b" font-weight="bold">5</text>
+<text x="18" y="742.0" font-size="20" text-anchor="start" fill="#c0392b">Hitos de 2026: 1 = ES1 (15-09) · 2 = ES2 (03-11) · 3 = ES3 (17-11) · 4 = entrega del informe final (01-12) · 5 = defensa (09-12)</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo2OGJkYjc0MS0xZTFiLTRkNjItYTlmZi02M2VhYTRlYmIyZjkAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaDDp/OIzWUcsPHq96vnNo9YAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpmY2EwNDVhNy01OWRjLTQ5NjQtYjVkOC03NjBiMjY4ZWU4NjNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoLGTxDhEIMkEzoztfE7uIRAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg0YtnDCM92dhlXasKHt3iE75QrH+YL5agOgJeQkac5v2kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaL2nhGQrHjaCbtXDIsP9XUsAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIKFk5MtDS9EWRazsjf0U/mwAS8koADSNEut1s8aPgRFDZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GTN8Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjY4YmRiNzQxLTFlMWItNGQ2Mi1hOWZmLTYzZWFhNGViYjJmOS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmYzMGI1MTY1LTA0MjctNDYzZC04Y2U5LTk1ZmUwMWQ1ZWEzOXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDRi2cMIz3Z2GVdqwoe3eITvlCsf5gvlqA6Al5CRpzm/aJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg4xAsmouHWQiiSApmjwn244UKNm03vxP1WXgGGndUQTmiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggapzPqPV8786z74gzWhKqCHCzS4BL6sBaepEuZkMdall0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQIK8nv5lfYybrJ+iI8fNP1hQFQapY08r1FgoPWdrPNNcOw022+YPfiwYKPihyyJ22/0d9n0vkeKRPZv33Zs0tso=</c2pa:manifest></metadata></svg>

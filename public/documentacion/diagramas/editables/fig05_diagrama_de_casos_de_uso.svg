@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1640" viewBox="0 0 1000 1640" font-family="Arial, Helvetica, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<defs><marker id="ak" markerWidth="14" markerHeight="12" refX="13" refY="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L14,6 L0,12 z" fill="#333"/></marker><marker id="ab" markerWidth="14" markerHeight="12" refX="13" refY="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L14,6 L0,12 z" fill="#2f6fb7"/></marker><marker id="ao" markerWidth="14" markerHeight="12" refX="13" refY="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L14,6 L0,12 z" fill="#e07b24"/></marker><marker id="ag" markerWidth="14" markerHeight="12" refX="13" refY="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L14,6 L0,12 z" fill="#3b8c4a"/></marker><marker id="ap" markerWidth="14" markerHeight="12" refX="13" refY="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L14,6 L0,12 z" fill="#7d4ea0"/></marker><marker id="ar" markerWidth="14" markerHeight="12" refX="13" refY="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L14,6 L0,12 z" fill="#c0504d"/></marker><marker id="ow" markerWidth="15" markerHeight="13" refX="14" refY="6.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L14,6.5 L0,13 z" fill="#fff" stroke="#333" stroke-width="1.5"/></marker></defs>
+<rect width="1000" height="1640" fill="#fff"/>
+<rect x="232" y="70" width="736" height="1473" rx="12" fill="#f7f7f7" stroke="#666" stroke-width="2"/>
+<text x="600" y="110.8" font-size="25" text-anchor="middle" fill="#333" font-weight="bold">Sistema MineSafe (nodo, gateway, web y Firebase)</text>
+<polyline points="162,255 430.9606078720776,199.73412167012103" fill="none" stroke="#444" stroke-width="1.8"/>
+<polyline points="162,255 374.9391273578193,268.6125469543811" fill="none" stroke="#444" stroke-width="1.8"/>
+<polyline points="162,255 473.56166856336176,358.8538895211206" fill="none" stroke="#444" stroke-width="1.8"/>
+<polyline points="162,609 430.9606078720776,553.734121670121" fill="none" stroke="#444" stroke-width="1.8"/>
+<polyline points="162,609 374.9391273578193,622.6125469543812" fill="none" stroke="#444" stroke-width="1.8"/>
+<polyline points="162,609 473.56166856336176,712.8538895211205" fill="none" stroke="#444" stroke-width="1.8"/>
+<polyline points="162,963 430.9606078720776,907.734121670121" fill="none" stroke="#444" stroke-width="1.8"/>
+<polyline points="162,963 374.9391273578193,976.6125469543812" fill="none" stroke="#444" stroke-width="1.8"/>
+<polyline points="162,963 473.56166856336176,1066.8538895211207" fill="none" stroke="#444" stroke-width="1.8"/>
+<polyline points="162,1258.0 377.0136482204416,1242.7821390528911" fill="none" stroke="#444" stroke-width="1.8"/>
+<polyline points="162,1258.0 428.2215760725018,1310.8796281239902" fill="none" stroke="#444" stroke-width="1.8"/>
+<polyline points="162,1508.0 388.3801505686297,1484.741765352538" fill="none" stroke="#444" stroke-width="1.8"/>
+<polyline points="130,553 130,425" fill="none" stroke="#222" stroke-width="2.4"/>
+<polygon points="130,399 115,425 145,425" fill="#fff" stroke="#222" stroke-width="2.4"/>
+<polyline points="130,907 130,779" fill="none" stroke="#222" stroke-width="2.4"/>
+<polygon points="130,753 115,779 145,779" fill="#fff" stroke="#222" stroke-width="2.4"/>
+<polyline points="130,1202.0 130,1133" fill="none" stroke="#222" stroke-width="2.4"/>
+<polygon points="130,1107 115,1133 145,1133" fill="#fff" stroke="#222" stroke-width="2.4"/>
+<polyline points="130,1452.0 130,1428.0" fill="none" stroke="#222" stroke-width="2.4"/>
+<polygon points="130,1402.0 115,1428.0 145,1428.0" fill="#fff" stroke="#222" stroke-width="2.4"/>
+<ellipse cx="600" cy="165" rx="235" ry="50" fill="#e3eefa" stroke="#2f6fb7" stroke-width="2.2"/>
+<text x="600" y="173.1" font-size="23" text-anchor="middle" fill="#111">CU-01 Iniciar sesión</text>
+<ellipse cx="600" cy="283" rx="235" ry="50" fill="#e3eefa" stroke="#2f6fb7" stroke-width="2.2"/>
+<text x="600" y="277.6" font-size="23" text-anchor="middle" fill="#111">CU-02 Consultar las lecturas</text>
+<text x="600" y="304.6" font-size="23" text-anchor="middle" fill="#111">de un dispositivo</text>
+<ellipse cx="600" cy="401" rx="235" ry="50" fill="#e3eefa" stroke="#2f6fb7" stroke-width="2.2"/>
+<text x="600" y="395.6" font-size="23" text-anchor="middle" fill="#111">CU-03 Recibir y consultar</text>
+<text x="600" y="422.6" font-size="23" text-anchor="middle" fill="#111">las alertas</text>
+<ellipse cx="600" cy="519" rx="235" ry="50" fill="#e3eefa" stroke="#2f6fb7" stroke-width="2.2"/>
+<text x="600" y="527.0" font-size="23" text-anchor="middle" fill="#111">CU-04 Reconocer una alerta</text>
+<ellipse cx="600" cy="637" rx="235" ry="50" fill="#e3eefa" stroke="#2f6fb7" stroke-width="2.2"/>
+<text x="600" y="631.5" font-size="23" text-anchor="middle" fill="#111">CU-05 Describir y dar por</text>
+<text x="600" y="658.5" font-size="23" text-anchor="middle" fill="#111">resuelta una alerta</text>
+<ellipse cx="600" cy="755" rx="235" ry="50" fill="#e3eefa" stroke="#2f6fb7" stroke-width="2.2"/>
+<text x="600" y="749.5" font-size="23" text-anchor="middle" fill="#111">CU-06 Consultar el histórico</text>
+<text x="600" y="776.5" font-size="23" text-anchor="middle" fill="#111">y exportar CSV</text>
+<ellipse cx="600" cy="873" rx="235" ry="50" fill="#e3eefa" stroke="#2f6fb7" stroke-width="2.2"/>
+<text x="600" y="881.0" font-size="23" text-anchor="middle" fill="#111">CU-07 Configurar umbrales</text>
+<ellipse cx="600" cy="991" rx="235" ry="50" fill="#e3eefa" stroke="#2f6fb7" stroke-width="2.2"/>
+<text x="600" y="985.5" font-size="23" text-anchor="middle" fill="#111">CU-08 Gestionar usuarios</text>
+<text x="600" y="1012.5" font-size="23" text-anchor="middle" fill="#111">de la organización</text>
+<ellipse cx="600" cy="1109" rx="235" ry="50" fill="#e3eefa" stroke="#2f6fb7" stroke-width="2.2"/>
+<text x="600" y="1103.5" font-size="23" text-anchor="middle" fill="#111">CU-11 Encender o apagar</text>
+<text x="600" y="1130.5" font-size="23" text-anchor="middle" fill="#111">la alarma desde la web</text>
+<ellipse cx="600" cy="1227" rx="235" ry="50" fill="#e3eefa" stroke="#2f6fb7" stroke-width="2.2"/>
+<text x="600" y="1221.5" font-size="23" text-anchor="middle" fill="#111">CU-09 Administrar organizaciones</text>
+<text x="600" y="1248.5" font-size="23" text-anchor="middle" fill="#111">(crear, editar y suspender)</text>
+<ellipse cx="600" cy="1345" rx="235" ry="50" fill="#e3eefa" stroke="#2f6fb7" stroke-width="2.2"/>
+<text x="600" y="1339.5" font-size="23" text-anchor="middle" fill="#111">CU-10 Registrar y asignar</text>
+<text x="600" y="1366.5" font-size="23" text-anchor="middle" fill="#111">dispositivos</text>
+<ellipse cx="600" cy="1463" rx="235" ry="50" fill="#e3eefa" stroke="#2f6fb7" stroke-width="2.2"/>
+<text x="600" y="1457.5" font-size="23" text-anchor="middle" fill="#111">CU-12 Eliminar una</text>
+<text x="600" y="1484.5" font-size="23" text-anchor="middle" fill="#111">empresa cliente</text>
+<circle cx="130" cy="221" r="17" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polyline points="130,238 130,288" fill="none" stroke="#222" stroke-width="2.5"/>
+<polyline points="100,255 160,255" fill="none" stroke="#222" stroke-width="2.5"/>
+<polyline points="106,328 130,288 154,328" fill="none" stroke="#222" stroke-width="2.5"/>
+<text x="130" y="352.7" font-size="22" text-anchor="middle" fill="#111" font-weight="bold">Operador</text>
+<text x="130" y="378.7" font-size="22" text-anchor="middle" fill="#111" font-weight="bold">de Terreno</text>
+<circle cx="130" cy="575" r="17" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polyline points="130,592 130,642" fill="none" stroke="#222" stroke-width="2.5"/>
+<polyline points="100,609 160,609" fill="none" stroke="#222" stroke-width="2.5"/>
+<polyline points="106,682 130,642 154,682" fill="none" stroke="#222" stroke-width="2.5"/>
+<text x="130" y="706.7" font-size="22" text-anchor="middle" fill="#111" font-weight="bold">Supervisor de</text>
+<text x="130" y="732.7" font-size="22" text-anchor="middle" fill="#111" font-weight="bold">Operaciones</text>
+<circle cx="130" cy="929" r="17" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polyline points="130,946 130,996" fill="none" stroke="#222" stroke-width="2.5"/>
+<polyline points="100,963 160,963" fill="none" stroke="#222" stroke-width="2.5"/>
+<polyline points="106,1036 130,996 154,1036" fill="none" stroke="#222" stroke-width="2.5"/>
+<text x="130" y="1060.7" font-size="22" text-anchor="middle" fill="#111" font-weight="bold">Administrador</text>
+<text x="130" y="1086.7" font-size="22" text-anchor="middle" fill="#111" font-weight="bold">de Empresa</text>
+<circle cx="130" cy="1224.0" r="17" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polyline points="130,1241.0 130,1291.0" fill="none" stroke="#222" stroke-width="2.5"/>
+<polyline points="100,1258.0 160,1258.0" fill="none" stroke="#222" stroke-width="2.5"/>
+<polyline points="106,1331.0 130,1291.0 154,1331.0" fill="none" stroke="#222" stroke-width="2.5"/>
+<text x="130" y="1355.7" font-size="22" text-anchor="middle" fill="#111" font-weight="bold">Admin Corporativo</text>
+<text x="130" y="1381.7" font-size="22" text-anchor="middle" fill="#111" font-weight="bold">MineSafe</text>
+<circle cx="130" cy="1474.0" r="17" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polyline points="130,1491.0 130,1541.0" fill="none" stroke="#222" stroke-width="2.5"/>
+<polyline points="100,1508.0 160,1508.0" fill="none" stroke="#222" stroke-width="2.5"/>
+<polyline points="106,1581.0 130,1541.0 154,1581.0" fill="none" stroke="#222" stroke-width="2.5"/>
+<text x="130" y="1605.7" font-size="22" text-anchor="middle" fill="#111" font-weight="bold">Superadministrador</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTowNWI1OTMxNy0xODQ1LTQ1ZTMtOTJlOS01NTcyY2RiMzdjZDQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaE0tT3n2a1z78oEAaeJvezYAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDowNDk5YmZjOC0yNTRiLTRkNDctOGVjYi0zZWE5MThlZGY2ODFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNouRwOyE9tixZn9brJy8AoPQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggjCM5e2qt+Yu628Xxt/Hj0/gNZYFlRoBCRpL58hMLWpKkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaJuLOf9ZC75vtyI5TmEL8BcAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIPspEIyIBxv6ymqjvYlE7QwugY710PTj7BZAVVhzNmOyZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSadZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjA1YjU5MzE3LTE4NDUtNDVlMy05MmU5LTU1NzJjZGIzN2NkNC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmI3OWNiOWYwLTYyNTktNGJmOS05Y2QxLTBhM2M5YTA4YjE5N3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCMIzl7aq35i7rbxfG38ePT+A1lgWVGgEJGkvnyEwtakqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggmFcuDCws9OpEZ95UvQqbkFmYk8vTsVx+aqp/xbrNO7SiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggBeAnTtuWYt7yTdvvWHQI2QCIHWJRl6b+iVcWKK3O0050Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQFgNXvDiUbvbBiTfphBCobY+HpPAet8fOGk+HRHHKEMZd43Bc0ROF5kZGf91QrdNBC6mSnEJAB9+/7GC/XmkNvM=</c2pa:manifest></metadata></svg>

@@ -1151,8 +1151,8 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
 
       {/* Modal In-Place de Detalle de Alerta (sin redirección, destacando variable disparadora) */}
       {alertToInspect && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-4 sm:space-y-5">
             <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-800">
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">

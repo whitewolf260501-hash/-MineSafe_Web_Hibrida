@@ -52,13 +52,13 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="legal-modal-title"
     >
       <div
-        className={`w-full max-w-4xl max-h-[88vh] flex flex-col rounded-2xl border shadow-2xl overflow-hidden ${
+        className={`w-full max-w-4xl max-h-[90dvh] flex flex-col rounded-2xl border shadow-2xl overflow-hidden ${
           isLight
             ? 'bg-white border-slate-200 text-slate-900'
             : 'bg-slate-900 border-slate-700/80 text-slate-100'
@@ -66,16 +66,16 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
       >
         {/* Header */}
         <div
-          className={`flex items-center justify-between px-6 py-4 border-b ${
+          className={`flex items-start sm:items-center justify-between gap-2 px-4 sm:px-6 py-3.5 sm:py-4 border-b ${
             isLight ? 'border-slate-200 bg-slate-50' : 'border-slate-800 bg-slate-950/60'
           }`}
         >
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">
+          <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="p-2 rounded-xl bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 shrink-0">
               <Scale className="w-5 h-5" />
             </div>
-            <div>
-              <h2 id="legal-modal-title" className="text-lg font-bold">
+            <div className="min-w-0">
+              <h2 id="legal-modal-title" className="text-base sm:text-lg font-bold leading-snug">
                 Marco Legal, Privacidad y Cumplimiento Normativo
               </h2>
               <p className={`text-xs ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
@@ -87,7 +87,7 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Cerrar ventana legal"
-            className={`p-2 rounded-lg transition-colors ${
+            className={`p-2 rounded-lg transition-colors shrink-0 ${
               isLight ? 'hover:bg-slate-200 text-slate-600' : 'hover:bg-slate-800 text-slate-400'
             }`}
           >
@@ -97,7 +97,7 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
 
         {/* Tabs */}
         <div
-          className={`flex flex-wrap gap-1.5 px-6 py-3 border-b ${
+          className={`flex flex-wrap gap-1.5 px-4 sm:px-6 py-2.5 sm:py-3 border-b ${
             isLight ? 'border-slate-200 bg-white' : 'border-slate-800 bg-slate-900'
           }`}
         >
@@ -106,7 +106,7 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
               key={t.id}
               type="button"
               onClick={() => setActiveTab(t.id)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all border ${
+              className={`inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all border ${
                 activeTab === t.id
                   ? 'bg-cyan-500/15 text-cyan-400 border-cyan-500/40'
                   : isLight
@@ -121,7 +121,7 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5 text-sm leading-relaxed">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5 space-y-5 text-xs sm:text-sm leading-relaxed">
           {activeTab === 'privacidad' && (
             <>
               <div>
@@ -370,18 +370,18 @@ export const LegalConsentGateModal: React.FC<LegalConsentGateModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[95] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md"
+      className="fixed inset-0 z-[95] flex items-center justify-center p-3 sm:p-4 bg-slate-950/90 backdrop-blur-md overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="consent-gate-title"
     >
-      <div className="w-full max-w-xl rounded-2xl border border-cyan-500/30 bg-slate-900 text-slate-100 shadow-2xl overflow-hidden">
-        <div className="px-6 py-5 border-b border-slate-800 bg-slate-950/70 flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">
+      <div className="w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-2xl border border-cyan-500/30 bg-slate-900 text-slate-100 shadow-2xl">
+        <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-800 bg-slate-950/70 flex items-start sm:items-center gap-3">
+          <div className="p-2.5 rounded-xl bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 shrink-0">
             <Scale className="w-6 h-6" />
           </div>
-          <div>
-            <h2 id="consent-gate-title" className="text-lg font-bold">
+          <div className="min-w-0">
+            <h2 id="consent-gate-title" className="text-base sm:text-lg font-bold leading-snug">
               Consentimiento Informado y Uso Autorizado
             </h2>
             <p className="text-xs text-slate-400">
@@ -390,7 +390,7 @@ export const LegalConsentGateModal: React.FC<LegalConsentGateModalProps> = ({
           </div>
         </div>
 
-        <div className="p-6 space-y-4 text-sm">
+        <div className="p-4 sm:p-6 space-y-4 text-sm">
           <p className="text-slate-300 text-xs leading-relaxed">
             Hola <strong className="text-white">{userName}</strong> ({userEmail}). Antes de ingresar al panel
             operacional de MineSafe IoT, confirma tu conocimiento y aceptación de nuestras políticas vigentes de
@@ -457,11 +457,11 @@ export const LegalConsentGateModal: React.FC<LegalConsentGateModalProps> = ({
             </div>
           )}
 
-          <div className="flex items-center justify-between gap-3 pt-2">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pt-2">
             <button
               type="button"
               onClick={onLogout}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700"
             >
               <LogOut className="w-4 h-4" />
               Cerrar Sesión
@@ -470,14 +470,14 @@ export const LegalConsentGateModal: React.FC<LegalConsentGateModalProps> = ({
               type="button"
               disabled={!canSubmit}
               onClick={onAccept}
-              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+              className={`inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl text-xs font-bold transition-all ${
                 canSubmit
                   ? 'bg-cyan-600 hover:bg-cyan-500 text-white shadow-lg shadow-cyan-500/20'
                   : 'bg-slate-800 text-slate-500 cursor-not-allowed'
               }`}
             >
-              <CheckCircle2 className="w-4 h-4" />
-              {submitting ? 'Registrando aceptación...' : 'Aceptar y Continuar al Panel'}
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{submitting ? 'Registrando aceptación...' : 'Aceptar y Continuar al Panel'}</span>
             </button>
           </div>
         </div>

@@ -239,30 +239,30 @@ export const LoginView: React.FC<LoginViewProps> = ({
     'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#060b13] text-[#0F172A] dark:text-slate-100 flex flex-col font-sans selection:bg-[#0D9488] selection:text-[#FFFFFF] transition-colors">
+    <div className="min-h-screen overflow-x-clip bg-[#F8FAFC] dark:bg-[#060b13] text-[#0F172A] dark:text-slate-100 flex flex-col font-sans selection:bg-[#0D9488] selection:text-[#FFFFFF] transition-colors">
       {/* Barra superior azul grafito coherente con la portada */}
       <header className="bg-[#131E31] border-b border-[#253349] text-[#F8FAFC]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
           <button
             type="button"
             onClick={onBackToLanding}
-            className="flex items-center gap-2.5 text-left rounded-lg py-1 pr-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6] cursor-pointer"
+            className="flex items-center gap-2 text-left rounded-lg py-1 pr-1 sm:pr-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6] cursor-pointer shrink-0"
           >
             <span className="w-8 h-8 rounded-lg bg-[#0D9488] flex items-center justify-center text-[#FFFFFF] shrink-0">
               <Radio className="w-4 h-4" />
             </span>
-            <span className="text-lg font-extrabold tracking-tight text-[#F8FAFC]">
+            <span className="text-base sm:text-lg font-extrabold tracking-tight text-[#F8FAFC]">
               Mine<span className="text-[#2DD4BF]">Safe</span>
             </span>
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {onToggleTheme && (
               <button
                 type="button"
                 onClick={onToggleTheme}
                 aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#E2E8F0] bg-[#1E293B] hover:bg-[#334155] border border-[#334155] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs font-semibold text-[#E2E8F0] bg-[#1E293B] hover:bg-[#334155] border border-[#334155] transition-colors cursor-pointer"
               >
                 {theme === 'dark' ? (
                   <>
@@ -280,9 +280,9 @@ export const LoginView: React.FC<LoginViewProps> = ({
             <button
               type="button"
               onClick={onBackToLanding}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-[#E2E8F0] bg-[#1E293B] hover:bg-[#334155] border border-[#334155] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6]"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-[#E2E8F0] bg-[#1E293B] hover:bg-[#334155] border border-[#334155] transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6]"
             >
-              <ArrowLeft className="w-4 h-4 text-[#2DD4BF]" />
+              <ArrowLeft className="w-4 h-4 text-[#2DD4BF] shrink-0" />
               <span>Volver a la portada</span>
             </button>
           </div>
@@ -290,9 +290,9 @@ export const LoginView: React.FC<LoginViewProps> = ({
       </header>
 
       {/* Contenedor central de acceso */}
-      <main className="flex-1 flex items-center justify-center px-4 py-10 sm:py-14">
+      <main className="flex-1 flex items-center justify-center px-3 sm:px-4 py-6 sm:py-14">
         <div className="w-full max-w-md space-y-5">
-          <div className="bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 rounded-2xl shadow-sm p-6 sm:p-8 space-y-5">
+          <div className="bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 rounded-2xl shadow-sm p-4 sm:p-8 space-y-5">
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-xl bg-[#F0FDFA] dark:bg-teal-950/60 border border-[#99F6E4] dark:border-teal-800 text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                 {mode === 'recreate' ? (

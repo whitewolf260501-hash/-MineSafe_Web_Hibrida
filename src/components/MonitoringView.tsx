@@ -606,8 +606,8 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
             >
               <div>
                 {/* Header: Category Badge & Status */}
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                     <span
                       className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2 py-0.5 rounded border ${
                         isGateway
@@ -628,7 +628,7 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
                       </span>
                     ) : null}
                   </div>
-                  <div>{getStatusBadge(device.status)}</div>
+                  <div className="shrink-0">{getStatusBadge(device.status)}</div>
                 </div>
 
                 {/* Friendly Device Title */}
@@ -670,26 +670,26 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
                 })()}
 
                 {/* Live Key Metrics Mini-Grid */}
-                <div className="grid grid-cols-3 gap-2 p-2.5 rounded-lg bg-slate-950/60 border border-slate-800/80 text-xs mb-3">
-                  <div>
-                    <span className="text-[10px] text-slate-400 block">Temp.</span>
-                    <span className="font-mono font-bold text-white tabular-nums">
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-2 p-2.5 rounded-lg bg-slate-950/60 border border-slate-800/80 text-xs mb-3">
+                  <div className="min-w-0">
+                    <span className="text-[10px] text-slate-400 block truncate">Temp.</span>
+                    <span className="font-mono font-bold text-white tabular-nums block truncate">
                       {device.status === 'desconectado' ? '--' : `${device.metrics.temperatura}°C`}
                     </span>
                   </div>
-                  <div>
-                    <span className="text-[10px] text-slate-400 block">CO / Gas</span>
+                  <div className="min-w-0">
+                    <span className="text-[10px] text-slate-400 block truncate">CO / Gas</span>
                     <span
-                      className={`font-mono font-bold tabular-nums ${
+                      className={`font-mono font-bold tabular-nums block truncate ${
                         device.metrics.co > 25 ? 'text-rose-400' : 'text-slate-200'
                       }`}
                     >
                       {coDisplay}
                     </span>
                   </div>
-                  <div>
-                    <span className="text-[10px] text-slate-400 block">Polvo PM2.5</span>
-                    <span className="font-mono font-bold text-slate-200 tabular-nums">
+                  <div className="min-w-0">
+                    <span className="text-[10px] text-slate-400 block truncate">Polvo PM2.5</span>
+                    <span className="font-mono font-bold text-slate-200 tabular-nums block truncate">
                       {pmDisplay}
                     </span>
                   </div>
@@ -700,27 +700,27 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
                   <div className="mb-3 p-2.5 rounded-lg bg-purple-950/20 border border-purple-800/40 space-y-2 text-[11px]">
                     <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono">
                       <span className="text-purple-300 font-bold truncate">ID: {device.id}</span>
-                      <span className="text-slate-400">
+                      <span className="text-slate-400 truncate">
                         {linkLabel}
                         {device.localIp ? ` · ${device.localIp}` : ''}
                       </span>
                     </div>
                     <div className="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-purple-900/40 font-mono text-[10px]">
-                      <div>
-                        <span className="text-slate-400 block">O₂</span>
-                        <span className="text-emerald-300 font-bold">
+                      <div className="min-w-0">
+                        <span className="text-slate-400 block truncate">O₂</span>
+                        <span className="text-emerald-300 font-bold block truncate">
                           {device.metrics.o2 ?? 20.9}%
                         </span>
                       </div>
-                      <div>
-                        <span className="text-slate-400 block">Ventilación</span>
-                        <span className="text-cyan-300 font-bold">
+                      <div className="min-w-0">
+                        <span className="text-slate-400 block truncate">Ventilación</span>
+                        <span className="text-cyan-300 font-bold block truncate">
                           {device.metrics.flujoAire ?? 0} m/s
                         </span>
                       </div>
-                      <div>
-                        <span className="text-slate-400 block">Ruido</span>
-                        <span className="text-amber-300 font-bold">
+                      <div className="min-w-0">
+                        <span className="text-slate-400 block truncate">Ruido</span>
+                        <span className="text-amber-300 font-bold block truncate">
                           {device.metrics.ruido ?? 0} dB
                         </span>
                       </div>

@@ -1051,8 +1051,8 @@ export const DevicesAndRentalsView: React.FC<DevicesAndRentalsViewProps> = ({
 
       {/* MODAL: NUEVA ASIGNACIÓN */}
       {showAssignModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-sm overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 space-y-4 animate-in fade-in">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <Users className="w-4 h-4 text-cyan-400" />
@@ -1115,7 +1115,7 @@ export const DevicesAndRentalsView: React.FC<DevicesAndRentalsViewProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-2">
                 <div>
                   <label className="text-slate-300 block mb-1">Cargo / Rol</label>
                   <input
@@ -1243,8 +1243,8 @@ export const DevicesAndRentalsView: React.FC<DevicesAndRentalsViewProps> = ({
 
       {/* MODAL: NUEVO CONTRATO DE ARRIENDO */}
       {showNewContractModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-sm overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 space-y-4 animate-in fade-in">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <FileText className="w-4 h-4 text-cyan-400" />
@@ -1354,20 +1354,20 @@ export const DevicesAndRentalsView: React.FC<DevicesAndRentalsViewProps> = ({
 
       {/* MODAL: EDITAR CONTRATO DE ARRIENDO */}
       {editingContract && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 animate-in fade-in">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Edit2 className="w-4 h-4 text-cyan-400" />
-                Editar Contrato {editingContract.contractNumber}
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-sm overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 space-y-4 animate-in fade-in">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-base font-bold text-white flex items-center gap-2 min-w-0 truncate">
+                <Edit2 className="w-4 h-4 text-cyan-400 shrink-0" />
+                <span className="truncate">Editar Contrato {editingContract.contractNumber}</span>
               </h3>
-              <button onClick={() => setEditingContract(null)} className="text-slate-400 hover:text-white">
+              <button onClick={() => setEditingContract(null)} className="text-slate-400 hover:text-white shrink-0">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleSaveEditedContract} className="space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-2">
                 <div>
                   <label className="text-slate-300 block mb-1">Dispositivo</label>
                   <input
@@ -1404,7 +1404,7 @@ export const DevicesAndRentalsView: React.FC<DevicesAndRentalsViewProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-2">
                 <div>
                   <label className="text-slate-300 block mb-1">Costo (CLP)</label>
                   <input

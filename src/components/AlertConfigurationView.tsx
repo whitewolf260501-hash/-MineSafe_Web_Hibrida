@@ -781,7 +781,7 @@ export const AlertConfigurationView: React.FC<AlertConfigurationViewProps> = ({
                 )}
 
                 {/* RANGO FÍSICO PERMITIDO */}
-                <div className="text-[10px] text-slate-400 mb-2 flex items-center justify-between">
+                <div className="text-[10px] text-slate-400 mb-2 flex flex-wrap items-center justify-between gap-1">
                   <span>
                     Rango físico permitido:{' '}
                     <strong className="text-slate-200 font-mono">
@@ -792,7 +792,7 @@ export const AlertConfigurationView: React.FC<AlertConfigurationViewProps> = ({
                 </div>
 
                 {/* INPUTS DE LOS 3 NIVELES DE UMBRAL */}
-                <div className="grid grid-cols-3 gap-3 mb-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mb-4">
                   {/* PREVENTIVO */}
                   <div className="bg-slate-950/80 border border-yellow-700/40 rounded-lg p-2.5">
                     <div className="flex items-center justify-between text-xs text-yellow-400 font-semibold mb-1">

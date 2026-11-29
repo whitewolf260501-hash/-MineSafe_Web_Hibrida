@@ -10,6 +10,11 @@
     color-scheme: dark;
   }
 
+  html {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
   html.theme-light {
     color-scheme: light;
   }
@@ -18,13 +23,26 @@
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     background-color: #060b13;
     color: #e2e8f0;
-    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   html.theme-light body {
     background-color: #f1f5f9;
     color: #0f172a;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
   }
 
   .font-mono, .tabular-nums {
@@ -246,8 +264,9 @@ html.theme-light :is(
   background-color: #f1f5f9;
 }
 
-html.theme-light header:is(.bg-slate-950, .bg-slate-950\/95) {
-  background-color: rgba(255, 255, 255, 0.95);
+html.theme-light header:is(.bg-slate-950, .bg-slate-950\/95),
+html.theme-light nav.ms-mobile-bottom-nav {
+  background-color: rgba(255, 255, 255, 0.96);
   box-shadow: 0 4px 18px -4px rgba(15, 23, 42, 0.08);
 }
 

@@ -199,7 +199,7 @@ export const PublicLanding: React.FC<PublicLandingProps> = ({
     'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#090f1d] text-[#0F172A] dark:text-slate-100 flex flex-col font-sans selection:bg-[#0D9488] selection:text-[#FFFFFF] transition-colors">
+    <div className="min-h-screen overflow-x-clip bg-[#F8FAFC] dark:bg-[#090f1d] text-[#0F172A] dark:text-slate-100 flex flex-col font-sans selection:bg-[#0D9488] selection:text-[#FFFFFF] transition-colors">
       {/* Saltar al contenido principal (accesibilidad teclado) */}
       <a
         href="#inicio"
@@ -212,8 +212,8 @@ export const PublicLanding: React.FC<PublicLandingProps> = ({
           ENCABEZADO (AZUL GRAFITO + ACENTO TURQUESA)
          ================================================================ */}
       <header className="sticky top-0 z-50 bg-[#131E31]/95 backdrop-blur-md border-b border-[#253349] text-[#F8FAFC] shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-16 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="h-16 flex items-center justify-between gap-2 sm:gap-4">
             {/* Logotipo MineSafe */}
             <a
               href="#inicio"
@@ -251,8 +251,8 @@ export const PublicLanding: React.FC<PublicLandingProps> = ({
               ))}
             </nav>
 
-            {/* Acciones Desktop */}
-            <div className="hidden md:flex items-center gap-2.5 shrink-0">
+            {/* Acciones Desktop & Tablet */}
+            <div className="hidden md:flex items-center gap-2 shrink-0">
               {onToggleTheme && (
                 <button
                   type="button"
@@ -278,7 +278,7 @@ export const PublicLanding: React.FC<PublicLandingProps> = ({
                 <button
                   type="button"
                   onClick={onGoToPanel}
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-[#FFFFFF] transition-colors cursor-pointer ${focusRing}`}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-[#FFFFFF] transition-colors cursor-pointer whitespace-nowrap ${focusRing}`}
                 >
                   <LogIn className="w-4 h-4" />
                   <span>Ir al panel{authenticatedUserName ? ` (${authenticatedUserName.split(' ')[0]})` : ''}</span>
@@ -287,22 +287,33 @@ export const PublicLanding: React.FC<PublicLandingProps> = ({
                 <button
                   type="button"
                   onClick={onGoToLogin}
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-[#FFFFFF] transition-colors shadow-sm cursor-pointer ${focusRing}`}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-[#FFFFFF] transition-colors shadow-sm cursor-pointer whitespace-nowrap ${focusRing}`}
                 >
                   <Lock className="w-4 h-4" />
                   <span>Iniciar sesión</span>
                 </button>
               )}
+              {/* Botón hamburguesa para tablets (768px - 1023px) donde la nav desktop está oculta */}
+              <button
+                type="button"
+                aria-expanded={mobileMenuOpen}
+                aria-controls="public-mobile-nav"
+                aria-label={mobileMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                className={`lg:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-[#CBD5E1] hover:text-[#FFFFFF] hover:bg-[#1E293B] border border-[#334155] ${focusRing}`}
+              >
+                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
             </div>
 
-            {/* Botones Móvil */}
-            <div className="flex md:hidden items-center gap-2">
+            {/* Botones Móvil (< 768px) */}
+            <div className="flex md:hidden items-center gap-1.5 shrink-0">
               {onToggleTheme && (
                 <button
                   type="button"
                   onClick={onToggleTheme}
                   aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-                  className={`p-2 rounded-lg text-[#CBD5E1] hover:text-[#FFFFFF] hover:bg-[#1E293B] border border-[#334155] ${focusRing}`}
+                  className={`min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg text-[#CBD5E1] hover:text-[#FFFFFF] hover:bg-[#1E293B] border border-[#334155] ${focusRing}`}
                 >
                   {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#2DD4BF]" />}
                 </button>
@@ -310,9 +321,9 @@ export const PublicLanding: React.FC<PublicLandingProps> = ({
               <button
                 type="button"
                 onClick={isAuthenticated && onGoToPanel ? onGoToPanel : onGoToLogin}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-[#FFFFFF] transition-colors ${focusRing}`}
+                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[40px] rounded-lg text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-[#FFFFFF] transition-colors whitespace-nowrap ${focusRing}`}
               >
-                <Lock className="w-3.5 h-3.5" />
+                <Lock className="w-3.5 h-3.5 shrink-0" />
                 <span>{isAuthenticated && onGoToPanel ? 'Ir al panel' : 'Iniciar sesión'}</span>
               </button>
               <button
@@ -321,7 +332,7 @@ export const PublicLanding: React.FC<PublicLandingProps> = ({
                 aria-controls="public-mobile-nav"
                 aria-label={mobileMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
-                className={`p-2 rounded-lg text-[#CBD5E1] hover:text-[#FFFFFF] hover:bg-[#1E293B] ${focusRing}`}
+                className={`min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-[#CBD5E1] hover:text-[#FFFFFF] hover:bg-[#1E293B] ${focusRing}`}
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
@@ -329,12 +340,12 @@ export const PublicLanding: React.FC<PublicLandingProps> = ({
           </div>
         </div>
 
-        {/* Menú Móvil Desplegable */}
+        {/* Menú Móvil / Tablet Desplegable */}
         {mobileMenuOpen && (
           <nav
             id="public-mobile-nav"
             aria-label="Navegación móvil"
-            className="lg:hidden bg-[#0F172A] border-t border-[#253349] px-4 py-3 space-y-1"
+            className="lg:hidden bg-[#0F172A] border-t border-[#253349] px-4 py-3 space-y-1 max-h-[calc(100dvh-4rem)] overflow-y-auto"
           >
             {NAV_ITEMS.map((item) => (
               <a
@@ -344,7 +355,7 @@ export const PublicLanding: React.FC<PublicLandingProps> = ({
                   e.preventDefault();
                   scrollToSection(item.id);
                 }}
-                className={`block px-3 py-2.5 rounded-lg text-sm font-medium text-[#E2E8F0] hover:bg-[#1E293B] hover:text-[#2DD4BF] transition-colors ${focusRing}`}
+                className={`block px-3 py-2.5 min-h-[44px] rounded-lg text-sm font-medium text-[#E2E8F0] hover:bg-[#1E293B] hover:text-[#2DD4BF] transition-colors ${focusRing}`}
               >
                 {item.label}
               </a>

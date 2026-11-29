@@ -1802,20 +1802,20 @@ export const Node3DInspectorView: React.FC<Node3DInspectorViewProps> = ({
       <div className="flex flex-col lg:flex-row flex-1 relative overflow-hidden min-h-0">
         <div
           ref={containerRef}
-          className="relative flex-1 min-h-[420px] lg:min-h-0 cursor-grab active:cursor-grabbing bg-[#060913]"
+          className="relative flex-1 min-h-[320px] sm:min-h-[420px] lg:min-h-0 cursor-grab active:cursor-grabbing bg-[#060913]"
         >
-          <div className="absolute bottom-3 left-4 right-4 text-[11px] text-slate-400 pointer-events-none z-10">
+          <div className="absolute bottom-2.5 sm:bottom-3 left-3 right-3 sm:left-4 sm:right-4 text-[10px] sm:text-[11px] text-slate-400 pointer-events-none z-10">
             Arrastra el fondo para orbitar · rueda para zoom · arrastra un componente o la tapa para sacarlos (Shift o clic derecho: girar) · doble clic: devolver
           </div>
 
           {telemetry.over && (
-            <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10 px-4 py-2 rounded-lg bg-red-600/95 border border-red-300 text-white text-xs sm:text-sm font-bold tracking-wide shadow-lg whitespace-nowrap">
+            <div className="absolute top-3 sm:top-4 left-1/2 -translate-x-1/2 z-10 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-red-600/95 border border-red-300 text-white text-[11px] sm:text-sm font-bold tracking-wide shadow-lg max-w-[calc(100%-1.5rem)] text-center">
               ⚠ ALERTA: CONCENTRACIÓN DE CO SOBRE EL UMBRAL
             </div>
           )}
         </div>
 
-        <aside className="w-full lg:w-96 max-h-[50vh] lg:max-h-none bg-slate-900/95 z-10 p-5 flex flex-col gap-5 overflow-y-auto border-t lg:border-t-0 lg:border-l border-slate-800">
+        <aside className="w-full lg:w-96 max-h-[50vh] lg:max-h-none bg-slate-900/95 z-10 p-4 sm:p-5 flex flex-col gap-4 sm:gap-5 overflow-y-auto border-t lg:border-t-0 lg:border-l border-slate-800">
           {/* Descripción */}
           <section>
             <p className="text-xs text-slate-300 leading-relaxed">

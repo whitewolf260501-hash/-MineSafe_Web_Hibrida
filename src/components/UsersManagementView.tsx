@@ -762,7 +762,7 @@ export const UsersManagementView: React.FC<UsersManagementViewProps> = ({
               value={orgFilter}
               onChange={(e) => setOrgFilter(e.target.value)}
               aria-label="Filtrar usuarios por organización"
-              className="px-3 py-1.5 text-xs bg-slate-950 border border-slate-800 rounded-lg text-slate-200 focus:outline-none focus:border-cyan-500"
+              className="w-full sm:w-auto max-w-full px-3 py-1.5 text-xs bg-slate-950 border border-slate-800 rounded-lg text-slate-200 focus:outline-none focus:border-cyan-500"
             >
               <option value="all">Todas las Empresas ({organizations.length})</option>
               {organizations.map((org) => (
@@ -775,7 +775,7 @@ export const UsersManagementView: React.FC<UsersManagementViewProps> = ({
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="px-3 py-1.5 text-xs bg-slate-950 border border-slate-800 rounded-lg text-slate-200 focus:outline-none focus:border-cyan-500"
+            className="w-full sm:w-auto max-w-full px-3 py-1.5 text-xs bg-slate-950 border border-slate-800 rounded-lg text-slate-200 focus:outline-none focus:border-cyan-500"
           >
             <option value="all">Todos los Roles</option>
             <option value="superadmin">SuperAdmin Único</option>
@@ -787,7 +787,7 @@ export const UsersManagementView: React.FC<UsersManagementViewProps> = ({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'all' | 'activo' | 'inactivo' | 'pending')}
-            className="px-3 py-1.5 text-xs bg-slate-950 border border-slate-800 rounded-lg text-slate-200 focus:outline-none focus:border-cyan-500"
+            className="w-full sm:w-auto max-w-full px-3 py-1.5 text-xs bg-slate-950 border border-slate-800 rounded-lg text-slate-200 focus:outline-none focus:border-cyan-500"
           >
             <option value="all">Todos los Estados</option>
             <option value="activo">Solo Activos</option>
@@ -797,9 +797,235 @@ export const UsersManagementView: React.FC<UsersManagementViewProps> = ({
         </div>
       </div>
 
-      {/* Users Table */}
-      <div className="bg-slate-900/60 border border-slate-800 rounded-xl overflow-hidden">
-        <div className="overflow-x-auto">
+      {/* Mobile Stacked User Cards (< 768px) */}
+      <div className="md:hidden space-y-3">
+        {filteredUsers.map((user) => {
+          const isTargetSuperAdmin = user.role === 'superadmin';
+          const isTargetMineSafeAdmin = user.role === 'admin_minesafe';
+          const isCurrentSession = user.id === currentUser.id;
+          const canModifyTarget = canModifyTargetUser(
+            currentUser,
+            user,
+            undefined,
+            organizations
+          ).allowed;
+          const userOrgId = user.organizationId || DEFAULT_ORGANIZATION_ID;
+          const userOrgName = getOrganizationName(userOrgId);
+          const emailUnlocked = isUserEmailUnlocked(user.id);
+          const rutUnlocked = isUserRutUnlocked(user.id);
+          const displayedEmail = formatEmailForViewer(user.email, currentUser.role, emailUnlocked);
+          const displayedRut = formatRutForViewer(user.rut, currentUser.role, rutUnlocked);
+          const hasMaskableRut = Boolean(user.rut && !isPlaceholderRut(user.rut));
+
+          return (
+            <div
+              key={user.id}
+              className="bg-slate-900/70 border border-slate-800 rounded-xl p-3.5 space-y-3 text-xs"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div
+                    className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border shrink-0 ${
+                      isTargetSuperAdmin
+                        ? 'bg-purple-950 text-purple-300 border-purple-700'
+                        : isTargetMineSafeAdmin
+                        ? 'bg-indigo-950 text-indigo-300 border-indigo-700'
+                        : 'bg-cyan-950 text-cyan-300 border-cyan-800'
+                    }`}
+                  >
+                    {user.name.charAt(0)}
+                  </div>
+                  <div className="min-w-0">
+                    <span className="font-semibold text-white block truncate">{user.name}</span>
+                    <span className="text-[10px] text-slate-400 block truncate">{user.roleLabel}</span>
+                  </div>
+                </div>
+                <span
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase shrink-0 ${
+                    user.status === 'activo'
+                      ? user.pendingActivation
+                        ? 'bg-amber-950 text-amber-300 border border-amber-800'
+                        : 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+                      : 'bg-rose-950 text-rose-300 border border-rose-800'
+                  }`}
+                >
+                  {user.status === 'activo'
+                    ? user.pendingActivation
+                      ? 'Pendiente'
+                      : 'Activo'
+                    : 'Bloqueado'}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {getRoleBadge(user.role)}
+                <span className="inline-flex items-center gap-1 text-[11px] text-slate-300 bg-slate-950/70 px-2 py-0.5 rounded border border-slate-800 max-w-full">
+                  <Building2 className="w-3 h-3 text-cyan-400 shrink-0" />
+                  <span className="truncate">{userOrgName}</span>
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-1.5 p-2.5 rounded-lg bg-slate-950/60 border border-slate-800/80 font-mono text-[11px]">
+                <div className="flex items-center justify-between gap-2 min-w-0">
+                  <span className="text-slate-400 shrink-0">Email:</span>
+                  <div className="inline-flex items-center gap-1.5 min-w-0">
+                    <span className={`truncate ${emailUnlocked ? 'text-cyan-200' : 'text-slate-300'}`}>
+                      {displayedEmail}
+                    </span>
+                    {user.email && allowEmailUnmask && (
+                      <button
+                        type="button"
+                        onClick={() => toggleSingleEmail(user.id)}
+                        aria-label={emailUnlocked ? `Ocultar correo de ${user.name}` : `Desbloquear correo de ${user.name}`}
+                        className="p-1 rounded border border-slate-700 bg-slate-900 text-slate-300 shrink-0"
+                      >
+                        {emailUnlocked ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-2 min-w-0">
+                  <span className="text-slate-400 shrink-0">RUT:</span>
+                  <div className="inline-flex items-center gap-1.5 min-w-0">
+                    <span className={`truncate ${rutUnlocked ? 'text-purple-200 font-semibold' : 'text-slate-400'}`}>
+                      {displayedRut}
+                    </span>
+                    {hasMaskableRut && allowRutUnmask && (
+                      <button
+                        type="button"
+                        onClick={() => toggleSingleRut(user.id)}
+                        aria-label={rutUnlocked ? `Ocultar RUT de ${user.name}` : `Desbloquear RUT de ${user.name}`}
+                        className="p-1 rounded border border-slate-700 bg-slate-900 text-slate-300 shrink-0"
+                      >
+                        {rutUnlocked ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-2 min-w-0 font-sans">
+                  <span className="text-slate-400 shrink-0">Turno / Sector:</span>
+                  <span className="text-slate-200 truncate text-right">
+                    {user.shift}{user.assignedSector ? ` · ${user.assignedSector}` : ''}
+                  </span>
+                </div>
+              </div>
+
+              {isGlobalAdmin && canModifyTarget && onUpdateUserOrganization && organizations.length > 0 && (
+                <div>
+                  <label className="text-[10px] text-slate-400 block mb-1">Empresa asignada</label>
+                  <select
+                    value={
+                      organizations.some((o) => o.id === userOrgId)
+                        ? userOrgId
+                        : organizations[0]?.id || DEFAULT_ORGANIZATION_ID
+                    }
+                    onChange={(e) => handleOrganizationSelectChange(user, e.target.value)}
+                    aria-label={`Asignar organización a ${user.name}`}
+                    className="w-full px-2.5 py-2 bg-slate-950 border border-indigo-800/70 rounded-lg text-[11px] text-indigo-200 font-medium"
+                  >
+                    {organizations.map((org) => (
+                      <option key={org.id} value={org.id}>
+                        {org.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <div className="pt-2 border-t border-slate-800/80">
+                {isTargetSuperAdmin ? (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-purple-950/70 border border-purple-700/70 text-purple-300 text-[11px] font-semibold">
+                    <Lock className="w-3 h-3 text-purple-400" />
+                    <span>{isCurrentSession ? 'Sesión actual (Protegida)' : 'SuperAdmin Protegido'}</span>
+                  </span>
+                ) : isTargetMineSafeAdmin && !isSuperAdmin ? (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-indigo-950/70 border border-indigo-700/70 text-indigo-300 text-[11px] font-semibold">
+                    <Lock className="w-3 h-3 text-indigo-400" />
+                    <span>{isCurrentSession ? 'Sesión actual (Protegida)' : 'Admin MineSafe Protegido'}</span>
+                  </span>
+                ) : canModifyTarget ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      value={user.role}
+                      onChange={(e) => handleRoleSelectChange(user, e.target.value as UserRole)}
+                      aria-label={`Cambiar rol de ${user.name}`}
+                      className="flex-1 min-w-[150px] px-2 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-[11px] text-cyan-200 font-medium"
+                    >
+                      {isSuperAdmin && (
+                        <option value="admin_minesafe">Admin MineSafe (Corporativo)</option>
+                      )}
+                      <option value="admin">Administrador de Empresa</option>
+                      <option value="supervisor">Supervisor</option>
+                      <option value="operador">Operador (Normal)</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => handleStatusToggleClick(user)}
+                      className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition-colors ${
+                        user.status === 'activo'
+                          ? 'bg-rose-950/70 hover:bg-rose-900 text-rose-200 border-rose-800'
+                          : 'bg-emerald-950/70 hover:bg-emerald-900 text-emerald-200 border-emerald-800'
+                      }`}
+                    >
+                      {user.status === 'activo' ? 'Bloquear' : 'Desbloquear'}
+                    </button>
+                    {user.email && !user.anonymizedAt && (
+                      <button
+                        type="button"
+                        onClick={() => handleSendPasswordReset(user)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[11px] font-semibold"
+                      >
+                        <Mail className="w-3 h-3" />
+                        Reset Clave
+                      </button>
+                    )}
+                    {canExportUserARCOPData(currentUser, user, organizations).allowed && (
+                      <button
+                        type="button"
+                        onClick={() => handleExportARCOP(user)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-950/70 hover:bg-sky-900 text-sky-300 border border-sky-800 text-[11px] font-semibold"
+                      >
+                        <Download className="w-3 h-3" />
+                        ARCOP
+                      </button>
+                    )}
+                    {canAnonymizeUserPII(currentUser, user).allowed && (
+                      <button
+                        type="button"
+                        onClick={() => setUserToAnonymize(user)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-950/70 hover:bg-amber-900 text-amber-300 border border-amber-800 text-[11px] font-semibold"
+                      >
+                        <UserX className="w-3 h-3" />
+                        Anonimizar PII
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-slate-500 text-[11px]">
+                      {isCurrentSession ? 'Sesión actual' : 'Solo lectura'}
+                    </span>
+                    {canExportUserARCOPData(currentUser, user, organizations).allowed && (
+                      <button
+                        type="button"
+                        onClick={() => handleExportARCOP(user)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-950/70 hover:bg-sky-900 text-sky-300 border border-sky-800 text-[11px] font-semibold"
+                      >
+                        <Download className="w-3 h-3" />
+                        Mis Datos ARCOP
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Users Table (Tablet & Desktop >= 768px) */}
+      <div className="hidden md:block bg-slate-900/60 border border-slate-800 rounded-xl overflow-hidden min-w-0">
+        <div className="overflow-x-auto w-full">
           <table className="w-full text-left text-xs text-slate-300">
             <thead className="bg-slate-950/80 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
               <tr>
@@ -1117,14 +1343,14 @@ export const UsersManagementView: React.FC<UsersManagementViewProps> = ({
 
       {/* MODAL: NUEVO USUARIO */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 animate-in fade-in">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Users className="w-4 h-4 text-cyan-400" />
-                Registrar Nuevo Usuario en MineSafe
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-sm overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 space-y-4 animate-in fade-in">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-base font-bold text-white flex items-center gap-2 min-w-0">
+                <Users className="w-4 h-4 text-cyan-400 shrink-0" />
+                <span className="truncate">Registrar Nuevo Usuario en MineSafe</span>
               </h3>
-              <button onClick={() => setShowAddModal(false)} className="text-slate-400 hover:text-white">
+              <button onClick={() => setShowAddModal(false)} className="text-slate-400 hover:text-white shrink-0">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -1154,7 +1380,7 @@ export const UsersManagementView: React.FC<UsersManagementViewProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-2">
                 <div>
                   <label className="text-slate-300 block mb-1">RUT</label>
                   <RutInput

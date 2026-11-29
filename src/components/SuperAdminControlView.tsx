@@ -3273,7 +3273,7 @@ export const SuperAdminControlView: React.FC<SuperAdminControlViewProps> = ({
             <form onSubmit={handleAddOrUpdateDevice} className="space-y-3.5 text-xs">
               <div>
                 <label className="text-slate-300 font-semibold block mb-1.5">Tipo de Dispositivo</label>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {(
                     [
                       { id: 'sensor', label: 'Nodo Sensor', icon: <Radio className="w-3.5 h-3.5" /> },

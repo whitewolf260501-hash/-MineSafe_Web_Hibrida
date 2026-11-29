@@ -295,28 +295,31 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const roleTheme = getRoleTheme();
 
+  const mobileBottomTabs = navLinks.slice(0, 4);
+
   return (
+    <>
     <header className="sticky top-0 z-50 bg-slate-950/95 backdrop-blur-md border-b border-slate-800 shadow-lg shadow-black/40">
       <div className="w-full max-w-[1850px] mx-auto px-3 sm:px-4 lg:px-6">
         
         {/* ROW 1: BRAND, CONNECTION STATUS, ALARM CONTROL, PROFILE & EVACUATION */}
-        <div className="flex items-center justify-between h-14 gap-2">
+        <div className="flex items-center justify-between h-14 gap-2 min-w-0">
           
           {/* ZONE 1: BRAND WORDMARK & GENERIC CONNECTION STATUS */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
             <button 
               onClick={() => onSelectTab(isOperador ? 'alertas' : 'dashboard')} 
-              className="flex items-center gap-2 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded-md"
+              className="flex items-center gap-2 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded-md min-w-0"
             >
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-700 flex items-center justify-center text-white shadow-md shadow-cyan-500/20 group-hover:scale-105 transition-transform duration-150 shrink-0">
                 <ShieldAlert className="w-5 h-5 text-white" />
               </div>
-              <span className="text-lg font-bold tracking-tight text-white flex items-center gap-1.5 whitespace-nowrap">
+              <span className="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-1.5 whitespace-nowrap">
                 Mine<span className="text-cyan-400">Safe</span>
-                <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-cyan-950/70 text-cyan-300 border border-cyan-700/50 font-medium">IoT</span>
+                <span className="hidden sm:inline-flex text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-cyan-950/70 text-cyan-300 border border-cyan-700/50 font-medium">IoT</span>
                 <span
                   title={`Versión compilada ${APP_BUILD_VERSION}`}
-                  className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-900 text-emerald-300 border border-emerald-700/60 font-bold"
+                  className="hidden sm:inline-flex text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-900 text-emerald-300 border border-emerald-700/60 font-bold"
                 >
                   {APP_BUILD_VERSION}
                 </span>
@@ -326,21 +329,21 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Generic Real-time Telemetry Status */}
             <div 
               title={isFirebaseConnected ? "Conectado a la red de telemetría en tiempo real" : "Reconectando a la red de telemetría..."}
-              className={`hidden sm:flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-medium rounded-lg border shrink-0 ${
+              className={`hidden sm:flex items-center gap-1.5 px-2 2xl:px-2.5 py-1 2xl:py-0.5 text-[11px] font-medium rounded-lg border shrink-0 ${
                 isFirebaseConnected
                   ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300'
                   : 'bg-amber-950/40 border-amber-800/60 text-amber-300'
               }`}
             >
               <span className={`w-2 h-2 rounded-full shrink-0 ${isFirebaseConnected ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
-              <span className="font-semibold">
+              <span className="font-semibold hidden 2xl:inline">
                 {isFirebaseConnected ? 'Telemetría en línea' : 'Reconectando...'}
               </span>
             </div>
           </div>
 
-          {/* ZONE 2: DESKTOP CONTROLS, PROFILE & EVACUATION ACTION */}
-          <div className="hidden md:flex items-center gap-2 shrink-0">
+          {/* ZONE 2: DESKTOP & TABLET CONTROLS, PROFILE & EVACUATION ACTION */}
+          <div className="hidden md:flex items-center gap-1.5 xl:gap-2 shrink-0">
             
             {/* Quick Controls Group */}
             <div className="flex items-center gap-1 bg-slate-900/90 p-1 rounded-lg border border-slate-800 shrink-0">
@@ -372,7 +375,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   type="button"
                   onClick={handleAlarmControlClick}
                   disabled={effectiveShutdownState === 'sending'}
-                  className={`px-2.5 py-1 rounded text-xs flex items-center gap-1.5 font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-2 xl:px-2.5 py-1 rounded text-xs flex items-center gap-1.5 font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     effectiveShutdownState === 'confirmed'
                       ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm shadow-emerald-950/40'
                       : effectiveShutdownState === 'waiting_ack' || effectiveShutdownState === 'no_ack'
@@ -426,17 +429,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                   soundAlert.playFeedbackBeep();
                 }}
                 title={theme === 'dark' ? 'Cambiar a Versión Clara' : 'Cambiar a Versión Oscura'}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-900/90 hover:bg-slate-800 text-xs font-semibold text-slate-200 transition-colors shrink-0"
+                className="flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-900/90 hover:bg-slate-800 text-xs font-semibold text-slate-200 transition-colors shrink-0"
               >
                 {theme === 'dark' ? (
                   <>
                     <Sun className="w-3.5 h-3.5 text-amber-400" />
-                    <span className="text-[11px]">Claro</span>
+                    <span className="hidden xl:inline text-[11px]">Claro</span>
                   </>
                 ) : (
                   <>
                     <Moon className="w-3.5 h-3.5 text-cyan-400" />
-                    <span className="text-[11px]">Oscuro</span>
+                    <span className="hidden xl:inline text-[11px]">Oscuro</span>
                   </>
                 )}
               </button>
@@ -451,14 +454,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onOpenTypography();
                 }}
                 title="Ajustar tamaños de letra (títulos, subtítulos y textos generales)"
-                className={`relative flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
+                className={`relative flex items-center gap-1 px-2 xl:px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
                   isCustomTypographyActive
                     ? 'border-emerald-600/70 bg-emerald-950/60 text-emerald-200 hover:bg-emerald-900/60'
                     : 'border-slate-800 bg-slate-900/90 hover:bg-slate-800 text-slate-200'
                 }`}
               >
                 <Type className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="text-[11px]">Aa</span>
+                <span className="hidden lg:inline text-[11px]">Aa</span>
                 {isCustomTypographyActive && (
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
                 )}
@@ -488,19 +491,19 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
 
             {/* Divider */}
-            <div className="h-5 w-px bg-slate-800" />
+            <div className="hidden lg:block h-5 w-px bg-slate-800" />
 
             {/* User Credential / Profile Carnet button */}
             <button
               onClick={onChangeUser}
-              className={`flex items-center gap-2 px-2.5 py-1 rounded-lg border text-xs transition-colors hover:scale-102 shrink-0 ${roleTheme.bg}`}
+              className={`flex items-center gap-1.5 xl:gap-2 px-2 xl:px-2.5 py-1 rounded-lg border text-xs transition-colors hover:scale-102 shrink-0 ${roleTheme.bg}`}
               title="Ver credencial digital y perfil de sesión"
             >
               <div className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] border shrink-0 ${roleTheme.avatarBg}`}>
                 {currentUser.name.charAt(0)}
               </div>
-              <div className="text-left">
-                <p className="font-semibold text-white truncate max-w-[110px] text-xs leading-tight">{currentUser.name.split(' ')[0]}</p>
+              <div className="text-left hidden lg:block">
+                <p className="font-semibold text-white truncate max-w-[95px] xl:max-w-[110px] text-xs leading-tight">{currentUser.name.split(' ')[0]}</p>
                 <p className="text-[9px] font-bold flex items-center gap-0.5 uppercase tracking-wider leading-none">
                   {roleTheme.icon}
                   {roleTheme.badgeText}
@@ -514,11 +517,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={onOpenChangePassword}
-                className="flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-cyan-950/50 hover:border-cyan-700/60 text-slate-300 hover:text-cyan-200 text-xs transition-colors shrink-0"
+                className="flex items-center gap-1 px-2 py-1.5 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-cyan-950/50 hover:border-cyan-700/60 text-slate-300 hover:text-cyan-200 text-xs transition-colors shrink-0"
                 title="Cambiar contraseña de tu cuenta"
               >
                 <KeyRound className="w-3.5 h-3.5 text-cyan-400" />
-                <span className="text-[11px] font-medium">Clave</span>
+                <span className="hidden xl:inline text-[11px] font-medium">Clave</span>
               </button>
             )}
 
@@ -526,11 +529,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             {onLogout && (
               <button
                 onClick={onLogout}
-                className="flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-rose-950/40 hover:border-rose-800/60 text-slate-400 hover:text-rose-300 text-xs transition-colors shrink-0"
+                className="flex items-center gap-1 px-2 py-1.5 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-rose-950/40 hover:border-rose-800/60 text-slate-400 hover:text-rose-300 text-xs transition-colors shrink-0"
                 title="Cerrar sesión"
               >
                 <LogOut className="w-3.5 h-3.5 text-rose-400" />
-                <span className="text-[11px] font-medium">Salir</span>
+                <span className="hidden xl:inline text-[11px] font-medium">Salir</span>
               </button>
             )}
 
@@ -538,7 +541,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {showEmergencyButton && (
               <button
                 onClick={onTriggerEmergency}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg shadow-md transition-all whitespace-nowrap shrink-0 ${
+                className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 text-xs font-bold rounded-lg shadow-md transition-all whitespace-nowrap shrink-0 ${
                   isDrillActive
                     ? 'bg-amber-600 hover:bg-amber-500 text-white animate-pulse shadow-amber-950 ring-2 ring-amber-400'
                     : 'bg-rose-600 hover:bg-rose-500 text-white shadow-rose-950 hover:shadow-rose-900'
@@ -546,23 +549,26 @@ export const Navbar: React.FC<NavbarProps> = ({
                 title="Protocolo de Evacuación y Simulacro DS 132"
               >
                 <ShieldAlert className="w-4 h-4 shrink-0" />
-                <span>
+                <span className="hidden xl:inline">
                   {isDrillActive 
                     ? 'Simulacro Activo' 
                     : (isSuperOrAdmin ? 'Simulacro / Evacuación' : 'Evacuación')}
+                </span>
+                <span className="xl:hidden">
+                  {isDrillActive ? 'Simulacro' : 'Evacuación'}
                 </span>
               </button>
             )}
           </div>
 
-          {/* Mobile menu trigger button */}
-          <div className="flex md:hidden items-center gap-1.5">
+          {/* Mobile menu trigger button (< 768px) */}
+          <div className="flex md:hidden items-center gap-1 shrink-0">
             {canControlAlarm && (onShutdownAlarmCompletely || onToggleAlarm) && (
               <button
                 type="button"
                 onClick={handleAlarmControlClick}
                 disabled={effectiveShutdownState === 'sending'}
-                className={`px-2 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all whitespace-nowrap shrink-0 ${
+                className={`px-2.5 py-2 min-h-[38px] rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all whitespace-nowrap shrink-0 ${
                   effectiveShutdownState === 'confirmed'
                     ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
                     : effectiveShutdownState === 'waiting_ack' || effectiveShutdownState === 'no_ack'
@@ -601,7 +607,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onOpenTypography();
                 }}
                 title="Ajustar tamaños de letra"
-                className={`p-2 relative ${
+                className={`hidden sm:inline-flex p-2 relative rounded-lg ${
                   isCustomTypographyActive ? 'text-emerald-400' : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -619,21 +625,23 @@ export const Navbar: React.FC<NavbarProps> = ({
                   soundAlert.playFeedbackBeep();
                 }}
                 title={theme === 'dark' ? 'Cambiar a Versión Clara' : 'Cambiar a Versión Oscura'}
-                className="p-2 text-slate-400 hover:text-white"
+                className="hidden sm:inline-flex p-2 text-slate-400 hover:text-white rounded-lg"
               >
                 {theme === 'dark' ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5 text-cyan-400" />}
               </button>
             )}
             <button
               onClick={handleToggleSound}
-              className="p-2 text-slate-400 hover:text-white"
+              title={isMuted ? 'Activar sirena local' : 'Silenciar sirena local'}
+              className="hidden sm:inline-flex p-2 text-slate-400 hover:text-white rounded-lg"
             >
               {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5 text-cyan-400" />}
             </button>
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 text-slate-400 hover:text-white focus:outline-none"
+              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-slate-300 hover:text-white hover:bg-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
               aria-label="Toggle navigation"
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -697,9 +705,75 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       </div>
 
-      {/* Mobile Drawer Navigation */}
+      {/* Mobile Collapsible Drawer Navigation */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-slate-900 border-b border-slate-800 px-4 pt-3 pb-5 space-y-3">
+        <div className="md:hidden bg-slate-900 border-b border-slate-800 px-3 sm:px-4 pt-3 pb-6 space-y-3 max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain shadow-2xl">
+          {/* Quick Status + Compact Utility Controls for < 640px */}
+          <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/80 text-[11px]">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className={`w-2 h-2 rounded-full shrink-0 ${isFirebaseConnected ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
+              <span className={`font-semibold truncate ${isFirebaseConnected ? 'text-emerald-300' : 'text-amber-300'}`}>
+                {isFirebaseConnected ? 'Telemetría en línea' : 'Reconectando...'}
+              </span>
+            </div>
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-950 text-emerald-300 border border-emerald-700/60 font-bold shrink-0">
+              {APP_BUILD_VERSION}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-4 gap-1.5 sm:hidden">
+            <button
+              type="button"
+              onClick={() => {
+                onRefreshData();
+                soundAlert.playFeedbackBeep();
+              }}
+              className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-lg bg-slate-950/80 border border-slate-800 text-[10px] font-semibold text-slate-300 min-h-[44px]"
+            >
+              <RefreshCw className="w-4 h-4 text-cyan-400" />
+              <span>Actualizar</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleToggleSound}
+              className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-lg bg-slate-950/80 border border-slate-800 text-[10px] font-semibold text-slate-300 min-h-[44px]"
+            >
+              {isMuted ? <VolumeX className="w-4 h-4 text-slate-500" /> : <Volume2 className="w-4 h-4 text-cyan-400" />}
+              <span>{isMuted ? 'Silencio' : 'Sonido'}</span>
+            </button>
+            {onToggleTheme && (
+              <button
+                type="button"
+                onClick={() => {
+                  onToggleTheme();
+                  soundAlert.playFeedbackBeep();
+                }}
+                className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-lg bg-slate-950/80 border border-slate-800 text-[10px] font-semibold text-slate-300 min-h-[44px]"
+              >
+                {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-cyan-400" />}
+                <span>{theme === 'dark' ? 'Claro' : 'Oscuro'}</span>
+              </button>
+            )}
+            {onOpenTypography && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  soundAlert.playFeedbackBeep();
+                  onOpenTypography();
+                }}
+                className={`flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-lg border text-[10px] font-semibold min-h-[44px] ${
+                  isCustomTypographyActive
+                    ? 'bg-emerald-950/60 border-emerald-700 text-emerald-200'
+                    : 'bg-slate-950/80 border-slate-800 text-slate-300'
+                }`}
+              >
+                <Type className="w-4 h-4 text-emerald-400" />
+                <span>Texto Aa</span>
+              </button>
+            )}
+          </div>
+
           <div className="grid grid-cols-1 gap-1">
             {navLinks.map((item) => {
               const isActive = currentTab === item.id;
@@ -711,16 +785,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setMobileMenuOpen(false);
                     soundAlert.playFeedbackBeep();
                   }}
-                  className={`flex items-center justify-between w-full px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  className={`flex items-center justify-between w-full px-3 py-2.5 min-h-[44px] rounded-lg text-sm font-medium transition-colors ${
                     isActive ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-800/60' : 'text-slate-300 hover:bg-slate-800'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     {item.icon}
-                    <span>{item.label}</span>
+                    <span className="truncate">{item.label}</span>
                   </div>
                   {item.badge !== undefined && (
-                    <span className="px-2 py-0.5 text-xs rounded-full bg-rose-950 text-rose-300 border border-rose-800">
+                    <span className="px-2 py-0.5 text-xs rounded-full bg-rose-950 text-rose-300 border border-rose-800 shrink-0">
                       {item.badge}
                     </span>
                   )}
@@ -739,7 +813,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     value={activeOrganizationId}
                     onChange={(e) => onSelectOrganization(e.target.value)}
                     aria-label="Organización activa"
-                    className="w-full bg-transparent text-slate-200 font-semibold focus:outline-none"
+                    className="w-full min-w-0 bg-transparent text-slate-200 font-semibold focus:outline-none"
                   >
                     <option value="all" className="bg-slate-950 text-white">Todas las Organizaciones</option>
                     {organizations.map((org) => (
@@ -750,16 +824,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </select>
                 </div>
               )}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <button
                 onClick={() => {
                   onChangeUser();
                   setMobileMenuOpen(false);
                 }}
-                className="flex items-center gap-2 text-xs text-slate-300 bg-slate-800 px-3 py-2 rounded-lg"
+                className="flex items-center justify-center sm:justify-start gap-2 text-xs text-slate-300 bg-slate-800 px-3 py-2.5 min-h-[44px] rounded-lg min-w-0"
               >
-                <UserCheck className="w-4 h-4 text-cyan-400" />
-                <span>{currentUser.name} ({roleTheme.badgeText})</span>
+                <UserCheck className="w-4 h-4 text-cyan-400 shrink-0" />
+                <span className="truncate">{currentUser.name} ({roleTheme.badgeText})</span>
               </button>
               {showEmergencyButton && (
                 <button
@@ -767,7 +841,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     onTriggerEmergency();
                     setMobileMenuOpen(false);
                   }}
-                  className={`px-3 py-2 text-xs font-semibold rounded-lg text-white ${
+                  className={`px-3 py-2.5 min-h-[44px] text-xs font-semibold rounded-lg text-white text-center shrink-0 ${
                     isDrillActive ? 'bg-amber-600 animate-pulse' : 'bg-rose-600'
                   }`}
                 >
@@ -781,7 +855,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 type="button"
                 onClick={handleAlarmControlClick}
                 disabled={effectiveShutdownState === 'sending'}
-                className={`w-full flex items-center justify-center gap-2 py-2.5 px-3 text-xs font-bold rounded-lg transition-all text-white ${
+                className={`w-full flex items-center justify-center gap-2 py-2.5 px-3 min-h-[44px] text-xs font-bold rounded-lg transition-all text-white ${
                   effectiveShutdownState === 'confirmed'
                     ? 'bg-emerald-600 hover:bg-emerald-500'
                     : effectiveShutdownState === 'waiting_ack' || effectiveShutdownState === 'no_ack'
@@ -792,13 +866,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }`}
               >
                 {effectiveShutdownState === 'sending' || effectiveShutdownState === 'waiting_ack' ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                 ) : effectiveShutdownState === 'confirmed' ? (
-                  <CheckCircle2 className="w-4 h-4" />
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
                 ) : effectiveShutdownState === 'no_ack' ? (
-                  <AlertTriangle className="w-4 h-4" />
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
                 ) : (
-                  <BellOff className="w-4 h-4" />
+                  <BellOff className="w-4 h-4 shrink-0" />
                 )}
                 <span>
                   {effectiveShutdownState === 'sending'
@@ -821,7 +895,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setMobileMenuOpen(false);
                   onOpenTypography();
                 }}
-                className="w-full flex items-center justify-center gap-2 py-2 px-3 text-xs font-bold rounded-lg border border-emerald-800 bg-emerald-950/60 text-emerald-200 hover:bg-emerald-900"
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-3 min-h-[44px] text-xs font-bold rounded-lg border border-emerald-800 bg-emerald-950/60 text-emerald-200 hover:bg-emerald-900"
               >
                 <Type className="w-4 h-4" />
                 <span>Ajustar Tamaños de Letra</span>
@@ -835,7 +909,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setMobileMenuOpen(false);
                   onOpenChangePassword();
                 }}
-                className="w-full flex items-center justify-center gap-2 py-2 px-3 text-xs font-bold rounded-lg border border-cyan-800 bg-cyan-950/60 text-cyan-200 hover:bg-cyan-900"
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-3 min-h-[44px] text-xs font-bold rounded-lg border border-cyan-800 bg-cyan-950/60 text-cyan-200 hover:bg-cyan-900"
               >
                 <KeyRound className="w-4 h-4" />
                 <span>Cambiar Contraseña</span>
@@ -848,7 +922,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setMobileMenuOpen(false);
                   onLogout();
                 }}
-                className="w-full flex items-center justify-center gap-2 py-2 px-3 text-xs font-bold rounded-lg border border-rose-800 bg-rose-950/60 text-rose-300 hover:bg-rose-900"
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-3 min-h-[44px] text-xs font-bold rounded-lg border border-rose-800 bg-rose-950/60 text-rose-300 hover:bg-rose-900"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Cerrar Sesión</span>
@@ -859,5 +933,62 @@ export const Navbar: React.FC<NavbarProps> = ({
       )}
 
     </header>
+
+    {/* Mobile Fixed Bottom Navigation Bar (< 768px) */}
+    <nav
+      aria-label="Navegación rápida móvil"
+      className="ms-mobile-bottom-nav md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800 shadow-[0_-4px_20px_rgba(0,0,0,0.35)] pb-[env(safe-area-inset-bottom)] no-print"
+    >
+      <div className="grid grid-cols-5 items-stretch h-14 px-1">
+        {mobileBottomTabs.map((item) => {
+          const isActive = currentTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                onSelectTab(item.id);
+                setMobileMenuOpen(false);
+                soundAlert.playFeedbackBeep();
+              }}
+              className={`relative flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 min-w-0 rounded-lg transition-colors ${
+                isActive ? 'text-cyan-400' : 'text-slate-400 hover:text-slate-200'
+              }`}
+              title={item.label}
+            >
+              <span className="relative flex items-center justify-center">
+                {item.icon}
+                {item.badge !== undefined && (
+                  <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-bold flex items-center justify-center leading-none">
+                    {item.badge > 99 ? '99+' : item.badge}
+                  </span>
+                )}
+              </span>
+              <span className="text-[10px] font-semibold truncate w-full text-center leading-tight">
+                {item.label.split(' ')[0]}
+              </span>
+              {isActive && (
+                <span className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-cyan-400" />
+              )}
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen((prev) => !prev)}
+          aria-expanded={mobileMenuOpen}
+          aria-label="Abrir menú completo"
+          className={`relative flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 min-w-0 rounded-lg transition-colors ${
+            mobileMenuOpen ? 'text-cyan-400' : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          <span className="text-[10px] font-semibold truncate w-full text-center leading-tight">
+            Menú
+          </span>
+        </button>
+      </div>
+    </nav>
+    </>
   );
 };

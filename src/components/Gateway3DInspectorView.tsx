@@ -1802,7 +1802,7 @@ export const Gateway3DInspectorView: React.FC<Gateway3DInspectorViewProps> = ({
 
           {/* Barra Inferior de Telemetría del Gateway */}
           {showTelemetryPanel && (
-          <div className="absolute bottom-4 left-4 right-4 xl:right-auto bg-slate-900/92 px-4 py-2.5 rounded-xl border border-slate-700/80 shadow-2xl flex flex-wrap items-center gap-4 md:gap-6 text-xs z-20">
+          <div className="absolute bottom-2.5 sm:bottom-4 left-2.5 right-2.5 sm:left-4 sm:right-4 xl:right-auto bg-slate-900/92 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl border border-slate-700/80 shadow-2xl flex flex-wrap items-center gap-3 sm:gap-4 md:gap-6 text-[11px] sm:text-xs z-20">
             <div>
               <span className="text-slate-400 block text-[10px] uppercase tracking-wider">Estado Telemetría</span>
               <span
@@ -1817,7 +1817,7 @@ export const Gateway3DInspectorView: React.FC<Gateway3DInspectorViewProps> = ({
                 {liveTelemetry.badgeLabel}
               </span>
             </div>
-            <div className="border-l border-slate-700/80 pl-4">
+            <div className="sm:border-l sm:border-slate-700/80 sm:pl-4">
               <span className="text-slate-400 block text-[10px] uppercase tracking-wider">Enlace ESP-NOW (M2)</span>
               <span
                 className={`font-bold flex items-center mt-0.5 font-mono ${
@@ -1827,13 +1827,13 @@ export const Gateway3DInspectorView: React.FC<Gateway3DInspectorViewProps> = ({
                 {activeDevice?.gatewayOnline ? 'Activo (< 0.45s)' : 'Sin enlace en vivo'}
               </span>
             </div>
-            <div className="border-l border-slate-700/80 pl-4">
+            <div className="sm:border-l sm:border-slate-700/80 sm:pl-4">
               <span className="text-slate-400 block text-[10px] uppercase tracking-wider">Último Ping Gateway</span>
               <span className="text-cyan-400 font-bold mt-0.5 block font-mono">
                 {activeDevice?.lastPing || '--'}
               </span>
             </div>
-            <div className="border-l border-slate-700/80 pl-4">
+            <div className="sm:border-l sm:border-slate-700/80 sm:pl-4">
               <span className="text-slate-400 block text-[10px] uppercase tracking-wider">Batería LiPo 105568</span>
               <span className="text-amber-400 font-bold mt-0.5 block font-mono">
                 5000mAh • {liveTelemetry.batteryPct !== null ? `${liveTelemetry.batteryPct}%` : '--'}
@@ -1854,7 +1854,7 @@ export const Gateway3DInspectorView: React.FC<Gateway3DInspectorViewProps> = ({
         </div>
 
         {/* Panel Lateral Derecho de Inspección */}
-        <aside className="w-full lg:w-96 max-h-[48vh] lg:max-h-none bg-slate-900/95 z-20 p-5 flex flex-col justify-between overflow-y-auto border-t lg:border-t-0 lg:border-l border-slate-800 shrink-0">
+        <aside className="w-full lg:w-96 max-h-[48vh] lg:max-h-none bg-slate-900/95 z-20 p-4 sm:p-5 flex flex-col justify-between overflow-y-auto border-t lg:border-t-0 lg:border-l border-slate-800 shrink-0">
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">
               <div>

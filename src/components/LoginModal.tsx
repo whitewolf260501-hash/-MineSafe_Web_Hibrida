@@ -347,7 +347,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   <MapPin className="w-3.5 h-3.5 text-cyan-400" />
                   <span>Asignación Operativa</span>
                 </div>
-                <div className="grid grid-cols-3 gap-3 text-[11px]">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 text-[11px]">
                   <div>
                     <span className="text-slate-400 block text-[10px]">Faena</span>
                     <span className="font-semibold text-white block truncate" title={faenaDisplay}>

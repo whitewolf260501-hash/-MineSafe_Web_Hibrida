@@ -289,20 +289,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   ) : null;
 
   return (
-    <div className="space-y-10 pb-16">
+    <div className="space-y-6 sm:space-y-10 pb-8 sm:pb-16 min-w-0">
       {/* ==============================================================
           HERO & OPERATIONAL BANNER
          ============================================================== */}
-      <section className="relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/40 tech-grid-pattern p-6 sm:p-8 lg:p-10">
+      <section className="relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/40 tech-grid-pattern p-4 sm:p-8 lg:p-10">
         <div className="tech-radial-glow absolute inset-0 pointer-events-none" />
 
         {/* Header Title & Subtitle */}
-        <div className="relative z-10 max-w-3xl mb-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-800/60 text-cyan-300 text-xs font-semibold uppercase tracking-wider mb-3">
-            <Activity className="w-3.5 h-3.5 text-cyan-400" />
-            Control Operacional en Tiempo Real · {currentSite.name}
+        <div className="relative z-10 max-w-3xl mb-5 sm:mb-6">
+          <div className="inline-flex flex-wrap items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-800/60 text-cyan-300 text-[11px] sm:text-xs font-semibold uppercase tracking-wider mb-3 max-w-full">
+            <Activity className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+            <span className="break-words">Control Operacional en Tiempo Real · {currentSite.name}</span>
           </div>
-          <h1 className={`${titleSizeClass} font-extrabold tracking-tight text-white`}>
+          <h1 className={`${titleSizeClass} font-extrabold tracking-tight text-white break-words`}>
             {appCfg?.platformTitle || 'MineSafe: Monitoreo IoT y Seguridad Minera'}
           </h1>
           <p className={`mt-2 ${subtitleSizeClass} text-slate-300 max-w-2xl leading-relaxed`}>

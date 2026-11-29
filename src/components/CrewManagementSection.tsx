@@ -721,7 +721,7 @@ export const CrewManagementSection: React.FC<CrewManagementSectionProps> = ({
                         </span>
                         {getStatusBadge(crew.status)}
                       </div>
-                      <h3 className="text-sm font-bold text-white truncate" title={crew.name}>
+                      <h3 className="text-sm font-bold text-white break-words leading-snug" title={crew.name}>
                         {crew.name}
                       </h3>
                     </div>
@@ -787,22 +787,22 @@ export const CrewManagementSection: React.FC<CrewManagementSectionProps> = ({
 
                   {/* Metadata */}
                   <div className="space-y-1 text-[11px] text-slate-300 bg-slate-950/60 border border-slate-800/80 rounded-lg p-2.5">
-                    <div className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                      <span className="truncate">{crew.shift}</span>
+                    <div className="flex items-start gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-cyan-400 shrink-0 mt-0.5" />
+                      <span className="break-words">{crew.shift}</span>
                     </div>
                     {(crew.sectorName || crew.siteName) && (
-                      <div className="flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                        <span className="truncate">
+                      <div className="flex items-start gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                        <span className="break-words">
                           {[crew.siteName, crew.sectorName].filter(Boolean).join(' · ')}
                         </span>
                       </div>
                     )}
                     {activeOrganizationId === 'all' && (
-                      <div className="flex items-center gap-1.5 text-slate-400">
-                        <Building2 className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                        <span className="truncate">{orgLabel}</span>
+                      <div className="flex items-start gap-1.5 text-slate-400">
+                        <Building2 className="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" />
+                        <span className="break-words">{orgLabel}</span>
                       </div>
                     )}
                   </div>
@@ -835,17 +835,17 @@ export const CrewManagementSection: React.FC<CrewManagementSectionProps> = ({
                                     aria-label="Líder de cuadrilla"
                                   />
                                 )}
-                                <span className="font-semibold text-white truncate">{m.name}</span>
+                                <span className="font-semibold text-white break-words leading-snug">{m.name}</span>
                               </div>
                               <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400">
-                                <span className="font-mono">
+                                <span className="font-mono whitespace-nowrap">
                                   {formatRutForViewer(m.rut, currentUser?.role, revealCrewRuts)}
                                 </span>
                                 <span>·</span>
-                                <span className="truncate">{m.role}</span>
+                                <span className="break-words">{m.role}</span>
                                 {m.assignedDeviceCode && (
-                                  <span className="inline-flex items-center gap-0.5 text-cyan-300 font-mono bg-cyan-950/70 px-1.5 py-0.2 rounded border border-cyan-800/70">
-                                    <Cpu className="w-2.5 h-2.5" />
+                                  <span className="inline-flex items-center gap-0.5 whitespace-nowrap text-cyan-300 font-mono bg-cyan-950/70 px-1.5 py-0.2 rounded border border-cyan-800/70">
+                                    <Cpu className="w-2.5 h-2.5 shrink-0" />
                                     {m.assignedDeviceCode}
                                   </span>
                                 )}

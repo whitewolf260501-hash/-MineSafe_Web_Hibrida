@@ -1392,32 +1392,50 @@ export const HistoricalReportsView: React.FC<HistoricalReportsViewProps> = ({
               No existen eventos en <span className="font-mono text-slate-300">/eventos_umbrales</span> ni alertas emitidas aún en esta sesión/organización.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-slate-300">
-                <thead className="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
-                  <tr>
-                    <th className="px-4 py-3">Fecha / Hora</th>
-                    <th className="px-4 py-3">Variable</th>
-                    <th className="px-4 py-3">Punto / Sector</th>
-                    <th className="px-4 py-3">Valor Detectado</th>
-                    <th className="px-4 py-3">Umbral</th>
-                    <th className="px-4 py-3">Estado / Dictamen</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/80">
-                  {auditTableRows.map((row) => (
-                    <tr key={row.id} className="hover:bg-slate-800/30">
-                      <td className="px-4 py-3 font-mono whitespace-nowrap">{row.fechaHora}</td>
-                      <td className="px-4 py-3 font-medium text-white">{row.variable}</td>
-                      <td className="px-4 py-3 text-slate-400">{row.sector}</td>
-                      <td className="px-4 py-3 font-mono text-cyan-300">{row.valor}</td>
-                      <td className="px-4 py-3 font-mono text-slate-400">{row.umbral}</td>
-                      <td className={`px-4 py-3 font-semibold ${row.tone}`}>{row.dictamen}</td>
+            <>
+              <div className="lg:hidden divide-y divide-slate-800/80 rounded-xl border border-slate-800 overflow-hidden bg-slate-950/40">
+                {auditTableRows.map((row) => (
+                  <div key={`card-${row.id}`} className="p-3.5 space-y-2 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] text-slate-400">{row.fechaHora}</span>
+                      <span className={`font-semibold ${row.tone}`}>{row.dictamen}</span>
+                    </div>
+                    <div className="font-semibold text-white break-words">{row.variable}</div>
+                    <div className="text-[11px] text-slate-400 break-words">{row.sector}</div>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] pt-1 border-t border-slate-800/70">
+                      <span className="text-cyan-300">Valor: <strong>{row.valor}</strong></span>
+                      <span className="text-slate-400">Umbral: {row.umbral}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="hidden lg:block overflow-x-auto">
+                <table className="w-full text-left text-xs text-slate-300 border-collapse">
+                  <thead className="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+                    <tr>
+                      <th className="px-3.5 py-3 whitespace-nowrap">Fecha / Hora</th>
+                      <th className="px-3.5 py-3">Variable</th>
+                      <th className="px-3.5 py-3">Punto / Sector</th>
+                      <th className="px-3.5 py-3 whitespace-nowrap">Valor Detectado</th>
+                      <th className="px-3.5 py-3 whitespace-nowrap">Umbral</th>
+                      <th className="px-3.5 py-3">Estado / Dictamen</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/80">
+                    {auditTableRows.map((row) => (
+                      <tr key={row.id} className="hover:bg-slate-800/30">
+                        <td className="px-3.5 py-3 font-mono whitespace-nowrap">{row.fechaHora}</td>
+                        <td className="px-3.5 py-3 font-medium text-white break-words">{row.variable}</td>
+                        <td className="px-3.5 py-3 text-slate-400 break-words">{row.sector}</td>
+                        <td className="px-3.5 py-3 font-mono text-cyan-300 whitespace-nowrap">{row.valor}</td>
+                        <td className="px-3.5 py-3 font-mono text-slate-400 whitespace-nowrap">{row.umbral}</td>
+                        <td className={`px-3.5 py-3 font-semibold break-words ${row.tone}`}>{row.dictamen}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       )}
@@ -1447,11 +1465,11 @@ export const HistoricalReportsView: React.FC<HistoricalReportsViewProps> = ({
             <tbody className="divide-y divide-slate-800/80">
               {DS132_DS594_NORMATIVE_LIMITS.map((entry) => (
                 <tr key={entry.variable} className="hover:bg-slate-800/30">
-                  <td className="px-3.5 py-2.5 font-semibold text-white whitespace-nowrap">
+                  <td className="px-3.5 py-2.5 font-semibold text-white sm:whitespace-nowrap break-words">
                     {entry.variable}
                   </td>
-                  <td className="px-3.5 py-2.5 text-amber-300">{entry.ds594Limit}</td>
-                  <td className="px-3.5 py-2.5 text-slate-400">{entry.ds132Context}</td>
+                  <td className="px-3.5 py-2.5 text-amber-300 break-words">{entry.ds594Limit}</td>
+                  <td className="px-3.5 py-2.5 text-slate-400 break-words">{entry.ds132Context}</td>
                 </tr>
               ))}
             </tbody>

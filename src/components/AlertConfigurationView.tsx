@@ -563,12 +563,12 @@ export const AlertConfigurationView: React.FC<AlertConfigurationViewProps> = ({
             <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-400 shrink-0">
               <Sliders className="w-7 h-7" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold text-slate-100">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-lg sm:text-xl font-bold text-slate-100">
                   Configuración Dinámica de Umbrales de Alerta
                 </h1>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-950/80 border border-emerald-700 text-emerald-300">
+                <span className="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-950/80 border border-emerald-700 text-emerald-300">
                   Sincronización en Vivo (RTDB)
                 </span>
               </div>
@@ -580,15 +580,15 @@ export const AlertConfigurationView: React.FC<AlertConfigurationViewProps> = ({
           </div>
 
           {/* AUDITORÍA DEL ÚLTIMO CAMBIO */}
-          <div className="bg-slate-950/70 border border-slate-800 rounded-lg p-3 text-xs text-slate-400 shrink-0 min-w-[240px]">
+          <div className="bg-slate-950/70 border border-slate-800 rounded-lg p-3 text-xs text-slate-400 shrink-0 w-full md:w-auto md:min-w-[220px]">
             <div className="flex items-center gap-1.5 text-slate-300 font-medium mb-1">
-              <Clock className="w-3.5 h-3.5 text-amber-400" />
+              <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
               <span>Última modificación:</span>
             </div>
-            <div className="text-slate-200 font-semibold truncate">
+            <div className="text-slate-200 font-semibold break-words">
               {currentConfig.actualizado_por || 'Valores de Fábrica'}
             </div>
-            <div className="text-slate-400">
+            <div className="text-slate-400 whitespace-nowrap">
               {currentConfig.actualizado_en ? new Date(currentConfig.actualizado_en).toLocaleString('es-CL') : 'Por defecto'}
             </div>
           </div>
@@ -603,12 +603,12 @@ export const AlertConfigurationView: React.FC<AlertConfigurationViewProps> = ({
             </div>
           </div>
         ) : (
-          <div className="mt-4 p-2.5 bg-cyan-950/30 border border-cyan-800/40 rounded-lg flex items-center justify-between text-xs text-cyan-300">
-            <div className="flex items-center gap-2">
-              <UserCheck className="w-4 h-4 text-cyan-400" />
-              <span>Autorizado para editar umbrales como: <strong>{currentUser.name}</strong> ({currentUser.roleLabel})</span>
+          <div className="mt-4 p-2.5 bg-cyan-950/30 border border-cyan-800/40 rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs text-cyan-300">
+            <div className="flex items-center gap-2 min-w-0">
+              <UserCheck className="w-4 h-4 text-cyan-400 shrink-0" />
+              <span className="break-words">Autorizado para editar umbrales como: <strong>{currentUser.name}</strong> ({currentUser.roleLabel})</span>
             </div>
-            <span className="text-slate-400">Validado en Firebase Realtime Database</span>
+            <span className="text-slate-400 whitespace-nowrap">Validado en Firebase Realtime Database</span>
           </div>
         )}
       </div>
@@ -967,7 +967,7 @@ export const AlertConfigurationView: React.FC<AlertConfigurationViewProps> = ({
 
                 {/* BARRA VISUAL DE RANGO DE UMBRALES */}
                 <div className="space-y-1 mb-2">
-                  <div className="flex justify-between text-[11px] text-slate-400">
+                  <div className="flex flex-wrap justify-between gap-x-2 gap-y-0.5 text-[11px] text-slate-400">
                     <span className="text-emerald-400">Normal (&lt; {varCfg.preventivo})</span>
                     <span className="text-yellow-400">Prev.</span>
                     <span className="text-orange-400">Adv.</span>
@@ -1068,19 +1068,103 @@ export const AlertConfigurationView: React.FC<AlertConfigurationViewProps> = ({
           </div>
         </div>
 
-        {/* LISTADO DE EVENTOS */}
-        <div className="overflow-x-auto">
+        {/* LISTADO DE EVENTOS — TARJETAS RESPONSIVAS (< xl) */}
+        <div className="xl:hidden divide-y divide-slate-800">
+          {filteredEvents.length === 0 ? (
+            <div className="p-8 text-center text-slate-500 text-xs">
+              <CheckCircle2 className="w-8 h-8 mx-auto text-emerald-500/40 mb-2" />
+              No hay eventos de umbral que coincidan con los filtros seleccionados.<br />
+              El sistema se encuentra en condiciones ambientales dentro de los márgenes operacionales.
+            </div>
+          ) : (
+            filteredEvents.slice(0, 50).map((evt) => {
+              const isCritical = evt.nivel === 'critico';
+              const isWarning = evt.nivel === 'advertencia';
+              const isRecovered = evt.estado === 'recuperada';
+
+              return (
+                <div
+                  key={`card-${evt.id}`}
+                  className={`p-3.5 space-y-2 text-xs ${!isRecovered && isCritical ? 'bg-rose-950/20' : ''}`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] text-slate-400">{evt.fecha_hora}</span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                          isCritical
+                            ? 'bg-rose-900/80 text-rose-200 border border-rose-700'
+                            : isWarning
+                            ? 'bg-orange-900/80 text-orange-200 border border-orange-700'
+                            : 'bg-yellow-900/80 text-yellow-200 border border-yellow-700'
+                        }`}
+                      >
+                        {evt.nivel}
+                      </span>
+                      <span className="inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                        Motor Umbrales
+                      </span>
+                    </div>
+                  </div>
+                  <div>
+                    <div className="font-semibold text-slate-200 break-words">
+                      {evt.dispositivo_nombre || evt.dispositivo_id}
+                    </div>
+                    <div className="text-[11px] text-slate-400 break-words">{evt.sector_nombre}</div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-800/70">
+                    <div className="space-y-0.5">
+                      <span className="text-slate-300 font-medium block">{evt.variable_label || evt.variable}</span>
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                        <span className="font-bold text-slate-100 whitespace-nowrap">
+                          {evt.valor_detectado} <span className="text-[10px] text-slate-400 font-normal">{evt.unidad}</span>
+                        </span>
+                        <span className="text-slate-500">·</span>
+                        <span className="text-slate-300 whitespace-nowrap">
+                          Umbral: ≥ {evt.umbral_superado} <span className="text-[10px] text-slate-400">{evt.unidad}</span>
+                        </span>
+                      </div>
+                    </div>
+                    <div className="shrink-0">
+                      {isRecovered ? (
+                        <div className="flex flex-col items-end">
+                          <span className="inline-flex items-center gap-1 whitespace-nowrap text-emerald-400 font-medium">
+                            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                            <span>Recuperada</span>
+                          </span>
+                          {evt.recuperada_en && (
+                            <span className="text-[10px] text-slate-500 font-mono whitespace-nowrap">
+                              ({new Date(evt.recuperada_en).toLocaleTimeString('es-CL')})
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap text-rose-400 font-semibold animate-pulse">
+                          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                          <span>Condición Activa</span>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* LISTADO DE EVENTOS — TABLA ESCRITORIO (>= xl) */}
+        <div className="hidden xl:block overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-slate-950/80 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
-                <th className="p-3">Fecha y Hora</th>
-                <th className="p-3">Dispositivo / Sector</th>
-                <th className="p-3">Variable</th>
-                <th className="p-3">Valor Detectado</th>
-                <th className="p-3">Umbral Superado</th>
-                <th className="p-3">Nivel de Alerta</th>
-                <th className="p-3">Estado</th>
-                <th className="p-3">Origen</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Fecha y Hora</th>
+                <th className="px-3 py-2.5">Dispositivo / Sector</th>
+                <th className="px-3 py-2.5">Variable</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Valor Detectado</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Umbral Superado</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Nivel de Alerta</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Estado</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Origen</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800 text-slate-300">
@@ -1103,28 +1187,28 @@ export const AlertConfigurationView: React.FC<AlertConfigurationViewProps> = ({
                       key={evt.id} 
                       className={`hover:bg-slate-800/40 transition ${!isRecovered && isCritical ? 'bg-rose-950/20' : ''}`}
                     >
-                      <td className="p-3 font-mono text-slate-400 whitespace-nowrap">
+                      <td className="px-3 py-2.5 font-mono text-slate-400 whitespace-nowrap">
                         {evt.fecha_hora}
                       </td>
-                      <td className="p-3">
-                        <div className="font-semibold text-slate-200">
+                      <td className="px-3 py-2.5">
+                        <div className="font-semibold text-slate-200 leading-snug">
                           {evt.dispositivo_nombre || evt.dispositivo_id}
                         </div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-[10px] text-slate-400 leading-snug">
                           {evt.sector_nombre}
                         </div>
                       </td>
-                      <td className="p-3 font-medium text-slate-300">
+                      <td className="px-3 py-2.5 font-medium text-slate-300 leading-snug">
                         {evt.variable_label || evt.variable}
                       </td>
-                      <td className="p-3 font-mono font-bold text-slate-100">
+                      <td className="px-3 py-2.5 font-mono font-bold text-slate-100 whitespace-nowrap">
                         {evt.valor_detectado} <span className="text-[10px] text-slate-400 font-normal">{evt.unidad}</span>
                       </td>
-                      <td className="p-3 font-mono text-slate-300">
+                      <td className="px-3 py-2.5 font-mono text-slate-300 whitespace-nowrap">
                         ≥ {evt.umbral_superado} <span className="text-[10px] text-slate-400">{evt.unidad}</span>
                       </td>
-                      <td className="p-3">
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                      <td className="px-3 py-2.5 whitespace-nowrap">
+                        <span className={`inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                           isCritical
                             ? 'bg-rose-900/80 text-rose-200 border border-rose-700'
                             : isWarning
@@ -1134,26 +1218,28 @@ export const AlertConfigurationView: React.FC<AlertConfigurationViewProps> = ({
                           {evt.nivel}
                         </span>
                       </td>
-                      <td className="p-3">
+                      <td className="px-3 py-2.5 whitespace-nowrap">
                         {isRecovered ? (
-                          <span className="inline-flex items-center gap-1 text-emerald-400 font-medium">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>Recuperada</span>
+                          <div className="flex flex-col items-start leading-tight">
+                            <span className="inline-flex items-center gap-1 whitespace-nowrap text-emerald-400 font-medium">
+                              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                              <span>Recuperada</span>
+                            </span>
                             {evt.recuperada_en && (
-                              <span className="text-[10px] text-slate-500 font-normal">
+                              <span className="text-[10px] text-slate-500 font-mono whitespace-nowrap mt-0.5 pl-4">
                                 ({new Date(evt.recuperada_en).toLocaleTimeString('es-CL')})
                               </span>
                             )}
-                          </span>
+                          </div>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-rose-400 font-semibold animate-pulse">
-                            <AlertTriangle className="w-3.5 h-3.5" />
+                          <span className="inline-flex items-center gap-1 whitespace-nowrap text-rose-400 font-semibold animate-pulse">
+                            <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                             <span>Condición Activa</span>
                           </span>
                         )}
                       </td>
-                      <td className="p-3">
-                        <span className="px-1.5 py-0.5 rounded text-[10px] bg-slate-800 text-slate-300 border border-slate-700">
+                      <td className="px-3 py-2.5 whitespace-nowrap">
+                        <span className="inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700">
                           Motor Umbrales
                         </span>
                       </td>

@@ -1609,7 +1609,7 @@ export const CompanyBulkManagementView: React.FC<CompanyBulkManagementViewProps>
                         >
                           {dev.category === 'nodo' ? 'Nodo' : 'Gateway'}
                         </span>
-                        <span className="font-bold text-white truncate">{dev.name}</span>
+                        <span className="font-bold text-white break-words">{dev.name}</span>
                       </div>
                       <div className="text-[11px] text-slate-400 flex flex-wrap gap-x-2 gap-y-0.5">
                         <span>Faena: <strong className="text-slate-200">{dev.siteName || 'General'}</strong></span>
@@ -1652,7 +1652,7 @@ export const CompanyBulkManagementView: React.FC<CompanyBulkManagementViewProps>
                           >
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="font-bold text-white truncate">{site.name}</span>
+                                <span className="font-bold text-white break-words">{site.name}</span>
                                 <span
                                   className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded border ${
                                     isBlocked
@@ -1754,7 +1754,7 @@ export const CompanyBulkManagementView: React.FC<CompanyBulkManagementViewProps>
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 <span className="font-mono text-[10px] text-cyan-300">{crew.code}</span>
-                                <span className="font-bold text-white truncate">{crew.name}</span>
+                                <span className="font-bold text-white break-words">{crew.name}</span>
                                 <span
                                   className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded border ${
                                     isBlocked
@@ -2391,7 +2391,7 @@ export const CompanyBulkManagementView: React.FC<CompanyBulkManagementViewProps>
                     {singleParsePreview.allRows.map((row, idx) => (
                       <div key={idx} className="p-2.5 flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="font-semibold text-slate-200 truncate">
+                          <div className="font-semibold text-slate-200 break-words">
                             Fila {row.rowNumber}: {row.rawLabel}
                           </div>
                           {!row.valid && (

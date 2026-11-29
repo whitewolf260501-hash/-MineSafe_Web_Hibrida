@@ -632,7 +632,7 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
                 </div>
 
                 {/* Friendly Device Title */}
-                <h3 className="text-sm font-semibold text-white mb-2 truncate">{device.name}</h3>
+                <h3 className="text-sm font-semibold text-white mb-2 break-words leading-snug">{device.name}</h3>
 
                 {/* Operational Hierarchy Assignment (Mina / Cuadrilla / Sector — NO worker assignment) */}
                 {(() => {
@@ -640,28 +640,28 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
                   const resolvedCrew = resolveDeviceCrew(device);
                   return (
                     <div className="space-y-1 text-xs text-slate-400 mb-3 bg-slate-950/50 rounded-lg p-2.5 border border-slate-800/70">
-                      <div className="flex items-center gap-1.5 truncate">
-                        <Building2 className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                        <span className="text-slate-400">Faena:</span>
+                      <div className="flex items-start gap-1.5 min-w-0">
+                        <Building2 className="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" />
+                        <span className="text-slate-400 shrink-0">Faena:</span>
                         <span
-                          className={`font-medium truncate ${
+                          className={`font-medium break-words min-w-0 ${
                             resolvedSite ? 'text-slate-200' : 'text-amber-300/90 italic'
                           }`}
                         >
                           {resolvedSite ? resolvedSite.name : 'Sin faena asignada'}
                         </span>
                       </div>
-                      <div className="flex items-center gap-1.5 truncate">
-                        <Users className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                        <span className="text-slate-400">Cuadrilla:</span>
-                        <span className="text-slate-200 font-medium truncate">
+                      <div className="flex items-start gap-1.5 min-w-0">
+                        <Users className="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" />
+                        <span className="text-slate-400 shrink-0">Cuadrilla:</span>
+                        <span className="text-slate-200 font-medium break-words min-w-0">
                           {resolvedCrew ? resolvedCrew.name : 'Sin cuadrilla asignada'}
                         </span>
                       </div>
-                      <div className="flex items-center gap-1.5 truncate">
-                        <MapPin className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                        <span className="text-slate-400">Sector:</span>
-                        <span className="text-cyan-300 font-semibold truncate">
+                      <div className="flex items-start gap-1.5 min-w-0">
+                        <MapPin className="w-3.5 h-3.5 text-cyan-400 shrink-0 mt-0.5" />
+                        <span className="text-slate-400 shrink-0">Sector:</span>
+                        <span className="text-cyan-300 font-semibold break-words min-w-0">
                           {device.sectorName || 'Sector General'}
                         </span>
                       </div>
@@ -672,15 +672,15 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
                 {/* Live Key Metrics Mini-Grid */}
                 <div className="grid grid-cols-3 gap-1.5 sm:gap-2 p-2.5 rounded-lg bg-slate-950/60 border border-slate-800/80 text-xs mb-3">
                   <div className="min-w-0">
-                    <span className="text-[10px] text-slate-400 block truncate">Temp.</span>
-                    <span className="font-mono font-bold text-white tabular-nums block truncate">
+                    <span className="text-[10px] text-slate-400 block leading-tight">Temp.</span>
+                    <span className="font-mono font-bold text-white tabular-nums block break-words leading-snug">
                       {device.status === 'desconectado' ? '--' : `${device.metrics.temperatura}°C`}
                     </span>
                   </div>
                   <div className="min-w-0">
-                    <span className="text-[10px] text-slate-400 block truncate">CO / Gas</span>
+                    <span className="text-[10px] text-slate-400 block leading-tight">CO / Gas</span>
                     <span
-                      className={`font-mono font-bold tabular-nums block truncate ${
+                      className={`font-mono font-bold tabular-nums block break-words leading-snug ${
                         device.metrics.co > 25 ? 'text-rose-400' : 'text-slate-200'
                       }`}
                     >
@@ -688,8 +688,8 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
                     </span>
                   </div>
                   <div className="min-w-0">
-                    <span className="text-[10px] text-slate-400 block truncate">Polvo PM2.5</span>
-                    <span className="font-mono font-bold text-slate-200 tabular-nums block truncate">
+                    <span className="text-[10px] text-slate-400 block leading-tight">Polvo PM2.5</span>
+                    <span className="font-mono font-bold text-slate-200 tabular-nums block break-words leading-snug">
                       {pmDisplay}
                     </span>
                   </div>
@@ -699,28 +699,28 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
                 {showTechDiagnostics && showSuperAdminTechView && (
                   <div className="mb-3 p-2.5 rounded-lg bg-purple-950/20 border border-purple-800/40 space-y-2 text-[11px]">
                     <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono">
-                      <span className="text-purple-300 font-bold truncate">ID: {device.id}</span>
-                      <span className="text-slate-400 truncate">
+                      <span className="text-purple-300 font-bold break-all">ID: {device.id}</span>
+                      <span className="text-slate-400 break-words">
                         {linkLabel}
                         {device.localIp ? ` · ${device.localIp}` : ''}
                       </span>
                     </div>
                     <div className="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-purple-900/40 font-mono text-[10px]">
                       <div className="min-w-0">
-                        <span className="text-slate-400 block truncate">O₂</span>
-                        <span className="text-emerald-300 font-bold block truncate">
+                        <span className="text-slate-400 block leading-tight">O₂</span>
+                        <span className="text-emerald-300 font-bold block break-words">
                           {device.metrics.o2 ?? 20.9}%
                         </span>
                       </div>
                       <div className="min-w-0">
-                        <span className="text-slate-400 block truncate">Ventilación</span>
-                        <span className="text-cyan-300 font-bold block truncate">
+                        <span className="text-slate-400 block leading-tight">Ventilación</span>
+                        <span className="text-cyan-300 font-bold block break-words">
                           {device.metrics.flujoAire ?? 0} m/s
                         </span>
                       </div>
                       <div className="min-w-0">
-                        <span className="text-slate-400 block truncate">Ruido</span>
-                        <span className="text-amber-300 font-bold block truncate">
+                        <span className="text-slate-400 block leading-tight">Ruido</span>
+                        <span className="text-amber-300 font-bold block break-words">
                           {device.metrics.ruido ?? 0} dB
                         </span>
                       </div>

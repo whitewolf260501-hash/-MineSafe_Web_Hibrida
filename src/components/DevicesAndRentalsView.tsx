@@ -526,25 +526,25 @@ export const DevicesAndRentalsView: React.FC<DevicesAndRentalsViewProps> = ({
     switch (status) {
       case 'al_dia':
         return (
-          <span className="text-[11px] font-semibold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">
+          <span className="inline-flex items-center whitespace-nowrap text-[11px] font-semibold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">
             Al Día
           </span>
         );
       case 'proximo_a_vencer':
         return (
-          <span className="text-[11px] font-semibold text-amber-300 bg-amber-950 px-2 py-0.5 rounded border border-amber-800">
+          <span className="inline-flex items-center whitespace-nowrap text-[11px] font-semibold text-amber-300 bg-amber-950 px-2 py-0.5 rounded border border-amber-800">
             Próximo a Vencer
           </span>
         );
       case 'pago_pendiente':
         return (
-          <span className="text-[11px] font-semibold text-rose-300 bg-rose-950 px-2 py-0.5 rounded border border-rose-800">
+          <span className="inline-flex items-center whitespace-nowrap text-[11px] font-semibold text-rose-300 bg-rose-950 px-2 py-0.5 rounded border border-rose-800">
             Pago Pendiente
           </span>
         );
       default:
         return (
-          <span className="text-[11px] font-semibold text-slate-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-700">
+          <span className="inline-flex items-center whitespace-nowrap text-[11px] font-semibold text-slate-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-700">
             Vencido
           </span>
         );
@@ -841,46 +841,101 @@ export const DevicesAndRentalsView: React.FC<DevicesAndRentalsViewProps> = ({
          ============================================================== */}
       {activeSubTab === 'arriendos' && canViewSubTab('arriendos') && (
         <div className="space-y-4">
-          <div className="bg-slate-900/60 border border-slate-800 rounded-xl overflow-hidden">
+          {/* Tarjetas responsivas (< xl) */}
+          <div className="xl:hidden grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            {rentals.map((rental) => (
+              <div
+                key={`card-${rental.id}`}
+                className="bg-slate-900/60 border border-slate-800 rounded-xl p-4 space-y-3 text-xs"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="font-mono font-bold text-cyan-300 block">{rental.contractNumber}</span>
+                    <div className="font-semibold text-white break-words mt-0.5">{rental.provider}</div>
+                  </div>
+                  {getPaymentStatusBadge(rental.paymentStatus)}
+                </div>
+                <div className="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800/80 space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
+                    <span className="text-slate-400">Dispositivo:</span>
+                    <span className="font-semibold text-white text-right break-words">
+                      {rental.deviceCode} · <span className="font-normal text-slate-300">{rental.deviceType}</span>
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
+                    <span className="text-slate-400">Costo Mensual:</span>
+                    <span className="font-mono font-semibold text-white whitespace-nowrap">
+                      {formatClp(rental.monthlyCostClp)}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
+                    <span className="text-slate-400">Vigencia:</span>
+                    <span className="font-mono text-slate-300 text-right">
+                      {rental.startDate} al {rental.endDate}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
+                    <span className="text-slate-400">Técnico:</span>
+                    <span className="text-slate-200 text-right break-words">{rental.assignedTechnician}</span>
+                  </div>
+                </div>
+                {canManageContracts && onUpdateRentalContract && (
+                  <div className="flex justify-end pt-1">
+                    <button
+                      type="button"
+                      onClick={() => openEditContractModal(rental)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[11px] font-semibold whitespace-nowrap"
+                    >
+                      <Edit2 className="w-3 h-3 shrink-0" />
+                      Editar Contrato
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Tabla escritorio (>= xl) */}
+          <div className="hidden xl:block bg-slate-900/60 border border-slate-800 rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-slate-300">
+              <table className="w-full text-left text-xs text-slate-300 border-collapse">
                 <thead className="bg-slate-950/80 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
                   <tr>
-                    <th className="px-4 py-3">Contrato #</th>
-                    <th className="px-4 py-3">Dispositivo</th>
-                    <th className="px-4 py-3">Proveedor</th>
-                    <th className="px-4 py-3">Costo Mensual</th>
-                    <th className="px-4 py-3">Vigencia</th>
-                    <th className="px-4 py-3">Estado Pago</th>
-                    <th className="px-4 py-3">Técnico Asignado</th>
+                    <th className="px-3.5 py-3 whitespace-nowrap">Contrato #</th>
+                    <th className="px-3.5 py-3">Dispositivo</th>
+                    <th className="px-3.5 py-3">Proveedor</th>
+                    <th className="px-3.5 py-3 whitespace-nowrap">Costo Mensual</th>
+                    <th className="px-3.5 py-3 whitespace-nowrap">Vigencia</th>
+                    <th className="px-3.5 py-3 whitespace-nowrap">Estado Pago</th>
+                    <th className="px-3.5 py-3">Técnico Asignado</th>
                     {canManageContracts && onUpdateRentalContract && (
-                      <th className="px-4 py-3">Acciones</th>
+                      <th className="px-3.5 py-3 whitespace-nowrap">Acciones</th>
                     )}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/80">
                   {rentals.map((rental) => (
                     <tr key={rental.id} className="hover:bg-slate-800/40 transition-colors">
-                      <td className="px-4 py-3.5 font-mono font-bold text-cyan-300">{rental.contractNumber}</td>
-                      <td className="px-4 py-3.5">
-                        <div className="font-semibold text-white">{rental.deviceCode}</div>
-                        <div className="text-[11px] text-slate-400">{rental.deviceType}</div>
+                      <td className="px-3.5 py-3.5 font-mono font-bold text-cyan-300 whitespace-nowrap">{rental.contractNumber}</td>
+                      <td className="px-3.5 py-3.5">
+                        <div className="font-semibold text-white break-words">{rental.deviceCode}</div>
+                        <div className="text-[11px] text-slate-400 break-words">{rental.deviceType}</div>
                       </td>
-                      <td className="px-4 py-3.5 font-medium text-slate-200">{rental.provider}</td>
-                      <td className="px-4 py-3.5 font-mono font-semibold text-white">{formatClp(rental.monthlyCostClp)}</td>
-                      <td className="px-4 py-3.5 text-slate-400">
+                      <td className="px-3.5 py-3.5 font-medium text-slate-200 break-words">{rental.provider}</td>
+                      <td className="px-3.5 py-3.5 font-mono font-semibold text-white whitespace-nowrap">{formatClp(rental.monthlyCostClp)}</td>
+                      <td className="px-3.5 py-3.5 text-slate-400 whitespace-nowrap">
                         {rental.startDate} al {rental.endDate}
                       </td>
-                      <td className="px-4 py-3.5">{getPaymentStatusBadge(rental.paymentStatus)}</td>
-                      <td className="px-4 py-3.5 text-slate-300">{rental.assignedTechnician}</td>
+                      <td className="px-3.5 py-3.5 whitespace-nowrap">{getPaymentStatusBadge(rental.paymentStatus)}</td>
+                      <td className="px-3.5 py-3.5 text-slate-300 break-words">{rental.assignedTechnician}</td>
                       {canManageContracts && onUpdateRentalContract && (
-                        <td className="px-4 py-3.5">
+                        <td className="px-3.5 py-3.5 whitespace-nowrap">
                           <button
                             type="button"
                             onClick={() => openEditContractModal(rental)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[11px] font-semibold"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[11px] font-semibold whitespace-nowrap"
                           >
-                            <Edit2 className="w-3 h-3" />
+                            <Edit2 className="w-3 h-3 shrink-0" />
                             Editar
                           </button>
                         </td>
@@ -905,37 +960,37 @@ export const DevicesAndRentalsView: React.FC<DevicesAndRentalsViewProps> = ({
                 key={rental.id}
                 className="p-5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-3"
               >
-                <div className="flex items-center justify-between">
-                  <div>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
                     <span className="font-mono text-xs font-bold text-cyan-300">{rental.contractNumber}</span>
-                    <h3 className="text-sm font-bold text-white mt-0.5">{rental.provider}</h3>
+                    <h3 className="text-sm font-bold text-white mt-0.5 break-words">{rental.provider}</h3>
                   </div>
-                  <div>{getPaymentStatusBadge(rental.paymentStatus)}</div>
+                  <div className="shrink-0">{getPaymentStatusBadge(rental.paymentStatus)}</div>
                 </div>
 
                 <div className="p-3 bg-slate-950/70 rounded-lg border border-slate-800 text-xs space-y-1.5">
-                  <div className="flex justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
                     <span className="text-slate-400">Equipo Arrendado:</span>
-                    <span className="font-medium text-white">{rental.deviceCode} ({rental.deviceType})</span>
+                    <span className="font-medium text-white text-right break-words">{rental.deviceCode} ({rental.deviceType})</span>
                   </div>
-                  <div className="flex justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
                     <span className="text-slate-400">Canon Mensual:</span>
-                    <span className="font-mono font-bold text-emerald-400 text-sm">{formatClp(rental.monthlyCostClp)}</span>
+                    <span className="font-mono font-bold text-emerald-400 text-sm whitespace-nowrap">{formatClp(rental.monthlyCostClp)}</span>
                   </div>
-                  <div className="flex justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
                     <span className="text-slate-400">Último Pago Registrado:</span>
-                    <span className="text-slate-300 font-mono">{rental.lastPaymentDate}</span>
+                    <span className="text-slate-300 font-mono whitespace-nowrap">{rental.lastPaymentDate}</span>
                   </div>
-                  <div className="flex justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
                     <span className="text-slate-400">Próximo Vencimiento:</span>
-                    <span className="text-amber-400 font-mono font-semibold">{rental.nextDueDate}</span>
+                    <span className="text-amber-400 font-mono font-semibold whitespace-nowrap">{rental.nextDueDate}</span>
                   </div>
                 </div>
 
-                <p className="text-[11px] text-slate-400 italic">"{rental.notes}"</p>
+                <p className="text-[11px] text-slate-400 italic break-words">"{rental.notes}"</p>
 
-                <div className="flex items-center justify-between pt-2 border-t border-slate-800">
-                  <span className="text-[11px] text-slate-400">Técnico: {rental.assignedTechnician}</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+                  <span className="text-[11px] text-slate-400 break-words">Técnico: {rental.assignedTechnician}</span>
                   {rental.paymentStatus !== 'al_dia' ? (
                     canManageContracts ? (
                       <button
@@ -972,47 +1027,95 @@ export const DevicesAndRentalsView: React.FC<DevicesAndRentalsViewProps> = ({
           SUBTAB 4: INVENTARIO DE SENSORES
          ============================================================== */}
       {activeSubTab === 'inventario' && canViewSubTab('inventario') && (
-        <div className="bg-slate-900/60 border border-slate-800 rounded-xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-slate-300">
-              <thead className="bg-slate-950/80 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
-                <tr>
-                  <th className="px-4 py-3">Código</th>
-                  <th className="px-4 py-3">Modelo & Nombre</th>
-                  <th className="px-4 py-3">Sector</th>
-                  <th className="px-4 py-3">Asignado a</th>
-                  <th className="px-4 py-3">Batería</th>
-                  <th className="px-4 py-3">Señal LoRa</th>
-                  <th className="px-4 py-3">Estado</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/80">
-                {devices.map((device) => (
-                  <tr key={device.id} className="hover:bg-slate-800/40 transition-colors">
-                    <td className="px-4 py-3.5 font-mono font-bold text-cyan-300">{device.code}</td>
-                    <td className="px-4 py-3.5 font-semibold text-white">{device.name}</td>
-                    <td className="px-4 py-3.5 text-slate-300">{device.sectorName}</td>
-                    <td className="px-4 py-3.5 text-slate-400">{device.assignedTo || 'Sin asignar'}</td>
-                    <td className="px-4 py-3.5 font-mono tabular-nums">
+        <div className="space-y-4">
+          {/* Tarjetas responsivas (< lg) */}
+          <div className="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            {devices.map((device) => (
+              <div
+                key={`inv-card-${device.id}`}
+                className="bg-slate-900/60 border border-slate-800 rounded-xl p-4 space-y-2.5 text-xs"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="font-mono font-bold text-cyan-300 block">{device.code}</span>
+                    <div className="font-semibold text-white break-words mt-0.5">{device.name}</div>
+                  </div>
+                  <span className={`inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                    device.status === 'normal' ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' :
+                    device.status === 'advertencia' ? 'bg-amber-950 text-amber-300 border border-amber-800' :
+                    device.status === 'critico' ? 'bg-rose-950 text-rose-300 border border-rose-800' :
+                    'bg-slate-900 text-slate-400 border border-slate-700'
+                  }`}>
+                    {device.status}
+                  </span>
+                </div>
+                <div className="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800/80 space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
+                    <span className="text-slate-400">Sector:</span>
+                    <span className="text-slate-200 text-right break-words">{device.sectorName}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
+                    <span className="text-slate-400">Asignado a:</span>
+                    <span className="text-slate-300 text-right break-words">{device.assignedTo || 'Sin asignar'}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
+                    <span className="text-slate-400">Batería / Señal:</span>
+                    <span className="font-mono whitespace-nowrap">
                       <span className={device.batteryPct < 25 ? 'text-rose-400 font-bold' : 'text-emerald-400'}>
                         {device.batteryPct}%
                       </span>
-                    </td>
-                    <td className="px-4 py-3.5 capitalize text-slate-300">{device.signalStrength}</td>
-                    <td className="px-4 py-3.5">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                        device.status === 'normal' ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' :
-                        device.status === 'advertencia' ? 'bg-amber-950 text-amber-300 border border-amber-800' :
-                        device.status === 'critico' ? 'bg-rose-950 text-rose-300 border border-rose-800' :
-                        'bg-slate-900 text-slate-400 border border-slate-700'
-                      }`}>
-                        {device.status}
-                      </span>
-                    </td>
+                      <span className="text-slate-500"> · </span>
+                      <span className="capitalize font-sans text-slate-300">{device.signalStrength}</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Tabla escritorio (>= lg) */}
+          <div className="hidden lg:block bg-slate-900/60 border border-slate-800 rounded-xl overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs text-slate-300 border-collapse">
+                <thead className="bg-slate-950/80 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+                  <tr>
+                    <th className="px-3.5 py-3 whitespace-nowrap">Código</th>
+                    <th className="px-3.5 py-3">Modelo & Nombre</th>
+                    <th className="px-3.5 py-3">Sector</th>
+                    <th className="px-3.5 py-3">Asignado a</th>
+                    <th className="px-3.5 py-3 whitespace-nowrap">Batería</th>
+                    <th className="px-3.5 py-3 whitespace-nowrap">Señal LoRa</th>
+                    <th className="px-3.5 py-3 whitespace-nowrap">Estado</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-800/80">
+                  {devices.map((device) => (
+                    <tr key={device.id} className="hover:bg-slate-800/40 transition-colors">
+                      <td className="px-3.5 py-3.5 font-mono font-bold text-cyan-300 whitespace-nowrap">{device.code}</td>
+                      <td className="px-3.5 py-3.5 font-semibold text-white break-words">{device.name}</td>
+                      <td className="px-3.5 py-3.5 text-slate-300 break-words">{device.sectorName}</td>
+                      <td className="px-3.5 py-3.5 text-slate-400 break-words">{device.assignedTo || 'Sin asignar'}</td>
+                      <td className="px-3.5 py-3.5 font-mono tabular-nums whitespace-nowrap">
+                        <span className={device.batteryPct < 25 ? 'text-rose-400 font-bold' : 'text-emerald-400'}>
+                          {device.batteryPct}%
+                        </span>
+                      </td>
+                      <td className="px-3.5 py-3.5 capitalize text-slate-300 whitespace-nowrap">{device.signalStrength}</td>
+                      <td className="px-3.5 py-3.5 whitespace-nowrap">
+                        <span className={`inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                          device.status === 'normal' ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' :
+                          device.status === 'advertencia' ? 'bg-amber-950 text-amber-300 border border-amber-800' :
+                          device.status === 'critico' ? 'bg-rose-950 text-rose-300 border border-rose-800' :
+                          'bg-slate-900 text-slate-400 border border-slate-700'
+                        }`}>
+                          {device.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

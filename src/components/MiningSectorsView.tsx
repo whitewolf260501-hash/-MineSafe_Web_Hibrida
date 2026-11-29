@@ -1088,7 +1088,7 @@ export const MiningSectorsView: React.FC<MiningSectorsViewProps> = ({
                                 </div>
                               </div>
                               {matchedCrew && membersCount > 0 && (
-                                <p className="text-[10px] text-slate-300/90 pl-5 truncate">
+                                <p className="text-[10px] text-slate-300/90 pl-5 break-words leading-snug">
                                   {(matchedCrew.members || []).map((m) => m.name).join(', ')}
                                 </p>
                               )}
@@ -1923,14 +1923,14 @@ export const MiningSectorsView: React.FC<MiningSectorsViewProps> = ({
                           className="mt-0.5 accent-emerald-500 w-4 h-4 rounded"
                         />
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300 whitespace-nowrap">
                               {sec.code}
                             </span>
-                            <span className="font-semibold text-white truncate">
+                            <span className="font-semibold text-white break-words">
                               {sec.name}
                             </span>
-                            <span className="text-[10px] font-mono text-slate-400 ml-auto">
+                            <span className="text-[10px] font-mono text-slate-400 ml-auto whitespace-nowrap">
                               -{sec.depthMeters}m
                             </span>
                           </div>

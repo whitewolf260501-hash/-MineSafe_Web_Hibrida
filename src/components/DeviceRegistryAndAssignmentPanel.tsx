@@ -744,7 +744,7 @@ export const DeviceRegistryAndAssignmentPanel: React.FC<
                       {rt.gatewayOnline ? 'En línea' : 'Sin señal'}
                     </span>
                   </div>
-                  <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                  <div className="text-[11px] text-slate-400 break-words mt-0.5">
                     {rt.name} · {rt.sectorName}
                   </div>
                 </div>
@@ -1202,17 +1202,17 @@ export const DeviceRegistryAndAssignmentPanel: React.FC<
                               ? 'Nodo'
                               : 'Gateway'}
                           </span>
-                          <span className="font-bold text-sm text-white truncate">
+                          <span className="font-bold text-sm text-white break-words leading-snug">
                             {dev.name}
                           </span>
                           {isBlocked ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-rose-950 text-rose-300 border border-rose-700">
-                              <Ban className="w-3 h-3" />
+                            <span className="inline-flex items-center gap-1 whitespace-nowrap px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-rose-950 text-rose-300 border border-rose-700">
+                              <Ban className="w-3 h-3 shrink-0" />
                               <span>Bloqueado</span>
                             </span>
                           ) : (
                             <span
-                              className={`px-2 py-0.5 rounded text-[10px] font-bold border ${statusMeta.badgeClass}`}
+                              className={`inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded text-[10px] font-bold border ${statusMeta.badgeClass}`}
                             >
                               {statusMeta.label}
                             </span>

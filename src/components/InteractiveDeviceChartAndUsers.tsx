@@ -1011,9 +1011,9 @@ export const InteractiveDeviceChartAndUsers: React.FC<InteractiveDeviceChartAndU
             {effectiveShowWelcomeDiagnostics && (
               <>
                 <div className="bg-purple-950/25 rounded-xl p-3.5 border border-purple-800/50 flex flex-col justify-between gap-1.5">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs text-purple-200 font-medium">Dispositivo Activo</span>
-                    <span className="text-[10px] font-mono text-purple-300 truncate max-w-[120px]">
+                    <span className="text-[10px] font-mono text-purple-300 break-all">
                       {activeSelectedDevice?.id || 'N/D'}
                     </span>
                   </div>
@@ -1031,7 +1031,7 @@ export const InteractiveDeviceChartAndUsers: React.FC<InteractiveDeviceChartAndU
                       ))}
                     </select>
                   ) : (
-                    <span className="text-sm font-bold text-white truncate">
+                    <span className="text-sm font-bold text-white break-words">
                       {activeSelectedDevice?.name || 'Sin equipo'}
                     </span>
                   )}
@@ -1641,21 +1641,21 @@ export const InteractiveDeviceChartAndUsers: React.FC<InteractiveDeviceChartAndU
                         >
                           {(user.name || 'U').charAt(0).toUpperCase()}
                         </div>
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-sm font-bold text-white truncate max-w-[160px]">
+                            <span className="text-sm font-bold text-white break-words leading-snug">
                               {user.name}
                             </span>
                             {isSelf && (
-                              <span className="px-1.5 py-0.5 rounded bg-cyan-950 border border-cyan-600/70 text-cyan-300 text-[9px] font-extrabold uppercase">
+                              <span className="px-1.5 py-0.5 rounded bg-cyan-950 border border-cyan-600/70 text-cyan-300 text-[9px] font-extrabold uppercase whitespace-nowrap">
                                 TÚ
                               </span>
                             )}
                           </div>
-                          <span className="text-[11px] text-slate-300 block truncate">
+                          <span className="text-[11px] text-slate-300 block break-all">
                             {formatEmailForViewer(user.email, currentUser?.role, revealDirectoryEmails)}
                           </span>
-                          <span className="text-[10px] font-mono text-slate-400 block mt-0.5">
+                          <span className="text-[10px] font-mono text-slate-400 block mt-0.5 whitespace-nowrap">
                             RUT: {formatRutForViewer(user.rut, currentUser?.role, revealDirectoryRuts)}
                           </span>
                         </div>
@@ -1663,20 +1663,20 @@ export const InteractiveDeviceChartAndUsers: React.FC<InteractiveDeviceChartAndU
 
                       <div className="flex flex-col items-end gap-1.5 shrink-0">
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold border uppercase ${roleTag.cls}`}
+                          className={`inline-flex items-center gap-1 whitespace-nowrap px-2 py-0.5 rounded-full text-[9px] font-extrabold border uppercase ${roleTag.cls}`}
                         >
                           {roleTag.icon}
                           <span>{roleTag.text}</span>
                         </span>
-                        <span className="inline-flex items-center gap-1 text-[10px] text-emerald-400 font-medium">
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap text-[10px] text-emerald-400 font-medium">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                           En Línea
                         </span>
                       </div>
                     </div>
 
-                    <div className="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
-                      <span className="text-slate-400 truncate max-w-[180px]">
+                    <div className="mt-3 pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      <span className="text-slate-400 break-words">
                         {user.assignedSector || user.shift || 'Turno Operativo'}
                       </span>
                       <button
@@ -1685,7 +1685,7 @@ export const InteractiveDeviceChartAndUsers: React.FC<InteractiveDeviceChartAndU
                           setInspectedUser(user);
                           onSelectUser?.(user);
                         }}
-                        className="inline-flex items-center gap-0.5 text-cyan-400 hover:text-cyan-300 font-bold cursor-pointer"
+                        className="inline-flex items-center gap-0.5 text-cyan-400 hover:text-cyan-300 font-bold cursor-pointer whitespace-nowrap shrink-0"
                       >
                         <span>Ver perfil</span>
                         <ChevronRight className="w-3.5 h-3.5" />
@@ -1743,7 +1743,7 @@ export const InteractiveDeviceChartAndUsers: React.FC<InteractiveDeviceChartAndU
                   <Mail className="w-4 h-4 text-cyan-400 shrink-0" />
                   <div className="min-w-0">
                     <span className="text-[10px] text-slate-400 block">Correo Corporativo</span>
-                    <span className="font-semibold text-white truncate block">
+                    <span className="font-semibold text-white break-all block">
                       {formatEmailForViewer(inspectedUser.email, currentUser?.role, revealDirectoryEmails)}
                     </span>
                   </div>
@@ -1761,11 +1761,11 @@ export const InteractiveDeviceChartAndUsers: React.FC<InteractiveDeviceChartAndU
                   <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                 )}
               </div>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <span className="text-[10px] text-slate-400 block">RUT</span>
-                    <span className="font-mono font-bold text-slate-200 truncate block">
+                    <span className="font-mono font-bold text-slate-200 break-all block">
                       {formatRutForViewer(inspectedUser.rut, currentUser?.role, revealDirectoryRuts)}
                     </span>
                   </div>

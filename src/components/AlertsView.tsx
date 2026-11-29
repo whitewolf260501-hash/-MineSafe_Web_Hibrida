@@ -1150,40 +1150,25 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                 <p className="text-xs text-slate-400 mt-1">Los disparos de alarma del ESP32 y las alertas descritas en bitácora aparecerán aquí.</p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr className="bg-slate-950/90 border-b border-slate-800 text-[11px] text-slate-400 uppercase tracking-wider font-semibold">
-                      <th className="py-3 px-4">Fecha / Hora</th>
-                      <th className="py-3 px-4">Dispositivo / Sector</th>
-                      <th className="py-3 px-4">Origen / Tipo</th>
-                      <th className="py-3 px-4">Mediciones / Parámetro</th>
-                      <th className="py-3 px-4">Descripción Guardada</th>
-                      <th className="py-3 px-4">Vía</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-800/60">
-                    {filteredAuditRecords.map((rec) => {
-                      const isNatural = rec.origen.includes('NATURAL') || rec.origen.includes('EMERGENCIA_REAL');
-                      const isWeb = rec.sourceKind === 'bitacora_web';
-                      return (
-                        <tr key={`${rec.sourceKind || 'esp'}-${rec.deviceId}-${rec.id}`} className="hover:bg-slate-800/40 transition-colors align-top">
-                          <td className="py-3 px-4 whitespace-nowrap">
-                            <span className="font-bold text-white block">{rec.fecha}</span>
-                            <span className="text-[11px] font-mono text-cyan-400">{rec.hora}</span>
-                          </td>
-
-                          <td className="py-3 px-4">
-                            <span className="font-bold text-slate-200 block truncate max-w-[180px]">{rec.deviceName}</span>
-                            <span className="text-[10px] font-mono text-slate-400 block">{rec.deviceId}</span>
-                            {isWeb && (
-                              <span className="text-[9px] font-mono text-slate-500 block mt-0.5 truncate max-w-[180px]">{rec.id}</span>
-                            )}
-                          </td>
-
-                          <td className="py-3 px-4 whitespace-nowrap">
-                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border font-mono ${
-                              isNatural 
+              <>
+                {/* Tarjetas responsivas historial de auditoría (< xl) */}
+                <div className="xl:hidden divide-y divide-slate-800/70">
+                  {filteredAuditRecords.map((rec) => {
+                    const isNatural = rec.origen.includes('NATURAL') || rec.origen.includes('EMERGENCIA_REAL');
+                    const isWeb = rec.sourceKind === 'bitacora_web';
+                    return (
+                      <div
+                        key={`card-${rec.sourceKind || 'esp'}-${rec.deviceId}-${rec.id}`}
+                        className="p-4 space-y-2.5 text-xs"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 font-mono">
+                            <span className="font-bold text-white">{rec.fecha}</span>
+                            <span className="text-[11px] text-cyan-400">{rec.hora}</span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className={`inline-flex items-center gap-1 whitespace-nowrap px-2 py-0.5 rounded text-[10px] font-bold border font-mono ${
+                              isNatural
                                 ? 'bg-rose-950 text-rose-300 border-rose-800'
                                 : rec.origen.includes('FALSA_ALARMA')
                                 ? 'bg-cyan-950 text-cyan-300 border-cyan-800'
@@ -1191,82 +1176,200 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                                 ? 'bg-emerald-950 text-emerald-300 border-emerald-800'
                                 : 'bg-amber-950 text-amber-300 border-amber-800'
                             }`}>
-                              {isNatural ? <Flame className="w-2.5 h-2.5" /> : <HardHat className="w-2.5 h-2.5" />}
+                              {isNatural ? <Flame className="w-2.5 h-2.5 shrink-0" /> : <HardHat className="w-2.5 h-2.5 shrink-0" />}
                               <span>{rec.origen}</span>
                             </span>
-                          </td>
-
-                          <td className="py-3 px-4 font-mono text-[11px]">
-                            {isWeb ? (
-                              <span className="text-cyan-300 font-semibold block max-w-[200px]">
-                                {rec.metricSummary}
-                              </span>
-                            ) : (
-                              <>
-                                <div className="flex items-center gap-2 whitespace-nowrap">
-                                  <span className="text-amber-300">CO: <strong>{rec.co} ADC</strong></span>
-                                  <span className="text-slate-600">|</span>
-                                  <span className="text-purple-300">PM2.5: <strong>{rec.pm25} µg/m³</strong></span>
-                                </div>
-                                <div className="text-[10px] text-slate-400 mt-0.5">
-                                  {rec.temperatura}°C • {rec.humedad}% Hum
-                                </div>
-                              </>
-                            )}
-                          </td>
-
-                          <td className="py-3 px-4">
-                            {(rec.closingTitle || rec.alertTitle) && (
-                              <span className="text-[11px] font-bold text-white block mb-0.5">
-                                {rec.closingTitle ? `${rec.closingTitle}${rec.alertTitle ? ` — ${rec.alertTitle}` : ''}` : rec.alertTitle}
-                              </span>
-                            )}
-                            <p className="text-slate-300 text-[11px] leading-relaxed max-w-md">
-                              {rec.descripcion}
-                            </p>
-                            {rec.correctiveActions && (
-                              <p className="text-[10px] text-slate-400 mt-1 max-w-md">
-                                <strong className="text-slate-300">Medidas:</strong> {rec.correctiveActions}
-                              </p>
-                            )}
-                            {rec.attachments && rec.attachments.length > 0 && (
-                              <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                                {rec.attachments.map((att) => (
-                                  <a
-                                    key={att.id}
-                                    href={att.downloadUrl}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-900 border border-cyan-800/60 text-cyan-300 hover:underline text-[10px]"
-                                  >
-                                    <Paperclip className="w-2.5 h-2.5" />
-                                    <span>{att.fileName}</span>
-                                  </a>
-                                ))}
-                              </div>
-                            )}
-                            {rec.resolvedBy && (
-                              <span className="text-[10px] text-cyan-300 block mt-0.5">
-                                Responsable: {rec.resolvedBy}
-                              </span>
-                            )}
-                          </td>
-
-                          <td className="py-3 px-4 whitespace-nowrap">
-                            <span className={`px-1.5 py-0.5 rounded text-[9px] font-mono border ${
+                            <span className={`inline-flex items-center whitespace-nowrap px-1.5 py-0.5 rounded text-[9px] font-mono border ${
                               isWeb
                                 ? 'bg-emerald-950/70 text-emerald-300 border-emerald-800'
                                 : 'bg-slate-800 text-slate-400 border-slate-700'
                             }`}>
                               {rec.via || 'WIFI_DIRECTO'}
                             </span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="font-bold text-slate-200 break-words leading-snug">{rec.deviceName}</div>
+                          <div className="text-[10px] font-mono text-slate-400 break-all">{rec.deviceId}</div>
+                        </div>
+
+                        <div className="p-2.5 rounded-lg bg-slate-950/60 border border-slate-800/80 font-mono text-[11px]">
+                          {isWeb ? (
+                            <span className="text-cyan-300 font-semibold break-words block">
+                              {rec.metricSummary}
+                            </span>
+                          ) : (
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                              <span className="text-amber-300 whitespace-nowrap">CO: <strong>{rec.co} ADC</strong></span>
+                              <span className="text-slate-600">|</span>
+                              <span className="text-purple-300 whitespace-nowrap">PM2.5: <strong>{rec.pm25} µg/m³</strong></span>
+                              <span className="text-slate-600">|</span>
+                              <span className="text-slate-400 whitespace-nowrap">{rec.temperatura}°C • {rec.humedad}% Hum</span>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="space-y-1">
+                          {(rec.closingTitle || rec.alertTitle) && (
+                            <span className="text-[11px] font-bold text-white block break-words">
+                              {rec.closingTitle ? `${rec.closingTitle}${rec.alertTitle ? ` — ${rec.alertTitle}` : ''}` : rec.alertTitle}
+                            </span>
+                          )}
+                          <p className="text-slate-300 text-[11px] leading-relaxed break-words">
+                            {rec.descripcion}
+                          </p>
+                          {rec.correctiveActions && (
+                            <p className="text-[10px] text-slate-400 break-words">
+                              <strong className="text-slate-300">Medidas:</strong> {rec.correctiveActions}
+                            </p>
+                          )}
+                          {rec.attachments && rec.attachments.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                              {rec.attachments.map((att) => (
+                                <a
+                                  key={att.id}
+                                  href={att.downloadUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-900 border border-cyan-800/60 text-cyan-300 hover:underline text-[10px] break-all"
+                                >
+                                  <Paperclip className="w-2.5 h-2.5 shrink-0" />
+                                  <span>{att.fileName}</span>
+                                </a>
+                              ))}
+                            </div>
+                          )}
+                          {rec.resolvedBy && (
+                            <span className="text-[10px] text-cyan-300 block break-words">
+                              Responsable: {rec.resolvedBy}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Tabla escritorio historial de auditoría (>= xl) */}
+                <div className="hidden xl:block overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="bg-slate-950/90 border-b border-slate-800 text-[11px] text-slate-400 uppercase tracking-wider font-semibold">
+                        <th className="py-3 px-3.5 whitespace-nowrap">Fecha / Hora</th>
+                        <th className="py-3 px-3.5">Dispositivo / Sector</th>
+                        <th className="py-3 px-3.5 whitespace-nowrap">Origen / Tipo</th>
+                        <th className="py-3 px-3.5">Mediciones / Parámetro</th>
+                        <th className="py-3 px-3.5">Descripción Guardada</th>
+                        <th className="py-3 px-3.5 whitespace-nowrap">Vía</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/60">
+                      {filteredAuditRecords.map((rec) => {
+                        const isNatural = rec.origen.includes('NATURAL') || rec.origen.includes('EMERGENCIA_REAL');
+                        const isWeb = rec.sourceKind === 'bitacora_web';
+                        return (
+                          <tr key={`${rec.sourceKind || 'esp'}-${rec.deviceId}-${rec.id}`} className="hover:bg-slate-800/40 transition-colors align-top">
+                            <td className="py-3 px-3.5 whitespace-nowrap">
+                              <span className="font-bold text-white block">{rec.fecha}</span>
+                              <span className="text-[11px] font-mono text-cyan-400">{rec.hora}</span>
+                            </td>
+
+                            <td className="py-3 px-3.5">
+                              <span className="font-bold text-slate-200 block break-words leading-snug">{rec.deviceName}</span>
+                              <span className="text-[10px] font-mono text-slate-400 block break-all">{rec.deviceId}</span>
+                              {isWeb && (
+                                <span className="text-[9px] font-mono text-slate-500 block mt-0.5 break-all">{rec.id}</span>
+                              )}
+                            </td>
+
+                            <td className="py-3 px-3.5 whitespace-nowrap">
+                              <span className={`inline-flex items-center gap-1 whitespace-nowrap px-2 py-0.5 rounded text-[10px] font-bold border font-mono ${
+                                isNatural 
+                                  ? 'bg-rose-950 text-rose-300 border-rose-800'
+                                  : rec.origen.includes('FALSA_ALARMA')
+                                  ? 'bg-cyan-950 text-cyan-300 border-cyan-800'
+                                  : rec.origen.includes('PRUEBA')
+                                  ? 'bg-emerald-950 text-emerald-300 border-emerald-800'
+                                  : 'bg-amber-950 text-amber-300 border-amber-800'
+                              }`}>
+                                {isNatural ? <Flame className="w-2.5 h-2.5 shrink-0" /> : <HardHat className="w-2.5 h-2.5 shrink-0" />}
+                                <span>{rec.origen}</span>
+                              </span>
+                            </td>
+
+                            <td className="py-3 px-3.5 font-mono text-[11px]">
+                              {isWeb ? (
+                                <span className="text-cyan-300 font-semibold block break-words">
+                                  {rec.metricSummary}
+                                </span>
+                              ) : (
+                                <>
+                                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                    <span className="text-amber-300 whitespace-nowrap">CO: <strong>{rec.co} ADC</strong></span>
+                                    <span className="text-slate-600">|</span>
+                                    <span className="text-purple-300 whitespace-nowrap">PM2.5: <strong>{rec.pm25} µg/m³</strong></span>
+                                  </div>
+                                  <div className="text-[10px] text-slate-400 mt-0.5 whitespace-nowrap">
+                                    {rec.temperatura}°C • {rec.humedad}% Hum
+                                  </div>
+                                </>
+                              )}
+                            </td>
+
+                            <td className="py-3 px-3.5">
+                              {(rec.closingTitle || rec.alertTitle) && (
+                                <span className="text-[11px] font-bold text-white block mb-0.5 break-words">
+                                  {rec.closingTitle ? `${rec.closingTitle}${rec.alertTitle ? ` — ${rec.alertTitle}` : ''}` : rec.alertTitle}
+                                </span>
+                              )}
+                              <p className="text-slate-300 text-[11px] leading-relaxed break-words max-w-md">
+                                {rec.descripcion}
+                              </p>
+                              {rec.correctiveActions && (
+                                <p className="text-[10px] text-slate-400 mt-1 break-words max-w-md">
+                                  <strong className="text-slate-300">Medidas:</strong> {rec.correctiveActions}
+                                </p>
+                              )}
+                              {rec.attachments && rec.attachments.length > 0 && (
+                                <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                  {rec.attachments.map((att) => (
+                                    <a
+                                      key={att.id}
+                                      href={att.downloadUrl}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-900 border border-cyan-800/60 text-cyan-300 hover:underline text-[10px] break-all"
+                                    >
+                                      <Paperclip className="w-2.5 h-2.5 shrink-0" />
+                                      <span>{att.fileName}</span>
+                                    </a>
+                                  ))}
+                                </div>
+                              )}
+                              {rec.resolvedBy && (
+                                <span className="text-[10px] text-cyan-300 block mt-0.5 break-words">
+                                  Responsable: {rec.resolvedBy}
+                                </span>
+                              )}
+                            </td>
+
+                            <td className="py-3 px-3.5 whitespace-nowrap">
+                              <span className={`inline-flex items-center whitespace-nowrap px-1.5 py-0.5 rounded text-[9px] font-mono border ${
+                                isWeb
+                                  ? 'bg-emerald-950/70 text-emerald-300 border-emerald-800'
+                                  : 'bg-slate-800 text-slate-400 border-slate-700'
+                              }`}>
+                                {rec.via || 'WIFI_DIRECTO'}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
 
@@ -1421,11 +1524,11 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                 <span className="text-[10px] font-sans uppercase font-bold text-purple-300 block">
                   Metadatos Técnicos Crudos (SuperAdmin)
                 </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-slate-300">
-                  <span className="truncate">ID Alerta: <strong className="text-cyan-300">{alertToInspect.id}</strong></span>
-                  <span className="truncate">Org ID: <strong>{alertToInspect.organizationId || 'global'}</strong></span>
-                  <span>createdAtMs: <strong>{alertToInspect.createdAtMs || alertToInspect.timestampMs || 'N/D'}</strong></span>
-                  <span>Sensor/Code: <strong>{alertToInspect.sensorCode} / {alertToInspect.code}</strong></span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-slate-300">
+                  <span className="break-all">ID Alerta: <strong className="text-cyan-300">{alertToInspect.id}</strong></span>
+                  <span className="break-all">Org ID: <strong>{alertToInspect.organizationId || 'global'}</strong></span>
+                  <span className="break-all">createdAtMs: <strong>{alertToInspect.createdAtMs || alertToInspect.timestampMs || 'N/D'}</strong></span>
+                  <span className="break-words">Sensor/Code: <strong>{alertToInspect.sensorCode} / {alertToInspect.code}</strong></span>
                 </div>
               </div>
             )}

@@ -445,13 +445,52 @@ export const SecurityAuditView: React.FC<SecurityAuditViewProps> = ({
             </button>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-slate-800">
-            <table className="w-full text-left text-xs">
+          {/* Tarjetas responsivas auditoría (< lg) */}
+          <div className="lg:hidden divide-y divide-slate-800/80 rounded-xl border border-slate-800 overflow-hidden bg-slate-950/40">
+            {filteredEvents.length === 0 ? (
+              <div className="px-4 py-8 text-center text-xs text-slate-400">
+                No hay eventos de auditoría que coincidan con los filtros seleccionados.
+              </div>
+            ) : (
+              filteredEvents.slice(0, 150).map((ev) => {
+                const sevStyle =
+                  SECURITY_AUDIT_SEVERITY_STYLES[ev.severity] ||
+                  SECURITY_AUDIT_SEVERITY_STYLES.info;
+                return (
+                  <div key={`card-${ev.id}`} className="p-3.5 space-y-2 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] text-slate-400">
+                        {ev.timestamp
+                          ? new Date(ev.timestamp).toLocaleString('es-CL')
+                          : ev.fechaHora}
+                      </span>
+                      <span
+                        className={`inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded-md border text-[10px] font-bold ${sevStyle.badgeClass}`}
+                      >
+                        {sevStyle.label}
+                      </span>
+                    </div>
+                    <div className="font-semibold text-white break-words">
+                      {SECURITY_AUDIT_ACTION_LABELS[ev.action] || ev.action}
+                    </div>
+                    <p className="text-slate-300 leading-relaxed break-words">{ev.summary}</p>
+                    <div className="text-[11px] text-slate-400 pt-1 border-t border-slate-800/70">
+                      <span className="font-medium text-slate-200">{ev.actorName}</span> · {ev.actorRole}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Tabla escritorio auditoría (>= lg) */}
+          <div className="hidden lg:block overflow-x-auto rounded-xl border border-slate-800">
+            <table className="w-full text-left text-xs border-collapse">
               <thead className="bg-slate-950/90 text-slate-400 uppercase text-[11px]">
                 <tr>
-                  <th className="px-3.5 py-2.5">Fecha / Hora</th>
+                  <th className="px-3.5 py-2.5 whitespace-nowrap">Fecha / Hora</th>
                   <th className="px-3.5 py-2.5">Evento</th>
-                  <th className="px-3.5 py-2.5">Nivel</th>
+                  <th className="px-3.5 py-2.5 whitespace-nowrap">Nivel</th>
                   <th className="px-3.5 py-2.5">Responsable</th>
                   <th className="px-3.5 py-2.5">Detalle Auditado</th>
                 </tr>
@@ -475,21 +514,21 @@ export const SecurityAuditView: React.FC<SecurityAuditViewProps> = ({
                             ? new Date(ev.timestamp).toLocaleString('es-CL')
                             : ev.fechaHora}
                         </td>
-                        <td className="px-3.5 py-2.5 font-semibold text-white">
+                        <td className="px-3.5 py-2.5 font-semibold text-white break-words">
                           {SECURITY_AUDIT_ACTION_LABELS[ev.action] || ev.action}
                         </td>
                         <td className="px-3.5 py-2.5 whitespace-nowrap">
                           <span
-                            className={`inline-flex px-2 py-0.5 rounded-md border text-[10px] font-bold ${sevStyle.badgeClass}`}
+                            className={`inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded-md border text-[10px] font-bold ${sevStyle.badgeClass}`}
                           >
                             {sevStyle.label}
                           </span>
                         </td>
                         <td className="px-3.5 py-2.5">
-                          <div className="font-medium text-slate-200">{ev.actorName}</div>
-                          <div className="text-[10px] text-slate-400">{ev.actorRole}</div>
+                          <div className="font-medium text-slate-200 break-words">{ev.actorName}</div>
+                          <div className="text-[10px] text-slate-400 break-words">{ev.actorRole}</div>
                         </td>
-                        <td className="px-3.5 py-2.5 text-slate-300 max-w-md">{ev.summary}</td>
+                        <td className="px-3.5 py-2.5 text-slate-300 break-words max-w-md">{ev.summary}</td>
                       </tr>
                     );
                   })
@@ -847,12 +886,12 @@ export const SecurityAuditView: React.FC<SecurityAuditViewProps> = ({
                 <tbody className="divide-y divide-slate-800">
                   {DS132_DS594_NORMATIVE_LIMITS.map((item) => (
                     <tr key={item.variable}>
-                      <td className="px-3.5 py-2.5 font-semibold text-white whitespace-nowrap">
+                      <td className="px-3.5 py-2.5 font-semibold text-white sm:whitespace-nowrap break-words">
                         {item.variable}
                       </td>
-                      <td className="px-3.5 py-2.5 text-amber-300">{item.ds594Limit}</td>
-                      <td className="px-3.5 py-2.5 text-slate-300">{item.ds132Context}</td>
-                      <td className="px-3.5 py-2.5 text-slate-400">{item.actionRequired}</td>
+                      <td className="px-3.5 py-2.5 text-amber-300 break-words">{item.ds594Limit}</td>
+                      <td className="px-3.5 py-2.5 text-slate-300 break-words">{item.ds132Context}</td>
+                      <td className="px-3.5 py-2.5 text-slate-400 break-words">{item.actionRequired}</td>
                     </tr>
                   ))}
                 </tbody>

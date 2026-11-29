@@ -345,7 +345,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 >
                   {recent24hAlerts.length} {recent24hAlerts.length === 1 ? 'Alerta Activa' : 'Alertas Activas'}
                 </span>
-                <span className="text-[11px] text-slate-400 block mt-0.5 truncate">
+                <span className="text-[11px] text-slate-400 block mt-0.5 break-words leading-snug">
                   {latestActiveAlertTimestamp
                     ? `Última registrada: ${latestActiveAlertTimestamp}`
                     : 'Sin alertas vigentes en las últimas 24h'}
@@ -711,8 +711,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         <AlertTriangle className="w-3 h-3" />
                         {alert.severity}
                       </span>
-                      <span className="text-xs font-bold text-white truncate">{alert.title}</span>
-                      <span className="text-[10px] font-mono text-slate-400 bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800">
+                      <span className="text-xs font-bold text-white break-words leading-snug">{alert.title}</span>
+                      <span className="text-[10px] font-mono text-slate-400 bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800 whitespace-nowrap">
                         {alert.code}
                       </span>
                     </div>

@@ -517,36 +517,36 @@ export const UsersManagementView: React.FC<UsersManagementViewProps> = ({
     switch (role) {
       case 'superadmin':
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-purple-300 bg-purple-950 px-2 py-0.5 rounded border border-purple-800">
-            <Crown className="w-3.5 h-3.5 text-purple-400" />
+          <span className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-[11px] font-bold text-purple-300 bg-purple-950 px-2 py-0.5 rounded border border-purple-800">
+            <Crown className="w-3.5 h-3.5 text-purple-400 shrink-0" />
             SuperAdmin Único
           </span>
         );
       case 'admin_minesafe':
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-300 bg-indigo-950 px-2 py-0.5 rounded border border-indigo-700">
-            <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" />
+          <span className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-[11px] font-bold text-indigo-300 bg-indigo-950 px-2 py-0.5 rounded border border-indigo-700">
+            <ShieldCheck className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
             Admin MineSafe
           </span>
         );
       case 'admin':
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-cyan-300 bg-cyan-950 px-2 py-0.5 rounded border border-cyan-800">
-            <Shield className="w-3.5 h-3.5 text-cyan-400" />
+          <span className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-[11px] font-bold text-cyan-300 bg-cyan-950 px-2 py-0.5 rounded border border-cyan-800">
+            <Shield className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
             Admin de Empresa
           </span>
         );
       case 'supervisor':
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-300 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">
-            <Eye className="w-3.5 h-3.5 text-emerald-400" />
+          <span className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-[11px] font-bold text-emerald-300 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">
+            <Eye className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
             Supervisor
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-300 bg-amber-950 px-2 py-0.5 rounded border border-amber-800">
-            <HardHat className="w-3.5 h-3.5 text-amber-400" />
+          <span className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-[11px] font-semibold text-amber-300 bg-amber-950 px-2 py-0.5 rounded border border-amber-800">
+            <HardHat className="w-3.5 h-3.5 text-amber-400 shrink-0" />
             Usuario Normal (Operador)
           </span>
         );
@@ -797,8 +797,8 @@ export const UsersManagementView: React.FC<UsersManagementViewProps> = ({
         </div>
       </div>
 
-      {/* Mobile Stacked User Cards (< 768px) */}
-      <div className="md:hidden space-y-3">
+      {/* Responsive User Cards (< 1280px — Mobile, Tablet & Compact Desktop, Zero Clipped Text) */}
+      <div className="xl:hidden grid grid-cols-1 md:grid-cols-2 gap-3.5">
         {filteredUsers.map((user) => {
           const isTargetSuperAdmin = user.role === 'superadmin';
           const isTargetMineSafeAdmin = user.role === 'admin_minesafe';
@@ -820,136 +820,189 @@ export const UsersManagementView: React.FC<UsersManagementViewProps> = ({
           return (
             <div
               key={user.id}
-              className="bg-slate-900/70 border border-slate-800 rounded-xl p-3.5 space-y-3 text-xs"
+              className="bg-slate-900/70 border border-slate-800 rounded-xl p-4 space-y-3 text-xs flex flex-col justify-between min-w-0"
             >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border shrink-0 ${
-                      isTargetSuperAdmin
-                        ? 'bg-purple-950 text-purple-300 border-purple-700'
-                        : isTargetMineSafeAdmin
-                        ? 'bg-indigo-950 text-indigo-300 border-indigo-700'
-                        : 'bg-cyan-950 text-cyan-300 border-cyan-800'
+              <div className="space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <div
+                      className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border shrink-0 mt-0.5 ${
+                        isTargetSuperAdmin
+                          ? 'bg-purple-950 text-purple-300 border-purple-700'
+                          : isTargetMineSafeAdmin
+                          ? 'bg-indigo-950 text-indigo-300 border-indigo-700'
+                          : 'bg-cyan-950 text-cyan-300 border-cyan-800'
+                      }`}
+                    >
+                      {user.name.charAt(0)}
+                    </div>
+                    <div className="min-w-0">
+                      <span className="font-semibold text-white block break-words leading-snug">{user.name}</span>
+                      <span className="text-[11px] text-slate-400 block break-words">{user.roleLabel}</span>
+                    </div>
+                  </div>
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase whitespace-nowrap shrink-0 ${
+                      user.status === 'activo'
+                        ? user.pendingActivation
+                          ? 'bg-amber-950 text-amber-300 border border-amber-800'
+                          : 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+                        : 'bg-rose-950 text-rose-300 border border-rose-800'
                     }`}
                   >
-                    {user.name.charAt(0)}
-                  </div>
-                  <div className="min-w-0">
-                    <span className="font-semibold text-white block truncate">{user.name}</span>
-                    <span className="text-[10px] text-slate-400 block truncate">{user.roleLabel}</span>
-                  </div>
-                </div>
-                <span
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase shrink-0 ${
-                    user.status === 'activo'
+                    {user.status === 'activo'
                       ? user.pendingActivation
-                        ? 'bg-amber-950 text-amber-300 border border-amber-800'
-                        : 'bg-emerald-950 text-emerald-300 border border-emerald-800'
-                      : 'bg-rose-950 text-rose-300 border border-rose-800'
-                  }`}
-                >
-                  {user.status === 'activo'
-                    ? user.pendingActivation
-                      ? 'Pendiente'
-                      : 'Activo'
-                    : 'Bloqueado'}
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5">
-                {getRoleBadge(user.role)}
-                <span className="inline-flex items-center gap-1 text-[11px] text-slate-300 bg-slate-950/70 px-2 py-0.5 rounded border border-slate-800 max-w-full">
-                  <Building2 className="w-3 h-3 text-cyan-400 shrink-0" />
-                  <span className="truncate">{userOrgName}</span>
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 gap-1.5 p-2.5 rounded-lg bg-slate-950/60 border border-slate-800/80 font-mono text-[11px]">
-                <div className="flex items-center justify-between gap-2 min-w-0">
-                  <span className="text-slate-400 shrink-0">Email:</span>
-                  <div className="inline-flex items-center gap-1.5 min-w-0">
-                    <span className={`truncate ${emailUnlocked ? 'text-cyan-200' : 'text-slate-300'}`}>
-                      {displayedEmail}
-                    </span>
-                    {user.email && allowEmailUnmask && (
-                      <button
-                        type="button"
-                        onClick={() => toggleSingleEmail(user.id)}
-                        aria-label={emailUnlocked ? `Ocultar correo de ${user.name}` : `Desbloquear correo de ${user.name}`}
-                        className="p-1 rounded border border-slate-700 bg-slate-900 text-slate-300 shrink-0"
-                      >
-                        {emailUnlocked ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-                      </button>
-                    )}
-                  </div>
-                </div>
-                <div className="flex items-center justify-between gap-2 min-w-0">
-                  <span className="text-slate-400 shrink-0">RUT:</span>
-                  <div className="inline-flex items-center gap-1.5 min-w-0">
-                    <span className={`truncate ${rutUnlocked ? 'text-purple-200 font-semibold' : 'text-slate-400'}`}>
-                      {displayedRut}
-                    </span>
-                    {hasMaskableRut && allowRutUnmask && (
-                      <button
-                        type="button"
-                        onClick={() => toggleSingleRut(user.id)}
-                        aria-label={rutUnlocked ? `Ocultar RUT de ${user.name}` : `Desbloquear RUT de ${user.name}`}
-                        className="p-1 rounded border border-slate-700 bg-slate-900 text-slate-300 shrink-0"
-                      >
-                        {rutUnlocked ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-                      </button>
-                    )}
-                  </div>
-                </div>
-                <div className="flex items-center justify-between gap-2 min-w-0 font-sans">
-                  <span className="text-slate-400 shrink-0">Turno / Sector:</span>
-                  <span className="text-slate-200 truncate text-right">
-                    {user.shift}{user.assignedSector ? ` · ${user.assignedSector}` : ''}
+                        ? 'Pendiente cuenta nueva'
+                        : 'Activo'
+                      : 'Bloqueado'}
                   </span>
                 </div>
+
+                {user.status === 'inactivo' && user.blockedReason && (
+                  <div className="text-[11px] text-rose-300/90 bg-rose-950/30 border border-rose-900/50 rounded-lg px-2.5 py-1.5 break-words">
+                    {user.blockedReason}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {getRoleBadge(user.role)}
+                  <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 bg-slate-950/70 px-2 py-0.5 rounded border border-slate-800 break-words">
+                    <Building2 className="w-3 h-3 text-cyan-400 shrink-0" />
+                    <span className="break-words">{userOrgName}</span>
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2 p-2.5 rounded-lg bg-slate-950/60 border border-slate-800/80 font-mono text-[11px]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                    <span className="text-slate-400 shrink-0 font-sans">Email:</span>
+                    <div className="inline-flex items-center gap-1.5 min-w-0 max-w-full">
+                      <span className={`break-all ${emailUnlocked ? 'text-cyan-200' : 'text-slate-300'}`}>
+                        {displayedEmail}
+                      </span>
+                      {user.email && allowEmailUnmask ? (
+                        <button
+                          type="button"
+                          onClick={() => toggleSingleEmail(user.id)}
+                          aria-label={emailUnlocked ? `Ocultar correo de ${user.name}` : `Desbloquear correo de ${user.name}`}
+                          className="p-1 rounded border border-slate-700 bg-slate-900 text-slate-300 shrink-0 cursor-pointer"
+                        >
+                          {emailUnlocked ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                        </button>
+                      ) : user.email ? (
+                        <Lock className="w-3 h-3 text-slate-500 shrink-0" />
+                      ) : null}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                    <span className="text-slate-400 shrink-0 font-sans">RUT:</span>
+                    <div className="inline-flex items-center gap-1.5 min-w-0">
+                      <span className={`whitespace-nowrap ${rutUnlocked ? 'text-purple-200 font-semibold' : 'text-slate-400'}`}>
+                        {displayedRut}
+                      </span>
+                      {hasMaskableRut && allowRutUnmask ? (
+                        <button
+                          type="button"
+                          onClick={() => toggleSingleRut(user.id)}
+                          aria-label={rutUnlocked ? `Ocultar RUT de ${user.name}` : `Desbloquear RUT de ${user.name}`}
+                          className="p-1 rounded border border-slate-700 bg-slate-900 text-slate-300 shrink-0 cursor-pointer"
+                        >
+                          {rutUnlocked ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                        </button>
+                      ) : hasMaskableRut ? (
+                        <Lock className="w-3 h-3 text-slate-500 shrink-0" />
+                      ) : null}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-start justify-between gap-2 min-w-0 font-sans">
+                    <span className="text-slate-400 shrink-0">Turno / Sector:</span>
+                    <span className="text-slate-200 text-right break-words">
+                      {user.shift}{user.assignedSector ? ` · ${user.assignedSector}` : ''}
+                    </span>
+                  </div>
+                </div>
+
+                {isGlobalAdmin && canModifyTarget && onUpdateUserOrganization && organizations.length > 0 && (
+                  <div>
+                    <label className="text-[10px] text-slate-400 block mb-1">Empresa asignada</label>
+                    <select
+                      value={
+                        organizations.some((o) => o.id === userOrgId)
+                          ? userOrgId
+                          : organizations[0]?.id || DEFAULT_ORGANIZATION_ID
+                      }
+                      onChange={(e) => handleOrganizationSelectChange(user, e.target.value)}
+                      aria-label={`Asignar organización a ${user.name}`}
+                      className="w-full px-2.5 py-2 bg-slate-950 border border-indigo-800/70 rounded-lg text-[11px] text-indigo-200 font-medium"
+                    >
+                      {organizations.map((org) => (
+                        <option key={org.id} value={org.id}>
+                          {org.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {isGlobalAdmin && onUpdateUserDevice && catalogDevices.length > 0 ? (
+                  <div>
+                    <label className="text-[10px] text-slate-400 block mb-1">Dispositivo IoT asignado</label>
+                    <select
+                      value={user.assignedDeviceCode || ''}
+                      onChange={async (e) => {
+                        const nextDev = e.target.value || null;
+                        try {
+                          await onUpdateUserDevice(user.id, nextDev);
+                          soundAlert.playFeedbackBeep();
+                          setFeedbackToast({
+                            type: 'success',
+                            text: nextDev
+                              ? `Dispositivo "${nextDev}" asignado a ${user.name}.`
+                              : `Dispositivo desvinculado de ${user.name}.`,
+                          });
+                        } catch (err: any) {
+                          setFeedbackToast({
+                            type: 'error',
+                            text: err?.message || 'No se pudo actualizar el dispositivo del usuario.',
+                          });
+                        }
+                      }}
+                      aria-label={`Dispositivo asignado a ${user.name}`}
+                      className="w-full px-2.5 py-2 bg-slate-950 border border-purple-800/70 rounded-lg text-[11px] font-mono text-purple-200 focus:border-cyan-500"
+                    >
+                      <option value="">Sin dispositivo asignado</option>
+                      {catalogDevices.map((d) => (
+                        <option key={d.id} value={d.id}>
+                          {d.id}{d.blocked || d.enabled === false ? ' (Bloqueado)' : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ) : user.assignedDeviceCode ? (
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-purple-300 bg-purple-950/60 border border-purple-800/70 px-2 py-1 rounded-lg break-all">
+                    <Radio className="w-3 h-3 shrink-0" />
+                    <span>{user.assignedDeviceCode}</span>
+                  </div>
+                ) : null}
               </div>
 
-              {isGlobalAdmin && canModifyTarget && onUpdateUserOrganization && organizations.length > 0 && (
-                <div>
-                  <label className="text-[10px] text-slate-400 block mb-1">Empresa asignada</label>
-                  <select
-                    value={
-                      organizations.some((o) => o.id === userOrgId)
-                        ? userOrgId
-                        : organizations[0]?.id || DEFAULT_ORGANIZATION_ID
-                    }
-                    onChange={(e) => handleOrganizationSelectChange(user, e.target.value)}
-                    aria-label={`Asignar organización a ${user.name}`}
-                    className="w-full px-2.5 py-2 bg-slate-950 border border-indigo-800/70 rounded-lg text-[11px] text-indigo-200 font-medium"
-                  >
-                    {organizations.map((org) => (
-                      <option key={org.id} value={org.id}>
-                        {org.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
-              <div className="pt-2 border-t border-slate-800/80">
+              <div className="pt-2.5 border-t border-slate-800/80">
                 {isTargetSuperAdmin ? (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-purple-950/70 border border-purple-700/70 text-purple-300 text-[11px] font-semibold">
-                    <Lock className="w-3 h-3 text-purple-400" />
+                    <Lock className="w-3 h-3 text-purple-400 shrink-0" />
                     <span>{isCurrentSession ? 'Sesión actual (Protegida)' : 'SuperAdmin Protegido'}</span>
                   </span>
                 ) : isTargetMineSafeAdmin && !isSuperAdmin ? (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-indigo-950/70 border border-indigo-700/70 text-indigo-300 text-[11px] font-semibold">
-                    <Lock className="w-3 h-3 text-indigo-400" />
+                    <Lock className="w-3 h-3 text-indigo-400 shrink-0" />
                     <span>{isCurrentSession ? 'Sesión actual (Protegida)' : 'Admin MineSafe Protegido'}</span>
                   </span>
                 ) : canModifyTarget ? (
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="space-y-2">
                     <select
                       value={user.role}
                       onChange={(e) => handleRoleSelectChange(user, e.target.value as UserRole)}
                       aria-label={`Cambiar rol de ${user.name}`}
-                      className="flex-1 min-w-[150px] px-2 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-[11px] text-cyan-200 font-medium"
+                      className="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-[11px] text-cyan-200 font-medium"
                     >
                       {isSuperAdmin && (
                         <option value="admin_minesafe">Admin MineSafe (Corporativo)</option>
@@ -958,47 +1011,49 @@ export const UsersManagementView: React.FC<UsersManagementViewProps> = ({
                       <option value="supervisor">Supervisor</option>
                       <option value="operador">Operador (Normal)</option>
                     </select>
-                    <button
-                      type="button"
-                      onClick={() => handleStatusToggleClick(user)}
-                      className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition-colors ${
-                        user.status === 'activo'
-                          ? 'bg-rose-950/70 hover:bg-rose-900 text-rose-200 border-rose-800'
-                          : 'bg-emerald-950/70 hover:bg-emerald-900 text-emerald-200 border-emerald-800'
-                      }`}
-                    >
-                      {user.status === 'activo' ? 'Bloquear' : 'Desbloquear'}
-                    </button>
-                    {user.email && !user.anonymizedAt && (
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={() => handleSendPasswordReset(user)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[11px] font-semibold"
+                        onClick={() => handleStatusToggleClick(user)}
+                        className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                          user.status === 'activo'
+                            ? 'bg-rose-950/70 hover:bg-rose-900 text-rose-200 border-rose-800'
+                            : 'bg-emerald-950/70 hover:bg-emerald-900 text-emerald-200 border-emerald-800'
+                        }`}
                       >
-                        <Mail className="w-3 h-3" />
-                        Reset Clave
+                        {user.status === 'activo' ? 'Bloquear' : 'Desbloquear'}
                       </button>
-                    )}
-                    {canExportUserARCOPData(currentUser, user, organizations).allowed && (
-                      <button
-                        type="button"
-                        onClick={() => handleExportARCOP(user)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-950/70 hover:bg-sky-900 text-sky-300 border border-sky-800 text-[11px] font-semibold"
-                      >
-                        <Download className="w-3 h-3" />
-                        ARCOP
-                      </button>
-                    )}
-                    {canAnonymizeUserPII(currentUser, user).allowed && (
-                      <button
-                        type="button"
-                        onClick={() => setUserToAnonymize(user)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-950/70 hover:bg-amber-900 text-amber-300 border border-amber-800 text-[11px] font-semibold"
-                      >
-                        <UserX className="w-3 h-3" />
-                        Anonimizar PII
-                      </button>
-                    )}
+                      {user.email && !user.anonymizedAt && (
+                        <button
+                          type="button"
+                          onClick={() => handleSendPasswordReset(user)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[11px] font-semibold whitespace-nowrap cursor-pointer"
+                        >
+                          <Mail className="w-3 h-3 shrink-0" />
+                          Reset Clave
+                        </button>
+                      )}
+                      {canExportUserARCOPData(currentUser, user, organizations).allowed && (
+                        <button
+                          type="button"
+                          onClick={() => handleExportARCOP(user)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-950/70 hover:bg-sky-900 text-sky-300 border border-sky-800 text-[11px] font-semibold whitespace-nowrap cursor-pointer"
+                        >
+                          <Download className="w-3 h-3 shrink-0" />
+                          ARCOP
+                        </button>
+                      )}
+                      {canAnonymizeUserPII(currentUser, user).allowed && (
+                        <button
+                          type="button"
+                          onClick={() => setUserToAnonymize(user)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-950/70 hover:bg-amber-900 text-amber-300 border border-amber-800 text-[11px] font-semibold whitespace-nowrap cursor-pointer"
+                        >
+                          <UserX className="w-3 h-3 shrink-0" />
+                          Anonimizar PII
+                        </button>
+                      )}
+                    </div>
                   </div>
                 ) : (
                   <div className="flex flex-wrap items-center gap-2">
@@ -1009,9 +1064,9 @@ export const UsersManagementView: React.FC<UsersManagementViewProps> = ({
                       <button
                         type="button"
                         onClick={() => handleExportARCOP(user)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-950/70 hover:bg-sky-900 text-sky-300 border border-sky-800 text-[11px] font-semibold"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-950/70 hover:bg-sky-900 text-sky-300 border border-sky-800 text-[11px] font-semibold whitespace-nowrap cursor-pointer"
                       >
-                        <Download className="w-3 h-3" />
+                        <Download className="w-3 h-3 shrink-0" />
                         Mis Datos ARCOP
                       </button>
                     )}
@@ -1023,23 +1078,20 @@ export const UsersManagementView: React.FC<UsersManagementViewProps> = ({
         })}
       </div>
 
-      {/* Users Table (Tablet & Desktop >= 768px) */}
-      <div className="hidden md:block bg-slate-900/60 border border-slate-800 rounded-xl overflow-hidden min-w-0">
+      {/* Users Table (Wide Desktop >= 1280px — 5 Balanced Columns, Zero Horizontal Clipping) */}
+      <div className="hidden xl:block bg-slate-900/60 border border-slate-800 rounded-xl overflow-hidden min-w-0">
         <div className="overflow-x-auto w-full">
-          <table className="w-full text-left text-xs text-slate-300">
+          <table className="w-full text-left text-xs text-slate-300 border-collapse">
             <thead className="bg-slate-950/80 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
               <tr>
-                <th className="px-4 py-3">Usuario & Nombre</th>
-                <th className="px-4 py-3">Email Corporativo</th>
-                <th className="px-4 py-3">RUT</th>
-                <th className="px-4 py-3">Rol Minero</th>
-                <th className="px-4 py-3">Empresa / Organización</th>
-                <th className="px-4 py-3">Turno / Sector</th>
-                <th className="px-4 py-3">Estado</th>
-                <th className="px-4 py-3">Acciones</th>
+                <th className="px-3.5 py-3">Usuario y Estado</th>
+                <th className="px-3.5 py-3">Email Corporativo y RUT</th>
+                <th className="px-3.5 py-3">Empresa y Sector</th>
+                <th className="px-3.5 py-3">Equipo IoT</th>
+                <th className="px-3.5 py-3">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80">
+            <tbody className="divide-y divide-slate-800/80 align-top">
               {filteredUsers.map((user) => {
                 const isTargetSuperAdmin = user.role === 'superadmin';
                 const isTargetMineSafeAdmin = user.role === 'admin_minesafe';
@@ -1060,9 +1112,10 @@ export const UsersManagementView: React.FC<UsersManagementViewProps> = ({
 
                 return (
                   <tr key={user.id} className="hover:bg-slate-800/40 transition-colors">
-                    <td className="px-4 py-3.5">
-                      <div className="flex items-center gap-2.5">
-                        <div className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs border ${
+                    {/* Col 1: Usuario, Rol y Estado */}
+                    <td className="px-3.5 py-3.5">
+                      <div className="flex items-start gap-2.5">
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border shrink-0 mt-0.5 ${
                           isTargetSuperAdmin
                             ? 'bg-purple-950 text-purple-300 border-purple-700'
                             : isTargetMineSafeAdmin
@@ -1071,196 +1124,211 @@ export const UsersManagementView: React.FC<UsersManagementViewProps> = ({
                         }`}>
                           {user.name.charAt(0)}
                         </div>
-                        <div>
-                          <span className="font-semibold text-white block">{user.name}</span>
-                          <span className="text-[10px] text-slate-400">{user.roleLabel}</span>
+                        <div className="space-y-1.5 min-w-0">
+                          <div>
+                            <span className="font-semibold text-white block break-words leading-snug">{user.name}</span>
+                            <span className="text-[10px] text-slate-400 block">{user.roleLabel}</span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {getRoleBadge(user.role)}
+                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase whitespace-nowrap ${
+                              user.status === 'activo'
+                                ? user.pendingActivation
+                                  ? 'bg-amber-950 text-amber-300 border border-amber-800'
+                                  : 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+                                : 'bg-rose-950 text-rose-300 border border-rose-800'
+                            }`}>
+                              {user.status === 'activo'
+                                ? user.pendingActivation
+                                  ? 'Pendiente cuenta nueva'
+                                  : 'Activo'
+                                : 'Bloqueado'}
+                            </span>
+                          </div>
+                          {user.status === 'inactivo' && user.blockedReason && (
+                            <div className="text-[10px] text-rose-300/90 break-words leading-snug">
+                              {user.blockedReason}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-slate-300">
-                      <div className="inline-flex items-center gap-1.5">
-                        <span className={emailUnlocked ? 'text-cyan-200' : 'text-slate-300'}>
-                          {displayedEmail}
-                        </span>
-                        {user.email && allowEmailUnmask ? (
-                          <button
-                            type="button"
-                            onClick={() => toggleSingleEmail(user.id)}
-                            aria-label={emailUnlocked ? `Ocultar correo de ${user.name}` : `Desbloquear correo de ${user.name}`}
-                            title={emailUnlocked ? 'Ocultar correo' : 'Desbloquear correo completo'}
-                            className={`p-1 rounded border transition-colors cursor-pointer ${
-                              emailUnlocked
-                                ? 'bg-cyan-950/70 border-cyan-700 text-cyan-300 hover:bg-cyan-900'
-                                : 'bg-slate-950 border-slate-700 text-slate-400 hover:text-cyan-300 hover:border-cyan-700'
-                            }`}
-                          >
-                            {emailUnlocked ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-                          </button>
-                        ) : user.email ? (
-                          <span
-                            title="Correo enmascarado — solo Administradores pueden desbloquearlo"
-                            className="text-slate-500"
-                          >
-                            <Lock className="w-3 h-3" />
+
+                    {/* Col 2: Email Corporativo y RUT */}
+                    <td className="px-3.5 py-3.5 font-mono text-slate-300">
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-1.5">
+                          <span className={`break-all ${emailUnlocked ? 'text-cyan-200' : 'text-slate-300'}`}>
+                            {displayedEmail}
                           </span>
-                        ) : null}
+                          {user.email && allowEmailUnmask ? (
+                            <button
+                              type="button"
+                              onClick={() => toggleSingleEmail(user.id)}
+                              aria-label={emailUnlocked ? `Ocultar correo de ${user.name}` : `Desbloquear correo de ${user.name}`}
+                              title={emailUnlocked ? 'Ocultar correo' : 'Desbloquear correo completo'}
+                              className={`p-1 rounded border transition-colors cursor-pointer shrink-0 ${
+                                emailUnlocked
+                                  ? 'bg-cyan-950/70 border-cyan-700 text-cyan-300 hover:bg-cyan-900'
+                                  : 'bg-slate-950 border-slate-700 text-slate-400 hover:text-cyan-300 hover:border-cyan-700'
+                              }`}
+                            >
+                              {emailUnlocked ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                            </button>
+                          ) : user.email ? (
+                            <span
+                              title="Correo enmascarado — solo Administradores pueden desbloquearlo"
+                              className="text-slate-500 shrink-0"
+                            >
+                              <Lock className="w-3 h-3" />
+                            </span>
+                          ) : null}
+                        </div>
+                        <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                          <span className="font-sans text-[10px] text-slate-500">RUT:</span>
+                          <span className={`whitespace-nowrap ${rutUnlocked ? 'text-purple-200 font-semibold' : 'text-slate-400'}`}>
+                            {displayedRut}
+                          </span>
+                          {hasMaskableRut && allowRutUnmask ? (
+                            <button
+                              type="button"
+                              onClick={() => toggleSingleRut(user.id)}
+                              aria-label={rutUnlocked ? `Ocultar RUT de ${user.name}` : `Desbloquear RUT de ${user.name}`}
+                              title={rutUnlocked ? 'Ocultar RUT (mostrar solo últimos 4 dígitos)' : 'Desbloquear RUT completo (SuperAdmin / Admin MineSafe)'}
+                              className={`p-1 rounded border transition-colors cursor-pointer shrink-0 ${
+                                rutUnlocked
+                                  ? 'bg-purple-950/70 border-purple-700 text-purple-300 hover:bg-purple-900'
+                                  : 'bg-slate-950 border-slate-700 text-slate-400 hover:text-purple-300 hover:border-purple-700'
+                              }`}
+                            >
+                              {rutUnlocked ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                            </button>
+                          ) : hasMaskableRut ? (
+                            <span
+                              title="RUT enmascarado (últimos 4 dígitos) — solo SuperAdmin o Admin MineSafe puede desbloquearlo"
+                              className="text-slate-500 shrink-0"
+                            >
+                              <Lock className="w-3 h-3" />
+                            </span>
+                          ) : null}
+                        </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-slate-400">
-                      <div className="inline-flex items-center gap-1.5">
-                        <span className={rutUnlocked ? 'text-purple-200 font-semibold' : 'text-slate-400'}>
-                          {displayedRut}
-                        </span>
-                        {hasMaskableRut && allowRutUnmask ? (
-                          <button
-                            type="button"
-                            onClick={() => toggleSingleRut(user.id)}
-                            aria-label={rutUnlocked ? `Ocultar RUT de ${user.name}` : `Desbloquear RUT de ${user.name}`}
-                            title={rutUnlocked ? 'Ocultar RUT (mostrar solo últimos 4 dígitos)' : 'Desbloquear RUT completo (SuperAdmin / Admin MineSafe)'}
-                            className={`p-1 rounded border transition-colors cursor-pointer ${
-                              rutUnlocked
-                                ? 'bg-purple-950/70 border-purple-700 text-purple-300 hover:bg-purple-900'
-                                : 'bg-slate-950 border-slate-700 text-slate-400 hover:text-purple-300 hover:border-purple-700'
-                            }`}
-                          >
-                            {rutUnlocked ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-                          </button>
-                        ) : hasMaskableRut ? (
-                          <span
-                            title="RUT enmascarado (últimos 4 dígitos) — solo SuperAdmin o Admin MineSafe puede desbloquearlo"
-                            className="text-slate-500"
-                          >
-                            <Lock className="w-3 h-3" />
+
+                    {/* Col 3: Empresa, Turno y Sector */}
+                    <td className="px-3.5 py-3.5">
+                      <div className="space-y-1.5 min-w-[200px]">
+                        {isGlobalAdmin && canModifyTarget && onUpdateUserOrganization && organizations.length > 0 ? (
+                          <div>
+                            <select
+                              value={
+                                organizations.some((o) => o.id === userOrgId)
+                                  ? userOrgId
+                                  : organizations[0]?.id || DEFAULT_ORGANIZATION_ID
+                              }
+                              onChange={(e) => handleOrganizationSelectChange(user, e.target.value)}
+                              aria-label={`Asignar organización a ${user.name}`}
+                              title={userOrgName}
+                              className="w-full px-2 py-1.5 bg-slate-950 border border-indigo-800/70 rounded text-[11px] text-indigo-200 font-medium focus:border-cyan-500"
+                            >
+                              {organizations.map((org) => (
+                                <option key={org.id} value={org.id}>
+                                  {org.name}
+                                </option>
+                              ))}
+                            </select>
+                            {organizations.length <= 1 && (
+                              <span className="block text-[10px] text-slate-500 mt-0.5">
+                                Crea más empresas en Empresas y Carga
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-200 bg-slate-950/70 px-2 py-1 rounded border border-slate-800">
+                            <Building2 className="w-3 h-3 text-cyan-400 shrink-0" />
+                            <span className="break-words">{userOrgName}</span>
                           </span>
-                        ) : null}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3.5">{getRoleBadge(user.role)}</td>
-                    <td className="px-4 py-3.5">
-                      {isGlobalAdmin && canModifyTarget && onUpdateUserOrganization && organizations.length > 0 ? (
-                        <div className="space-y-1 min-w-[175px]">
-                          <select
-                            value={
-                              organizations.some((o) => o.id === userOrgId)
-                                ? userOrgId
-                                : organizations[0]?.id || DEFAULT_ORGANIZATION_ID
-                            }
-                            onChange={(e) => handleOrganizationSelectChange(user, e.target.value)}
-                            aria-label={`Asignar organización a ${user.name}`}
-                            className="w-full px-2 py-1 bg-slate-950 border border-indigo-800/70 rounded text-[11px] text-indigo-200 font-medium focus:border-cyan-500"
-                          >
-                            {organizations.map((org) => (
-                              <option key={org.id} value={org.id}>
-                                {org.name}
-                              </option>
-                            ))}
-                          </select>
-                          {organizations.length <= 1 && (
-                            <span className="block text-[10px] text-slate-500">
-                              Crea más empresas en Empresas y Carga
+                        )}
+                        <div className="text-[11px] text-slate-300 leading-snug">
+                          <span>{user.shift}</span>
+                          {user.assignedSector && (
+                            <span className="block text-[10px] text-cyan-400 font-medium break-words">
+                              {user.assignedSector}
                             </span>
                           )}
                         </div>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-200 bg-slate-950/70 px-2 py-1 rounded border border-slate-800">
-                          <Building2 className="w-3 h-3 text-cyan-400 shrink-0" />
-                          <span className="truncate max-w-[160px]" title={userOrgName}>
-                            {userOrgName}
-                          </span>
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3.5 text-slate-300">
-                      <div>{user.shift}</div>
-                      {user.assignedSector && (
-                        <div className="text-[10px] text-cyan-400 font-medium">{user.assignedSector}</div>
-                      )}
-                      {isGlobalAdmin && onUpdateUserDevice && catalogDevices.length > 0 ? (
-                        <div className="mt-1.5">
-                          <select
-                            value={user.assignedDeviceCode || ''}
-                            onChange={async (e) => {
-                              const nextDev = e.target.value || null;
-                              try {
-                                await onUpdateUserDevice(user.id, nextDev);
-                                soundAlert.playFeedbackBeep();
-                                setFeedbackToast({
-                                  type: 'success',
-                                  text: nextDev
-                                    ? `Dispositivo "${nextDev}" asignado a ${user.name}.`
-                                    : `Dispositivo desvinculado de ${user.name}.`,
-                                });
-                              } catch (err: any) {
-                                setFeedbackToast({
-                                  type: 'error',
-                                  text: err?.message || 'No se pudo actualizar el dispositivo del usuario.',
-                                });
-                              }
-                            }}
-                            aria-label={`Dispositivo asignado a ${user.name}`}
-                            className="w-full max-w-[185px] px-1.5 py-1 bg-slate-950 border border-purple-800/70 rounded text-[10px] font-mono text-purple-200 focus:border-cyan-500"
-                          >
-                            <option value="">Sin dispositivo asignado</option>
-                            {catalogDevices.map((d) => (
-                              <option key={d.id} value={d.id}>
-                                {d.id}{d.blocked || d.enabled === false ? ' (Bloqueado)' : ''}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      ) : user.assignedDeviceCode ? (
-                        <div className="mt-1 inline-flex items-center gap-1 text-[10px] font-mono text-purple-300 bg-purple-950/60 border border-purple-800/70 px-1.5 py-0.5 rounded">
-                          <Radio className="w-2.5 h-2.5" />
-                          <span>{user.assignedDeviceCode}</span>
-                        </div>
-                      ) : null}
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <div className="space-y-1">
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                          user.status === 'activo'
-                            ? user.pendingActivation
-                              ? 'bg-amber-950 text-amber-300 border border-amber-800'
-                              : 'bg-emerald-950 text-emerald-300 border border-emerald-800'
-                            : 'bg-rose-950 text-rose-300 border border-rose-800'
-                        }`}>
-                          {user.status === 'activo'
-                            ? user.pendingActivation
-                              ? 'Pendiente cuenta nueva'
-                              : 'Activo'
-                            : 'Bloqueado'}
-                        </span>
-                        {user.status === 'inactivo' && user.blockedReason && (
-                          <div className="text-[10px] text-rose-300/80 max-w-[180px] truncate" title={user.blockedReason}>
-                            {user.blockedReason}
-                          </div>
-                        )}
                       </div>
                     </td>
-                    <td className="px-4 py-3.5">
+
+                    {/* Col 4: Equipo IoT */}
+                    <td className="px-3.5 py-3.5">
+                      {isGlobalAdmin && onUpdateUserDevice && catalogDevices.length > 0 ? (
+                        <select
+                          value={user.assignedDeviceCode || ''}
+                          onChange={async (e) => {
+                            const nextDev = e.target.value || null;
+                            try {
+                              await onUpdateUserDevice(user.id, nextDev);
+                              soundAlert.playFeedbackBeep();
+                              setFeedbackToast({
+                                type: 'success',
+                                text: nextDev
+                                  ? `Dispositivo "${nextDev}" asignado a ${user.name}.`
+                                  : `Dispositivo desvinculado de ${user.name}.`,
+                              });
+                            } catch (err: any) {
+                              setFeedbackToast({
+                                type: 'error',
+                                text: err?.message || 'No se pudo actualizar el dispositivo del usuario.',
+                              });
+                            }
+                          }}
+                          aria-label={`Dispositivo asignado a ${user.name}`}
+                          title={user.assignedDeviceCode || 'Sin dispositivo'}
+                          className="w-full min-w-[170px] px-2 py-1.5 bg-slate-950 border border-purple-800/70 rounded text-[11px] font-mono text-purple-200 focus:border-cyan-500"
+                        >
+                          <option value="">Sin dispositivo</option>
+                          {catalogDevices.map((d) => (
+                            <option key={d.id} value={d.id}>
+                              {d.id}{d.blocked || d.enabled === false ? ' (Bloqueado)' : ''}
+                            </option>
+                          ))}
+                        </select>
+                      ) : user.assignedDeviceCode ? (
+                        <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-purple-300 bg-purple-950/60 border border-purple-800/70 px-2 py-1 rounded break-all">
+                          <Radio className="w-3 h-3 shrink-0" />
+                          <span>{user.assignedDeviceCode}</span>
+                        </div>
+                      ) : (
+                        <span className="text-[11px] text-slate-500 whitespace-nowrap">Sin dispositivo</span>
+                      )}
+                    </td>
+
+                    {/* Col 5: Acciones */}
+                    <td className="px-3.5 py-3.5">
                       {isTargetSuperAdmin ? (
                         <span
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-purple-950/70 border border-purple-700/70 text-purple-300 text-[11px] font-semibold"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-purple-950/70 border border-purple-700/70 text-purple-300 text-[11px] font-semibold whitespace-nowrap"
                           title="El único SuperAdministrador está protegido; ningún Admin puede quitarle permisos ni desactivarlo."
                         >
-                          <Lock className="w-3 h-3 text-purple-400" />
+                          <Lock className="w-3 h-3 text-purple-400 shrink-0" />
                           <span>{isCurrentSession ? 'Sesión actual (Protegida)' : 'SuperAdmin Protegido'}</span>
                         </span>
                       ) : isTargetMineSafeAdmin && !isSuperAdmin ? (
                         <span
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-indigo-950/70 border border-indigo-700/70 text-indigo-300 text-[11px] font-semibold"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-indigo-950/70 border border-indigo-700/70 text-indigo-300 text-[11px] font-semibold whitespace-nowrap"
                           title="Solo el SuperAdministrador puede modificar o bloquear cuentas Admin Corporativo MineSafe."
                         >
-                          <Lock className="w-3 h-3 text-indigo-400" />
+                          <Lock className="w-3 h-3 text-indigo-400 shrink-0" />
                           <span>{isCurrentSession ? 'Sesión actual (Protegida)' : 'Admin MineSafe Protegido'}</span>
                         </span>
                       ) : canModifyTarget ? (
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="space-y-1.5 min-w-[210px]">
                           <select
                             value={user.role}
                             onChange={(e) => handleRoleSelectChange(user, e.target.value as UserRole)}
                             aria-label={`Cambiar rol de ${user.name}`}
-                            className="px-2 py-1 bg-slate-950 border border-slate-700 rounded text-[11px] text-cyan-200 font-medium focus:border-cyan-500"
+                            className="w-full px-2 py-1.5 bg-slate-950 border border-slate-700 rounded text-[11px] text-cyan-200 font-medium focus:border-cyan-500"
                           >
                             {isSuperAdmin && (
                               <option value="admin_minesafe">Admin MineSafe (Corporativo)</option>
@@ -1269,54 +1337,56 @@ export const UsersManagementView: React.FC<UsersManagementViewProps> = ({
                             <option value="supervisor">Supervisor</option>
                             <option value="operador">Operador (Normal)</option>
                           </select>
-                          <button
-                            type="button"
-                            onClick={() => handleStatusToggleClick(user)}
-                            className={`px-2 py-0.5 rounded border text-[10px] font-semibold transition-colors ${
-                              user.status === 'activo'
-                                ? 'bg-rose-950/70 hover:bg-rose-900 text-rose-200 border-rose-800'
-                                : 'bg-emerald-950/70 hover:bg-emerald-900 text-emerald-200 border-emerald-800'
-                            }`}
-                          >
-                            {user.status === 'activo' ? 'Bloquear' : 'Desbloquear'}
-                          </button>
-                          {user.email && !user.anonymizedAt && (
+                          <div className="flex flex-wrap items-center gap-1.5">
                             <button
                               type="button"
-                              onClick={() => handleSendPasswordReset(user)}
-                              title="Enviar correo oficial de restablecimiento de contraseña vía Firebase Auth"
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[10px] font-semibold"
+                              onClick={() => handleStatusToggleClick(user)}
+                              className={`px-2 py-1 rounded border text-[10px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                                user.status === 'activo'
+                                  ? 'bg-rose-950/70 hover:bg-rose-900 text-rose-200 border-rose-800'
+                                  : 'bg-emerald-950/70 hover:bg-emerald-900 text-emerald-200 border-emerald-800'
+                              }`}
                             >
-                              <Mail className="w-3 h-3" />
-                              Reset Clave
+                              {user.status === 'activo' ? 'Bloquear' : 'Desbloquear'}
                             </button>
-                          )}
-                          {canExportUserARCOPData(currentUser, user, organizations).allowed && (
-                            <button
-                              type="button"
-                              onClick={() => handleExportARCOP(user)}
-                              title="Exportar datos personales en JSON (Derecho de Acceso y Portabilidad ARCOP)"
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-950/70 hover:bg-sky-900 text-sky-300 border border-sky-800 text-[10px] font-semibold"
-                            >
-                              <Download className="w-3 h-3" />
-                              ARCOP
-                            </button>
-                          )}
-                          {canAnonymizeUserPII(currentUser, user).allowed && (
-                            <button
-                              type="button"
-                              onClick={() => setUserToAnonymize(user)}
-                              title="Anonimizar PII irreversiblemente (Derecho de Cancelación Ley 19.628 / 21.719)"
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-950/70 hover:bg-amber-900 text-amber-300 border border-amber-800 text-[10px] font-semibold"
-                            >
-                              <UserX className="w-3 h-3" />
-                              Anonimizar PII
-                            </button>
-                          )}
+                            {user.email && !user.anonymizedAt && (
+                              <button
+                                type="button"
+                                onClick={() => handleSendPasswordReset(user)}
+                                title="Enviar correo oficial de restablecimiento de contraseña vía Firebase Auth"
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[10px] font-semibold whitespace-nowrap cursor-pointer"
+                              >
+                                <Mail className="w-3 h-3 shrink-0" />
+                                Reset Clave
+                              </button>
+                            )}
+                            {canExportUserARCOPData(currentUser, user, organizations).allowed && (
+                              <button
+                                type="button"
+                                onClick={() => handleExportARCOP(user)}
+                                title="Exportar datos personales en JSON (Derecho de Acceso y Portabilidad ARCOP)"
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded bg-sky-950/70 hover:bg-sky-900 text-sky-300 border border-sky-800 text-[10px] font-semibold whitespace-nowrap cursor-pointer"
+                              >
+                                <Download className="w-3 h-3 shrink-0" />
+                                ARCOP
+                              </button>
+                            )}
+                            {canAnonymizeUserPII(currentUser, user).allowed && (
+                              <button
+                                type="button"
+                                onClick={() => setUserToAnonymize(user)}
+                                title="Anonimizar PII irreversiblemente (Derecho de Cancelación Ley 19.628 / 21.719)"
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded bg-amber-950/70 hover:bg-amber-900 text-amber-300 border border-amber-800 text-[10px] font-semibold whitespace-nowrap cursor-pointer"
+                              >
+                                <UserX className="w-3 h-3 shrink-0" />
+                                Anonimizar PII
+                              </button>
+                            )}
+                          </div>
                         </div>
                       ) : (
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-slate-500 text-[11px]">
+                          <span className="text-slate-500 text-[11px] whitespace-nowrap">
                             {isCurrentSession ? 'Sesión actual' : 'Solo lectura'}
                           </span>
                           {canExportUserARCOPData(currentUser, user, organizations).allowed && (
@@ -1324,9 +1394,9 @@ export const UsersManagementView: React.FC<UsersManagementViewProps> = ({
                               type="button"
                               onClick={() => handleExportARCOP(user)}
                               title="Descargar copia de mis datos personales (ARCOP)"
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-950/70 hover:bg-sky-900 text-sky-300 border border-sky-800 text-[10px] font-semibold"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-sky-950/70 hover:bg-sky-900 text-sky-300 border border-sky-800 text-[10px] font-semibold whitespace-nowrap cursor-pointer"
                             >
-                              <Download className="w-3 h-3" />
+                              <Download className="w-3 h-3 shrink-0" />
                               Mis Datos ARCOP
                             </button>
                           )}

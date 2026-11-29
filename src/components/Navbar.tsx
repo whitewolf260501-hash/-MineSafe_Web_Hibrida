@@ -335,6 +335,10 @@ export const Navbar: React.FC<NavbarProps> = ({
     const sync = () => updateNavScrollState();
     sync();
     const rafId = window.requestAnimationFrame(sync);
+    const delayedTimer = window.setTimeout(sync, 180);
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(sync).catch(() => {});
+    }
 
     let observer: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
@@ -344,14 +348,24 @@ export const Navbar: React.FC<NavbarProps> = ({
         observer.observe(el.firstElementChild);
       }
     }
+    let rootMutationObserver: MutationObserver | null = null;
+    if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
+      rootMutationObserver = new MutationObserver(sync);
+      rootMutationObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['style', 'class', 'data-text-scaled'],
+      });
+    }
     window.addEventListener('resize', sync);
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      window.clearTimeout(delayedTimer);
       observer?.disconnect();
+      rootMutationObserver?.disconnect();
       window.removeEventListener('resize', sync);
     };
-  }, [navLinks.length, updateNavScrollState]);
+  }, [navLinks.length, activeAlertCount, updateNavScrollState]);
 
   useEffect(() => {
     const el = navScrollRef.current;
@@ -545,7 +559,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                     value={activeOrganizationId}
                     onChange={(e) => onSelectOrganization(e.target.value)}
                     aria-label="Seleccionar Organización"
-                    className="bg-transparent text-slate-200 text-[11px] font-semibold focus:outline-none max-w-[140px]"
+                    title={
+                      activeOrganizationId === 'all'
+                        ? 'Todas las Organizaciones'
+                        : organizations.find((o) => o.id === activeOrganizationId)?.name || activeOrganizationId
+                    }
+                    className="bg-transparent text-slate-200 text-[11px] font-semibold focus:outline-none max-w-[175px]"
                   >
                     <option value="all" className="bg-slate-950 text-white">Todas las Org.</option>
                     {organizations.map((org) => (

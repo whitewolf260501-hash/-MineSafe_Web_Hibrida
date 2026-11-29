@@ -1532,10 +1532,10 @@ export const SuperAdminControlView: React.FC<SuperAdminControlViewProps> = ({
                             type="button"
                             onClick={() => handleToggleWindowPolicyLock(role, win.id)}
                             title={`Bloqueada por política para ${ROLE_DISPLAY_LABELS[role]}. Haz clic para desbloquear por política.`}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold text-[11px] border bg-slate-900 text-slate-300 border-slate-700 hover:border-amber-500/80 hover:bg-amber-950/40 hover:text-amber-200 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-lg font-bold text-[11px] border bg-slate-900 text-slate-300 border-slate-700 hover:border-amber-500/80 hover:bg-amber-950/40 hover:text-amber-200 transition-colors cursor-pointer"
                           >
                             <Lock
-                              className={`w-3.5 h-3.5 ${
+                              className={`w-3.5 h-3.5 shrink-0 ${
                                 role === 'admin_minesafe' ? 'text-indigo-400' : 'text-amber-400'
                               }`}
                             />
@@ -1546,21 +1546,21 @@ export const SuperAdminControlView: React.FC<SuperAdminControlViewProps> = ({
 
                       if (isOperadorFixedReadOnlyAlertas) {
                         return (
-                          <div className="inline-flex items-center gap-1">
+                          <div className="inline-flex items-center gap-1 whitespace-nowrap">
                             <button
                               type="button"
                               onClick={() => handleToggleRoleWindow('operador', 'alertas')}
                               title="Solo Lectura (Fija) por política de Operador. Haz clic para gestionar visibilidad."
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-bold text-[11px] border bg-emerald-950/70 text-emerald-300 border-emerald-700 hover:bg-emerald-900/60 transition-colors"
+                              className="inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 rounded-lg font-bold text-[11px] border bg-emerald-950/70 text-emerald-300 border-emerald-700 hover:bg-emerald-900/60 transition-colors"
                             >
-                              <Unlock className="w-3.5 h-3.5" />
+                              <Unlock className="w-3.5 h-3.5 shrink-0" />
                               <span>Solo Lectura (Fija)</span>
                             </button>
                             <button
                               type="button"
                               onClick={() => handleToggleWindowPolicyLock('operador', 'alertas')}
                               title="Bloquear por política (impide acceso incluso con excepciones individuales)"
-                              className="p-1.5 rounded-lg border bg-slate-900 text-amber-400/80 border-slate-700 hover:bg-amber-950/60 hover:text-amber-300 hover:border-amber-600/80 transition-colors"
+                              className="p-1.5 rounded-lg border bg-slate-900 text-amber-400/80 border-slate-700 hover:bg-amber-950/60 hover:text-amber-300 hover:border-amber-600/80 transition-colors shrink-0"
                             >
                               <ShieldAlert className="w-3.5 h-3.5" />
                             </button>
@@ -1569,11 +1569,11 @@ export const SuperAdminControlView: React.FC<SuperAdminControlViewProps> = ({
                       }
 
                       return (
-                        <div className="inline-flex items-center gap-1">
+                        <div className="inline-flex items-center gap-1 whitespace-nowrap">
                           <button
                             type="button"
                             onClick={() => handleToggleRoleWindow(role, win.id)}
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-bold text-[11px] border transition-colors ${
+                            className={`inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 rounded-lg font-bold text-[11px] border transition-colors ${
                               isVisible
                                 ? 'bg-emerald-950/70 text-emerald-300 border-emerald-700 hover:bg-emerald-900/60'
                                 : 'bg-rose-950/70 text-rose-300 border-rose-700 hover:bg-rose-900/60'
@@ -1654,9 +1654,9 @@ export const SuperAdminControlView: React.FC<SuperAdminControlViewProps> = ({
                               type="button"
                               onClick={() => handleToggleWindowPolicyLock(role, 'equipos')}
                               title={`El módulo Equipos está bloqueado por política para ${ROLE_DISPLAY_LABELS[role]}. Clic para desbloquear por política.`}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold text-[11px] border bg-slate-900 text-slate-300 border-slate-700 hover:border-amber-500/80 hover:bg-amber-950/40 hover:text-amber-200 transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-lg font-bold text-[11px] border bg-slate-900 text-slate-300 border-slate-700 hover:border-amber-500/80 hover:bg-amber-950/40 hover:text-amber-200 transition-colors cursor-pointer"
                             >
-                              <Lock className="w-3.5 h-3.5 text-amber-400" />
+                              <Lock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                               <span>Bloqueada (Política)</span>
                             </button>
                           );
@@ -1669,7 +1669,7 @@ export const SuperAdminControlView: React.FC<SuperAdminControlViewProps> = ({
                           <button
                             type="button"
                             onClick={() => handleToggleEquiposSubTabRole(role, sub.id)}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold text-[11px] border transition-colors ${
+                            className={`inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-lg font-bold text-[11px] border transition-colors ${
                               isVisible
                                 ? 'bg-emerald-950/70 text-emerald-300 border-emerald-700 hover:bg-emerald-900/60'
                                 : 'bg-rose-950/70 text-rose-300 border-rose-700 hover:bg-rose-900/60'

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { 
   ShieldAlert, 
   Activity, 
@@ -13,6 +13,8 @@ import {
   X, 
   UserCheck, 
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   RefreshCw,
   Users,
   Crown,
@@ -110,10 +112,39 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [isMuted, setIsMuted] = useState(soundAlert.getMutedState());
   const [localAlarmSilenced, setLocalAlarmSilenced] = useState(false);
   const [isShuttingDownAlarm, setIsShuttingDownAlarm] = useState(false);
+  const navScrollRef = useRef<HTMLDivElement | null>(null);
+  const [navScrollState, setNavScrollState] = useState({
+    hasOverflow: false,
+    canScrollLeft: false,
+    canScrollRight: false,
+  });
 
   const isSuperAdmin = currentUser.role === 'superadmin';
   const isGlobalAdmin = isGlobalMineSafeAdmin(currentUser.role);
   const canControlAlarm = canControlMineAlarm(currentUser).allowed;
+
+  const updateNavScrollState = useCallback(() => {
+    const el = navScrollRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    const hasOverflow = maxScroll > 4;
+    setNavScrollState({
+      hasOverflow,
+      canScrollLeft: hasOverflow && el.scrollLeft > 4,
+      canScrollRight: hasOverflow && el.scrollLeft < maxScroll - 4,
+    });
+  }, []);
+
+  const handleScrollNav = useCallback((direction: 'left' | 'right') => {
+    const el = navScrollRef.current;
+    if (!el) return;
+    const step = Math.max(220, Math.min(420, Math.round(el.clientWidth * 0.65)));
+    el.scrollBy({
+      left: direction === 'left' ? -step : step,
+      behavior: 'smooth',
+    });
+    soundAlert.playFeedbackBeep();
+  }, []);
 
   useEffect(() => {
     if (isAlarmActive || isDrillActive) {
@@ -296,6 +327,42 @@ export const Navbar: React.FC<NavbarProps> = ({
   const roleTheme = getRoleTheme();
 
   const mobileBottomTabs = navLinks.slice(0, 4);
+
+  useEffect(() => {
+    const el = navScrollRef.current;
+    if (!el) return;
+
+    const sync = () => updateNavScrollState();
+    sync();
+    const rafId = window.requestAnimationFrame(sync);
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(sync);
+      observer.observe(el);
+      if (el.firstElementChild) {
+        observer.observe(el.firstElementChild);
+      }
+    }
+    window.addEventListener('resize', sync);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      observer?.disconnect();
+      window.removeEventListener('resize', sync);
+    };
+  }, [navLinks.length, updateNavScrollState]);
+
+  useEffect(() => {
+    const el = navScrollRef.current;
+    if (!el) return;
+    const activeBtn = el.querySelector<HTMLElement>(`[data-nav-tab-id="${currentTab}"]`);
+    if (activeBtn) {
+      activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+    }
+    const timer = window.setTimeout(updateNavScrollState, 320);
+    return () => window.clearTimeout(timer);
+  }, [currentTab, updateNavScrollState]);
 
   return (
     <>
@@ -649,43 +716,86 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         </div>
 
-        {/* ROW 2: INDUSTRIAL MODULE NAVIGATION TABS */}
-        <div className="hidden md:flex items-center justify-between border-t border-slate-800/80 py-1.5 overflow-x-auto no-scrollbar gap-2">
-          <nav className="flex items-center gap-1 sm:gap-1.5">
-            {navLinks.map((item) => {
-              const isActive = currentTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => {
-                    onSelectTab(item.id);
-                    soundAlert.playFeedbackBeep();
-                  }}
-                  className={`flex items-center gap-2 px-3 py-1.5 text-xs lg:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? (item.id === 'superadmin_panel' || item.id === 'superadmin_vistas' || item.id === 'superadmin_docs')
-                        ? 'bg-purple-950/90 text-purple-200 border border-purple-500/80 shadow-sm shadow-purple-950/60'
-                        : 'bg-cyan-950/80 text-cyan-300 border border-cyan-700/70 shadow-sm shadow-cyan-950/50'
-                      : (item.id === 'superadmin_panel' || item.id === 'superadmin_vistas' || item.id === 'superadmin_docs')
-                        ? 'text-purple-300 hover:text-purple-100 hover:bg-purple-950/40 border border-purple-900/50'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60 border border-transparent'
-                  }`}
-                  title={item.label}
-                >
-                  {item.icon}
-                  <span>{item.label}</span>
-                  {item.badge !== undefined && (
-                    <span className="ml-1 px-1.5 py-0.2 text-[11px] font-bold rounded-full bg-rose-950 text-rose-300 border border-rose-800/80">
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
+        {/* ROW 2: INDUSTRIAL MODULE NAVIGATION TABS (CAROUSEL WITH LEFT/RIGHT ARROWS) */}
+        <div className="hidden md:flex items-center justify-between border-t border-slate-800/80 py-1.5 gap-2 min-w-0">
+          <div className="relative flex items-center flex-1 min-w-0 gap-1.5">
+            {navScrollState.hasOverflow && (
+              <button
+                type="button"
+                onClick={() => handleScrollNav('left')}
+                disabled={!navScrollState.canScrollLeft}
+                aria-label="Desplazar pestañas hacia la izquierda"
+                title="Ver módulos anteriores"
+                className={`w-8 h-8 rounded-full border flex items-center justify-center shrink-0 transition-all shadow-sm ${
+                  navScrollState.canScrollLeft
+                    ? 'bg-slate-900 hover:bg-cyan-950/80 border-slate-700 hover:border-cyan-500/80 text-slate-200 hover:text-cyan-300 cursor-pointer active:scale-95'
+                    : 'bg-slate-900/50 border-slate-800/70 text-slate-600 cursor-not-allowed opacity-50'
+                }`}
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+            )}
+
+            <div
+              ref={navScrollRef}
+              onScroll={updateNavScrollState}
+              className="flex-1 min-w-0 overflow-x-auto no-scrollbar scroll-smooth"
+            >
+              <nav className="flex items-center gap-1 sm:gap-1.5 w-max">
+                {navLinks.map((item) => {
+                  const isActive = currentTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      data-nav-tab-id={item.id}
+                      onClick={() => {
+                        onSelectTab(item.id);
+                        soundAlert.playFeedbackBeep();
+                      }}
+                      className={`flex items-center gap-2 px-3 py-1.5 text-xs lg:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        isActive
+                          ? (item.id === 'superadmin_panel' || item.id === 'superadmin_vistas' || item.id === 'superadmin_docs')
+                            ? 'bg-purple-950/90 text-purple-200 border border-purple-500/80 shadow-sm shadow-purple-950/60'
+                            : 'bg-cyan-950/80 text-cyan-300 border border-cyan-700/70 shadow-sm shadow-cyan-950/50'
+                          : (item.id === 'superadmin_panel' || item.id === 'superadmin_vistas' || item.id === 'superadmin_docs')
+                            ? 'text-purple-300 hover:text-purple-100 hover:bg-purple-950/40 border border-purple-900/50'
+                            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60 border border-transparent'
+                      }`}
+                      title={item.label}
+                    >
+                      {item.icon}
+                      <span>{item.label}</span>
+                      {item.badge !== undefined && (
+                        <span className="ml-1 px-1.5 py-0.2 text-[11px] font-bold rounded-full bg-rose-950 text-rose-300 border border-rose-800/80">
+                          {item.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+
+            {navScrollState.hasOverflow && (
+              <button
+                type="button"
+                onClick={() => handleScrollNav('right')}
+                disabled={!navScrollState.canScrollRight}
+                aria-label="Desplazar pestañas hacia la derecha"
+                title="Ver más módulos"
+                className={`w-8 h-8 rounded-full border flex items-center justify-center shrink-0 transition-all shadow-sm ${
+                  navScrollState.canScrollRight
+                    ? 'bg-slate-900 hover:bg-cyan-950/80 border-slate-700 hover:border-cyan-500/80 text-slate-200 hover:text-cyan-300 cursor-pointer active:scale-95'
+                    : 'bg-slate-900/50 border-slate-800/70 text-slate-600 cursor-not-allowed opacity-50'
+                }`}
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            )}
+          </div>
 
           {/* Subterranean shift info status indicator */}
-          <div className="hidden lg:flex items-center gap-3 shrink-0 pl-2">
+          <div className="hidden 2xl:flex items-center gap-3 shrink-0 pl-2 border-l border-slate-800/80">
             <div className="flex items-center gap-2 text-[11px] text-slate-400 font-mono">
               <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
               <span>

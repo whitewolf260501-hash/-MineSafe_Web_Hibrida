@@ -157,6 +157,33 @@ export interface SensorDevice {
   assignedUserIds?: string[];
   sharedOrganizationIds?: string[];
   sharedWithAllAssignedUsers?: boolean;
+  hardwareThresholds?: HardwareThresholdsPayload;
+}
+
+export type HardwareThresholdsSyncState = 'PENDIENTE' | 'APLICADO_ESP32' | 'APLICADO_ESPNOW';
+
+export interface HardwareThresholdsPayload {
+  mq2_preventivo: number;
+  mq2_precaucion: number;
+  mq2_critico: number;
+  mq2_activo: boolean;
+  pm25_preventivo: number;
+  pm25_precaucion: number;
+  pm25_critico: number;
+  pm25_activo: boolean;
+  temp_preventivo: number;
+  temp_precaucion: number;
+  temp_critico: number;
+  temp_activo: boolean;
+  hum_preventivo: number;
+  hum_precaucion: number;
+  hum_critico: number;
+  hum_activo: boolean;
+  actualizado_en: number;
+  actualizado_por: string;
+  origen_config: 'dispositivo' | 'global';
+  estado_sync: HardwareThresholdsSyncState;
+  aplicado_en?: number;
 }
 
 export interface AlarmAuditRecord {

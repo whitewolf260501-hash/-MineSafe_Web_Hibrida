@@ -1447,17 +1447,36 @@ export default function App({
       soundAlert.stopContinuousAlarm();
     }
 
-    setAlerts((prev) => prev.filter((a) => !affectedIds.has(a.id)));
+    const nowMs = Date.now();
+    setAlerts((prev) =>
+      prev
+        .filter((a) => !relatedIds.includes(a.id))
+        .map((a) =>
+          a.id === alertId
+            ? {
+                ...a,
+                resolved: true,
+                acknowledged: true,
+                acknowledgedBy: ackBy,
+                acknowledgedAt: nowMs,
+                timestampMs: Math.max(a.timestampMs || 0, nowMs),
+              }
+            : a
+        )
+    );
 
     try {
       await acknowledgeAlertInRTDB(targetAlert || alertId, ackBy, relatedIds, {
         clearEmergencyIfNone: !hasOtherCriticalInOrg,
         organizationId: targetOrgId,
       });
-      showAlarmFeedback('Alarma reconocida y eliminada completamente.', 'success');
+      showAlarmFeedback(
+        'Alarma reconocida y movida a Resueltas (sin descripción). Puedes agregar su bitácora después.',
+        'success'
+      );
     } catch (err: any) {
       setAlerts(prevAlerts);
-      showAlarmFeedback(err?.message || 'Error al reconocer y eliminar la alarma en Firebase RTDB.', 'error');
+      showAlarmFeedback(err?.message || 'Error al reconocer la alarma en Firebase RTDB.', 'error');
     }
   }, [currentUser, getRelatedActiveAlertIds, showAlarmFeedback]);
 

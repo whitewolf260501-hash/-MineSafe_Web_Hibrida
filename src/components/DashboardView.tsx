@@ -752,7 +752,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         type="button"
                         onClick={() => onAcknowledgeAlert(alert.id)}
                         className="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold cursor-pointer"
-                        title="Reconocer y quitar esta alarma completamente"
+                        title="Reconocer y mover a Resueltas (podrás agregar descripción en bitácora después)"
                       >
                         Reconocer
                       </button>

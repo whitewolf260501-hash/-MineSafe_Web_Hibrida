@@ -11,6 +11,7 @@
 #include <addons/RTDBHelper.h>
 #include <MD_MAX72XX.h>
 #include <SPI.h>
+#include <Preferences.h>
 
 // =======================================
 // CREDENCIALES EXTERNAS (NO EMBEBIDAS)
@@ -67,7 +68,7 @@ FirebaseConfig fbConfig;
 MD_MAX72XX mx = MD_MAX72XX(HARDWARE_TYPE, DATA_PIN, CLK_PIN, CS_PIN, MAX_DEVICES);
 
 // =======================================
-// UMBRALES Y CALIBRACION (NO ALTERADOS)
+// UMBRALES BASE (FALLBACK) Y VARIABLES DINÁMICAS SINCRONIZABLES DESDE LA WEB
 // =======================================
 #define UMBRAL_MQ2_PRECAUCION  350
 #define UMBRAL_MQ2_CRITICO     500
@@ -76,8 +77,33 @@ const float PM25_VOLTAJE_BASE = 0.66;
 #define UMBRAL_PM25_PRECAUCION 55.0
 #define UMBRAL_PM25_CRITICO    150.0
 
+#define UMBRAL_TEMP_PRECAUCION 32.0f
+#define UMBRAL_TEMP_CRITICO    38.0f
+
+#define UMBRAL_HUM_PRECAUCION  80
+#define UMBRAL_HUM_CRITICO     90
+
+int umbralMq2Precaucion = UMBRAL_MQ2_PRECAUCION;
+int umbralMq2Critico = UMBRAL_MQ2_CRITICO;
+float umbralPm25Precaucion = UMBRAL_PM25_PRECAUCION;
+float umbralPm25Critico = UMBRAL_PM25_CRITICO;
+float umbralTempPrecaucion = UMBRAL_TEMP_PRECAUCION;
+float umbralTempCritico = UMBRAL_TEMP_CRITICO;
+int umbralHumPrecaucion = UMBRAL_HUM_PRECAUCION;
+int umbralHumCritico = UMBRAL_HUM_CRITICO;
+
+bool alertaMq2Activa = true;
+bool alertaPm25Activa = true;
+bool alertaTempActiva = true;
+bool alertaHumActiva = true;
+
+Preferences prefsUmbrales;
+double ultimoTsUmbralesAplicado = 0.0;
+unsigned long ultimoCheckUmbrales = 0;
+
 #define INTERVALO_HISTORIAL_MS       60000UL
 #define INTERVALO_REINTENTO_WIFI_MS  60000UL
+#define INTERVALO_CHECK_UMBRALES_MS  5000UL
 
 // Colores UI estilo Dashboard (RGB565)
 #define COLOR_BG          0x0862
@@ -245,6 +271,134 @@ void difundirComandoPorEspNow(const char* cmdStr, const char* targetNode = "ALL"
   esp_now_send(broadcastAddress, (const uint8_t *)&pkt, sizeof(pkt));
 }
 
+// =======================================
+// PERSISTENCIA NVS Y SINCRONIZACIÓN DE UMBRALES
+// =======================================
+void cargarUmbralesDesdeNVS() {
+  if (!prefsUmbrales.begin("ms_umbrales", true)) return;
+  int mq2P = prefsUmbrales.getInt("mq2_p", UMBRAL_MQ2_PRECAUCION);
+  int mq2C = prefsUmbrales.getInt("mq2_c", UMBRAL_MQ2_CRITICO);
+  float pmP = prefsUmbrales.getFloat("pm_p", UMBRAL_PM25_PRECAUCION);
+  float pmC = prefsUmbrales.getFloat("pm_c", UMBRAL_PM25_CRITICO);
+  float tP = prefsUmbrales.getFloat("t_p", UMBRAL_TEMP_PRECAUCION);
+  float tC = prefsUmbrales.getFloat("t_c", UMBRAL_TEMP_CRITICO);
+  int hP = prefsUmbrales.getInt("h_p", UMBRAL_HUM_PRECAUCION);
+  int hC = prefsUmbrales.getInt("h_c", UMBRAL_HUM_CRITICO);
+
+  if (mq2P >= 0 && mq2C > mq2P && mq2C <= 4095) {
+    umbralMq2Precaucion = mq2P;
+    umbralMq2Critico = mq2C;
+  }
+  if (pmP >= 0.0f && pmC > pmP && pmC <= 4095.0f) {
+    umbralPm25Precaucion = pmP;
+    umbralPm25Critico = pmC;
+  }
+  if (tP >= -40.0f && tC > tP && tC <= 100.0f) {
+    umbralTempPrecaucion = tP;
+    umbralTempCritico = tC;
+  }
+  if (hP >= 0 && hC > hP && hC <= 100) {
+    umbralHumPrecaucion = hP;
+    umbralHumCritico = hC;
+  }
+
+  alertaMq2Activa = prefsUmbrales.getBool("mq2_a", true);
+  alertaPm25Activa = prefsUmbrales.getBool("pm_a", true);
+  alertaTempActiva = prefsUmbrales.getBool("t_a", true);
+  alertaHumActiva = prefsUmbrales.getBool("h_a", true);
+  ultimoTsUmbralesAplicado = prefsUmbrales.getDouble("ts", 0.0);
+  prefsUmbrales.end();
+
+  Serial.printf("[UMBRALES NVS] MQ2:%d/%d | PM2.5:%.1f/%.1f | Temp:%.1f/%.1f | Hum:%d/%d\n",
+                umbralMq2Precaucion, umbralMq2Critico,
+                umbralPm25Precaucion, umbralPm25Critico,
+                umbralTempPrecaucion, umbralTempCritico,
+                umbralHumPrecaucion, umbralHumCritico);
+}
+
+void guardarUmbralesEnNVS() {
+  if (!prefsUmbrales.begin("ms_umbrales", false)) return;
+  prefsUmbrales.putInt("mq2_p", umbralMq2Precaucion);
+  prefsUmbrales.putInt("mq2_c", umbralMq2Critico);
+  prefsUmbrales.putFloat("pm_p", umbralPm25Precaucion);
+  prefsUmbrales.putFloat("pm_c", umbralPm25Critico);
+  prefsUmbrales.putFloat("t_p", umbralTempPrecaucion);
+  prefsUmbrales.putFloat("t_c", umbralTempCritico);
+  prefsUmbrales.putInt("h_p", umbralHumPrecaucion);
+  prefsUmbrales.putInt("h_c", umbralHumCritico);
+  prefsUmbrales.putBool("mq2_a", alertaMq2Activa);
+  prefsUmbrales.putBool("pm_a", alertaPm25Activa);
+  prefsUmbrales.putBool("t_a", alertaTempActiva);
+  prefsUmbrales.putBool("h_a", alertaHumActiva);
+  prefsUmbrales.putDouble("ts", ultimoTsUmbralesAplicado);
+  prefsUmbrales.end();
+}
+
+bool aplicarUmbralesDinamicos(
+  int mq2P, int mq2C, bool mq2On,
+  float pmP, float pmC, bool pmOn,
+  float tP, float tC, bool tOn,
+  int hP, int hC, bool hOn,
+  double tsActualizacion
+) {
+  if (mq2P < 0 || mq2C <= mq2P || mq2C > 4095) return false;
+  if (pmP < 0.0f || pmC <= pmP || pmC > 4095.0f) return false;
+  if (tP < -40.0f || tC <= tP || tC > 100.0f) return false;
+  if (hP < 0 || hC <= hP || hC > 100) return false;
+
+  umbralMq2Precaucion = mq2P;
+  umbralMq2Critico = mq2C;
+  alertaMq2Activa = mq2On;
+
+  umbralPm25Precaucion = pmP;
+  umbralPm25Critico = pmC;
+  alertaPm25Activa = pmOn;
+
+  umbralTempPrecaucion = tP;
+  umbralTempCritico = tC;
+  alertaTempActiva = tOn;
+
+  umbralHumPrecaucion = hP;
+  umbralHumCritico = hC;
+  alertaHumActiva = hOn;
+
+  if (tsActualizacion > 0.0) {
+    ultimoTsUmbralesAplicado = tsActualizacion;
+  }
+
+  guardarUmbralesEnNVS();
+  Serial.printf("[UMBRALES APLICADOS] MQ2:%d/%d(on=%d) | PM2.5:%.1f/%.1f(on=%d) | Temp:%.1f/%.1f(on=%d) | Hum:%d/%d(on=%d)\n",
+                umbralMq2Precaucion, umbralMq2Critico, alertaMq2Activa ? 1 : 0,
+                umbralPm25Precaucion, umbralPm25Critico, alertaPm25Activa ? 1 : 0,
+                umbralTempPrecaucion, umbralTempCritico, alertaTempActiva ? 1 : 0,
+                umbralHumPrecaucion, umbralHumCritico, alertaHumActiva ? 1 : 0);
+  return true;
+}
+
+void difundirUmbralesPorEspNow(const char* targetNode = "ALL") {
+  struct_mesh_packet pkt = {};
+  pkt.version = 1;
+  pkt.tipo = 3; // Tipo 3: Sincronización de umbrales dinámicos
+  pkt.ttl = 5;
+  pkt.saltos = 0;
+  pkt.msgId = ++secuenciaMsgLocal;
+  strncpy(pkt.nodeId, targetNode, sizeof(pkt.nodeId) - 1);
+  pkt.co = (int32_t)umbralMq2Critico;
+  pkt.pm25 = umbralPm25Critico;
+  pkt.temperatura = umbralTempCritico;
+  pkt.humedad = (int32_t)umbralHumCritico;
+  pkt.reservado[0] = (alertaMq2Activa ? 1 : 0) |
+                     (alertaPm25Activa ? 2 : 0) |
+                     (alertaTempActiva ? 4 : 0) |
+                     (alertaHumActiva ? 8 : 0);
+  snprintf(pkt.origen_alarma, sizeof(pkt.origen_alarma), "%d,%.1f,%.1f,%d",
+           umbralMq2Precaucion, umbralPm25Precaucion, umbralTempPrecaucion, umbralHumPrecaucion);
+  strncpy(pkt.comando_web, "SYNC_UMBRALES", sizeof(pkt.comando_web) - 1);
+
+  registrarPaqueteVisto(pkt.msgId);
+  esp_now_send(broadcastAddress, (const uint8_t *)&pkt, sizeof(pkt));
+}
+
 void OnDataSent(const uint8_t *mac_addr, esp_now_send_status_t status) {
   if (status == ESP_NOW_SEND_SUCCESS) {
     paquetesEspNowTx++;
@@ -324,6 +478,12 @@ void leerDHT11NoBloqueante() {
   if (!isnan(lectura.temperature) && !isnan(lectura.humidity)) {
     ultimaTemp = lectura.temperature;
     ultimaHum = (int)round(lectura.humidity);
+    ultimaTempCache = ultimaTemp;
+    ultimaHumCache = ultimaHum;
+    tieneCacheValidoDHT = true;
+    fallosConsecutivosDHT = 0;
+  } else {
+    fallosConsecutivosDHT++;
   }
 }
 
@@ -341,6 +501,71 @@ void sincronizarOrdenDesdeWeb() {
       Firebase.RTDB.setString(&fbdoControl, pathCmd, ack);
       difundirComandoPorEspNow(cmd.c_str(), "ALL");
     }
+  }
+}
+
+void sincronizarUmbralesDesdeWeb() {
+  if (WiFi.status() != WL_CONNECTED || !Firebase.ready()) return;
+  if (ultimoCheckUmbrales != 0 && (millis() - ultimoCheckUmbrales < INTERVALO_CHECK_UMBRALES_MS)) return;
+  ultimoCheckUmbrales = millis();
+
+  String pathUmbrales = String(DISPOSITIVO_PATH) + "/umbrales_hw";
+  if (!Firebase.RTDB.getJSON(&fbdoControl, pathUmbrales)) return;
+
+  FirebaseJson &json = fbdoControl.jsonObject();
+  FirebaseJsonData field;
+
+  double tsWeb = 0.0;
+  if (json.get(field, "actualizado_en") && field.success) {
+    tsWeb = field.doubleValue;
+  }
+
+  String estadoSync = "";
+  if (json.get(field, "estado_sync") && field.success) {
+    estadoSync = field.stringValue;
+  }
+
+  // Solo procesar si hay cambios nuevos o si la web marcó PENDIENTE
+  if (estadoSync != "PENDIENTE" && tsWeb <= ultimoTsUmbralesAplicado) {
+    return;
+  }
+
+  int mq2P = umbralMq2Precaucion;
+  int mq2C = umbralMq2Critico;
+  bool mq2On = alertaMq2Activa;
+  float pmP = umbralPm25Precaucion;
+  float pmC = umbralPm25Critico;
+  bool pmOn = alertaPm25Activa;
+  float tP = umbralTempPrecaucion;
+  float tC = umbralTempCritico;
+  bool tOn = alertaTempActiva;
+  int hP = umbralHumPrecaucion;
+  int hC = umbralHumCritico;
+  bool hOn = alertaHumActiva;
+
+  if (json.get(field, "mq2_precaucion") && field.success) mq2P = field.intValue;
+  if (json.get(field, "mq2_critico") && field.success) mq2C = field.intValue;
+  if (json.get(field, "mq2_activo") && field.success) mq2On = field.boolValue;
+  if (json.get(field, "pm25_precaucion") && field.success) pmP = field.floatValue;
+  if (json.get(field, "pm25_critico") && field.success) pmC = field.floatValue;
+  if (json.get(field, "pm25_activo") && field.success) pmOn = field.boolValue;
+  if (json.get(field, "temp_precaucion") && field.success) tP = field.floatValue;
+  if (json.get(field, "temp_critico") && field.success) tC = field.floatValue;
+  if (json.get(field, "temp_activo") && field.success) tOn = field.boolValue;
+  if (json.get(field, "hum_precaucion") && field.success) hP = field.intValue;
+  if (json.get(field, "hum_critico") && field.success) hC = field.intValue;
+  if (json.get(field, "hum_activo") && field.success) hOn = field.boolValue;
+
+  if (aplicarUmbralesDinamicos(mq2P, mq2C, mq2On, pmP, pmC, pmOn, tP, tC, tOn, hP, hC, hOn, tsWeb)) {
+    FirebaseJson ackJson;
+    ackJson.set("estado_sync", "APLICADO_ESP32");
+    time_t ahoraEpoch = time(nullptr);
+    if (ahoraEpoch > 1700000000) {
+      ackJson.set("aplicado_en", (double)ahoraEpoch * 1000.0);
+    } else {
+      ackJson.set("aplicado_en", (double)millis());
+    }
+    Firebase.RTDB.updateNode(&fbdoControl, pathUmbrales.c_str(), &ackJson);
   }
 }
 
@@ -401,7 +626,19 @@ void actualizarMatrizAlarma(bool alarmaActiva, int valorGas, float valorPm25) {
   static unsigned long ultimoParpadeo = 0;
   static bool estadoParpadeo = false;
 
-  if (alarmaActiva || valorGas >= UMBRAL_MQ2_CRITICO || valorPm25 >= UMBRAL_PM25_CRITICO) {
+  bool criticoSensores =
+    (alertaMq2Activa && valorGas >= umbralMq2Critico) ||
+    (alertaPm25Activa && valorPm25 >= umbralPm25Critico) ||
+    (alertaTempActiva && tieneCacheValidoDHT && ultimaTemp >= umbralTempCritico) ||
+    (alertaHumActiva && tieneCacheValidoDHT && ultimaHum >= umbralHumCritico);
+
+  bool precaucionSensores =
+    (alertaMq2Activa && valorGas >= umbralMq2Precaucion && valorGas < umbralMq2Critico) ||
+    (alertaPm25Activa && valorPm25 >= umbralPm25Precaucion && valorPm25 < umbralPm25Critico) ||
+    (alertaTempActiva && tieneCacheValidoDHT && ultimaTemp >= umbralTempPrecaucion && ultimaTemp < umbralTempCritico) ||
+    (alertaHumActiva && tieneCacheValidoDHT && ultimaHum >= umbralHumPrecaucion && ultimaHum < umbralHumCritico);
+
+  if (alarmaActiva || criticoSensores) {
     if (millis() - ultimoParpadeo >= 300) {
       ultimoParpadeo = millis();
       estadoParpadeo = !estadoParpadeo;
@@ -419,8 +656,7 @@ void actualizarMatrizAlarma(bool alarmaActiva, int valorGas, float valorPm25) {
       mx.clear();
     }
   }
-  else if ((valorGas >= UMBRAL_MQ2_PRECAUCION && valorGas < UMBRAL_MQ2_CRITICO) ||
-           (valorPm25 >= UMBRAL_PM25_PRECAUCION && valorPm25 < UMBRAL_PM25_CRITICO)) {
+  else if (precaucionSensores) {
     mx.control(MD_MAX72XX::INTENSITY, 10);
     for (uint8_t i = 0; i < MAX_DEVICES; i++) {
       for (int col = 0; col < 8; col++) {
@@ -463,11 +699,11 @@ void renderizarVentana(int ventana, int co, float pm25, float t, int h, bool sir
   tft.drawString(String((int)pm25), 14, y1 + 24, 4);
   tft.setTextColor(COLOR_TEXT_MUTED, COLOR_CARD);
   tft.drawString("ug/m3", 56, y1 + 32, 1);
-  uint16_t cPM = (pm25 >= UMBRAL_PM25_CRITICO) ? COLOR_ACCENT_RED : ((pm25 >= UMBRAL_PM25_PRECAUCION) ? TFT_ORANGE : COLOR_ACCENT_GRN);
+  uint16_t cPM = (alertaPm25Activa && pm25 >= umbralPm25Critico) ? COLOR_ACCENT_RED : ((alertaPm25Activa && pm25 >= umbralPm25Precaucion) ? TFT_ORANGE : COLOR_ACCENT_GRN);
   tft.fillRoundRect(14, y1 + 48, 84, 14, 4, cPM);
   tft.setTextColor(TFT_BLACK, cPM);
   tft.setTextDatum(MC_DATUM);
-  tft.drawString((pm25 >= UMBRAL_PM25_CRITICO) ? "CRITICO" : "Normal", 56, y1 + 55, 1);
+  tft.drawString((alertaPm25Activa && pm25 >= umbralPm25Critico) ? "CRITICO" : ((alertaPm25Activa && pm25 >= umbralPm25Precaucion) ? "ALERTA" : "Normal"), 56, y1 + 55, 1);
 
   // Temp.
   int x2 = 112;
@@ -480,10 +716,11 @@ void renderizarVentana(int ventana, int co, float pm25, float t, int h, bool sir
   tft.drawString(String(t, 1), x2 + 6, y1 + 24, 4);
   tft.setTextColor(COLOR_TEXT_MUTED, COLOR_CARD);
   tft.drawString("C", x2 + 68, y1 + 32, 1);
-  tft.fillRoundRect(x2 + 6, y1 + 48, 84, 14, 4, COLOR_ACCENT_GRN);
-  tft.setTextColor(TFT_BLACK, COLOR_ACCENT_GRN);
+  uint16_t cTemp = (alertaTempActiva && tieneCacheValidoDHT && t >= umbralTempCritico) ? COLOR_ACCENT_RED : ((alertaTempActiva && tieneCacheValidoDHT && t >= umbralTempPrecaucion) ? TFT_ORANGE : COLOR_ACCENT_GRN);
+  tft.fillRoundRect(x2 + 6, y1 + 48, 84, 14, 4, cTemp);
+  tft.setTextColor(TFT_BLACK, cTemp);
   tft.setTextDatum(MC_DATUM);
-  tft.drawString("Normal", x2 + 48, y1 + 55, 1);
+  tft.drawString((alertaTempActiva && tieneCacheValidoDHT && t >= umbralTempCritico) ? "CRITICO" : ((alertaTempActiva && tieneCacheValidoDHT && t >= umbralTempPrecaucion) ? "ALERTA" : "Normal"), x2 + 48, y1 + 55, 1);
 
   // Humedad
   int x3 = 216;
@@ -496,10 +733,11 @@ void renderizarVentana(int ventana, int co, float pm25, float t, int h, bool sir
   tft.drawString(String(h), x3 + 6, y1 + 24, 4);
   tft.setTextColor(COLOR_TEXT_MUTED, COLOR_CARD);
   tft.drawString("%", x3 + 52, y1 + 32, 1);
-  tft.fillRoundRect(x3 + 6, y1 + 48, 84, 14, 4, COLOR_ACCENT_GRN);
-  tft.setTextColor(TFT_BLACK, COLOR_ACCENT_GRN);
+  uint16_t cHum = (alertaHumActiva && tieneCacheValidoDHT && h >= umbralHumCritico) ? COLOR_ACCENT_RED : ((alertaHumActiva && tieneCacheValidoDHT && h >= umbralHumPrecaucion) ? TFT_ORANGE : COLOR_ACCENT_GRN);
+  tft.fillRoundRect(x3 + 6, y1 + 48, 84, 14, 4, cHum);
+  tft.setTextColor(TFT_BLACK, cHum);
   tft.setTextDatum(MC_DATUM);
-  tft.drawString("Normal", x3 + 48, y1 + 55, 1);
+  tft.drawString((alertaHumActiva && tieneCacheValidoDHT && h >= umbralHumCritico) ? "CRITICO" : ((alertaHumActiva && tieneCacheValidoDHT && h >= umbralHumPrecaucion) ? "ALERTA" : "Normal"), x3 + 48, y1 + 55, 1);
 
   // Gas y Actuadores
   int y2 = 152;
@@ -513,11 +751,11 @@ void renderizarVentana(int ventana, int co, float pm25, float t, int h, bool sir
   tft.drawString(String(co), 14, y2 + 24, 4);
   tft.setTextColor(COLOR_TEXT_MUTED, COLOR_CARD);
   tft.drawString("ADC", 85, y2 + 32, 1);
-  uint16_t cCO = (co >= UMBRAL_MQ2_CRITICO) ? COLOR_ACCENT_RED : ((co >= UMBRAL_MQ2_PRECAUCION) ? TFT_ORANGE : COLOR_ACCENT_GRN);
+  uint16_t cCO = (alertaMq2Activa && co >= umbralMq2Critico) ? COLOR_ACCENT_RED : ((alertaMq2Activa && co >= umbralMq2Precaucion) ? TFT_ORANGE : COLOR_ACCENT_GRN);
   tft.fillRoundRect(14, y2 + 48, 134, 14, 4, cCO);
   tft.setTextColor(TFT_BLACK, cCO);
   tft.setTextDatum(MC_DATUM);
-  tft.drawString((co >= UMBRAL_MQ2_CRITICO) ? "GAS CRITICO" : "Normal", 81, y2 + 55, 1);
+  tft.drawString((alertaMq2Activa && co >= umbralMq2Critico) ? "GAS CRITICO" : ((alertaMq2Activa && co >= umbralMq2Precaucion) ? "PRECAUCION" : "Normal"), 81, y2 + 55, 1);
 
   int wAct = 150, xAct = 162;
   tft.fillRoundRect(xAct, y2, wAct, cardH, 6, COLOR_CARD);
@@ -650,6 +888,27 @@ void procesarPaqueteMeshVecino() {
     if (strcmp(pkt.nodeId, "ALL") == 0 || strcmp(pkt.nodeId, NODE_ID) == 0) {
       aplicarOrdenRemotaLocal(String(pkt.comando_web));
     }
+  } else if (pkt.tipo == 3) {
+    if (strcmp(pkt.nodeId, "ALL") == 0 || strcmp(pkt.nodeId, NODE_ID) == 0) {
+      int mq2P = umbralMq2Precaucion;
+      float pmP = umbralPm25Precaucion;
+      float tP = umbralTempPrecaucion;
+      int hP = umbralHumPrecaucion;
+      if (sscanf(pkt.origen_alarma, "%d,%f,%f,%d", &mq2P, &pmP, &tP, &hP) == 4) {
+        uint8_t flags = pkt.reservado[0];
+        bool mq2On = (flags == 0) ? true : ((flags & 1) != 0);
+        bool pmOn  = (flags == 0) ? true : ((flags & 2) != 0);
+        bool tOn   = (flags == 0) ? true : ((flags & 4) != 0);
+        bool hOn   = (flags == 0) ? true : ((flags & 8) != 0);
+        aplicarUmbralesDinamicos(
+          mq2P, (int)pkt.co, mq2On,
+          pmP, pkt.pm25, pmOn,
+          tP, pkt.temperatura, tOn,
+          hP, (int)pkt.humedad, hOn,
+          (double)millis()
+        );
+      }
+    }
   }
 }
 
@@ -659,6 +918,7 @@ void procesarPaqueteMeshVecino() {
 void setup() {
   Serial.begin(115200);
   delay(500);
+  cargarUmbralesDesdeNVS();
 
   pinMode(BALIZA_PIN, OUTPUT);
   digitalWrite(BALIZA_PIN, LOW);
@@ -710,6 +970,7 @@ void loop() {
   leerDHT11NoBloqueante();
   procesarPaqueteMeshVecino();
   sincronizarOrdenDesdeWeb();
+  sincronizarUmbralesDesdeWeb();
 
   actualizarMatrizAlarma(estadoSirenaActiva, ultimoMQ2Medido, ultimoPM25Medido);
 
@@ -742,8 +1003,10 @@ void loop() {
     ultimoMQ2Medido = analogRead(MQ2_PIN);
     ultimoPM25Medido = calcularDensidadPM25();
 
-    bool gasCritico = (ultimoMQ2Medido >= UMBRAL_MQ2_CRITICO);
-    bool pmCritico  = (ultimoPM25Medido >= UMBRAL_PM25_CRITICO);
+    bool gasCritico  = alertaMq2Activa && (ultimoMQ2Medido >= umbralMq2Critico);
+    bool pmCritico   = alertaPm25Activa && (ultimoPM25Medido >= umbralPm25Critico);
+    bool tempCritica = alertaTempActiva && tieneCacheValidoDHT && (ultimaTemp >= umbralTempCritico);
+    bool humCritica  = alertaHumActiva && tieneCacheValidoDHT && (ultimaHum >= umbralHumCritico);
 
     if (silencioRemotoSuperAdmin && !panicoManual && !alarmaRemotaWeb) {
       estadoSirenaActiva = false;
@@ -751,7 +1014,7 @@ void loop() {
     } else if (alarmaRemotaWeb || panicoManual) {
       estadoSirenaActiva = true;
       origenAlarmaActual = panicoManual ? "ACTIVACION_MANUAL_USUARIO" : "ACTIVACION_MANUAL_WEB";
-    } else if (sistemaArmado && (gasCritico || pmCritico)) {
+    } else if (sistemaArmado && (gasCritico || pmCritico || tempCritica || humCritica)) {
       estadoSirenaActiva = true;
       origenAlarmaActual = "CAUSA_NATURAL_SENSORES";
     } else {

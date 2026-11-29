@@ -36,6 +36,42 @@
         "comando_web": {
           ".validate": "newData.isString() && (newData.val() === 'ENCENDER' || newData.val() === 'APAGAR' || newData.val() === 'PROCESADO_ON' || newData.val() === 'PROCESADO_OFF' || newData.val() === '')"
         },
+        "umbrales_hw": {
+          ".validate": "newData.hasChildren(['mq2_precaucion', 'mq2_critico', 'pm25_precaucion', 'pm25_critico', 'temp_precaucion', 'temp_critico', 'hum_precaucion', 'hum_critico', 'actualizado_en', 'estado_sync']) && newData.child('mq2_precaucion').isNumber() && newData.child('mq2_precaucion').val() >= 0 && newData.child('mq2_precaucion').val() <= 4095 && newData.child('mq2_critico').isNumber() && newData.child('mq2_critico').val() > newData.child('mq2_precaucion').val() && newData.child('mq2_critico').val() <= 4095 && newData.child('pm25_precaucion').isNumber() && newData.child('pm25_precaucion').val() >= 0 && newData.child('pm25_precaucion').val() <= 4095 && newData.child('pm25_critico').isNumber() && newData.child('pm25_critico').val() > newData.child('pm25_precaucion').val() && newData.child('pm25_critico').val() <= 4095 && newData.child('temp_precaucion').isNumber() && newData.child('temp_precaucion').val() >= -40 && newData.child('temp_precaucion').val() <= 100 && newData.child('temp_critico').isNumber() && newData.child('temp_critico').val() > newData.child('temp_precaucion').val() && newData.child('temp_critico').val() <= 100 && newData.child('hum_precaucion').isNumber() && newData.child('hum_precaucion').val() >= 0 && newData.child('hum_precaucion').val() <= 100 && newData.child('hum_critico').isNumber() && newData.child('hum_critico').val() > newData.child('hum_precaucion').val() && newData.child('hum_critico').val() <= 100 && newData.child('actualizado_en').isNumber() && newData.child('actualizado_en').val() >= 0 && newData.child('estado_sync').isString() && (newData.child('estado_sync').val() === 'PENDIENTE' || newData.child('estado_sync').val() === 'APLICADO_ESP32' || newData.child('estado_sync').val() === 'APLICADO_ESPNOW')",
+          "mq2_preventivo": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4095"
+          },
+          "pm25_preventivo": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4095"
+          },
+          "temp_preventivo": {
+            ".validate": "newData.isNumber() && newData.val() >= -40 && newData.val() <= 100"
+          },
+          "hum_preventivo": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+          },
+          "mq2_activo": {
+            ".validate": "newData.isBoolean()"
+          },
+          "pm25_activo": {
+            ".validate": "newData.isBoolean()"
+          },
+          "temp_activo": {
+            ".validate": "newData.isBoolean()"
+          },
+          "hum_activo": {
+            ".validate": "newData.isBoolean()"
+          },
+          "actualizado_por": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "origen_config": {
+            ".validate": "newData.isString() && (newData.val() === 'dispositivo' || newData.val() === 'global')"
+          },
+          "aplicado_en": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          }
+        },
         "via_puente": {
           ".validate": "newData.isString() && newData.val().length <= 64"
         },

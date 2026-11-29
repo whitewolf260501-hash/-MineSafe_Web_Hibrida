@@ -20,7 +20,9 @@ import {
   ChevronRight, 
   AlertOctagon,
   RefreshCw,
-  History
+  History,
+  Cpu,
+  Radio
 } from 'lucide-react';
 import { 
   SensorDevice, 
@@ -423,8 +425,12 @@ export const AlertConfigurationView: React.FC<AlertConfigurationViewProps> = ({
 
       setIsDirty(false);
       setHasRemoteUpdate(false);
-      setSaveSuccessMessage(`Configuración guardada en Firebase exitosamente para ${selectedTargetId === 'global' ? 'todos los dispositivos (Global)' : cleanSnapshot.dispositivo_nombre || selectedTargetId}.`);
-      setTimeout(() => setSaveSuccessMessage(null), 5000);
+      setSaveSuccessMessage(
+        selectedTargetId === 'global'
+          ? 'Umbrales globales guardados en Firebase y enviados a los dispositivos ESP32 operativos sin configuración individual.'
+          : `Umbrales guardados en Firebase y enviados al nodo físico ${cleanSnapshot.dispositivo_nombre || selectedTargetId}. El ESP32 los aplicará automáticamente al sincronizar.`
+      );
+      setTimeout(() => setSaveSuccessMessage(null), 6000);
     } catch (err: any) {
       setErrorMessage(err.message || 'Error al guardar la configuración en Firebase RTDB.');
     } finally {
@@ -449,14 +455,36 @@ export const AlertConfigurationView: React.FC<AlertConfigurationViewProps> = ({
       } else {
         alertEngine.setDeviceConfig(selectedTargetId, restored);
       }
-      setSaveSuccessMessage(`Valores de fábrica de ejemplo restaurados exitosamente.`);
-      setTimeout(() => setSaveSuccessMessage(null), 5000);
+      setSaveSuccessMessage('Valores de fábrica restaurados en Firebase y reenviados al nodo ESP32 físico.');
+      setTimeout(() => setSaveSuccessMessage(null), 6000);
     } catch (err: any) {
       setErrorMessage(err.message || 'Error al restaurar los valores predeterminados.');
     } finally {
       setIsResetting(false);
     }
   };
+
+  const selectedHardwareDevice = useMemo(
+    () => (selectedTargetId && selectedTargetId !== 'global' ? devices.find((d) => d.id === selectedTargetId) || null : null),
+    [devices, selectedTargetId]
+  );
+
+  const globalHardwareSyncSummary = useMemo(() => {
+    const operational = devices.filter((d) => !d.isExperimentalBench && !d.isSimulated);
+    let synced = 0;
+    let pending = 0;
+    operational.forEach((d) => {
+      if (
+        d.hardwareThresholds?.estado_sync === 'APLICADO_ESP32' ||
+        d.hardwareThresholds?.estado_sync === 'APLICADO_ESPNOW'
+      ) {
+        synced += 1;
+      } else if (d.hardwareThresholds?.estado_sync === 'PENDIENTE') {
+        pending += 1;
+      }
+    });
+    return { total: operational.length, synced, pending };
+  }, [devices]);
 
   // Filtrado de eventos de umbral (acotado por organización activa)
   const filteredEvents = useMemo(() => {
@@ -649,6 +677,80 @@ export const AlertConfigurationView: React.FC<AlertConfigurationViewProps> = ({
           </button>
         </div>
       </div>
+      )}
+
+      {/* ESTADO DE SINCRONIZACIÓN DE UMBRALES CON HARDWARE ESP32 */}
+      {selectedTargetId && (
+        <div className="bg-slate-900/75 border border-slate-800 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          {selectedTargetId === 'global' ? (
+            <>
+              <div className="flex items-start sm:items-center gap-2.5">
+                <Cpu className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5 sm:mt-0" />
+                <div className="text-slate-300">
+                  <span className="font-semibold text-slate-100">Sincronización automática con hardware ESP32 (Global): </span>
+                  Al guardar, los nuevos umbrales se envían a <code className="text-cyan-300">/dispositivos/&lt;id&gt;/umbrales_hw</code> de los nodos operativos sin configuración individual.
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <span className="px-2.5 py-1 rounded-md bg-emerald-950/70 border border-emerald-700/60 text-emerald-300 font-semibold">
+                  {globalHardwareSyncSummary.synced}/{globalHardwareSyncSummary.total} confirmados en nodo
+                </span>
+                {globalHardwareSyncSummary.pending > 0 && (
+                  <span className="px-2.5 py-1 rounded-md bg-amber-950/70 border border-amber-700/60 text-amber-300 font-semibold">
+                    {globalHardwareSyncSummary.pending} pendiente(s)
+                  </span>
+                )}
+              </div>
+            </>
+          ) : selectedHardwareDevice?.hardwareThresholds ? (
+            <>
+              <div className="flex items-start sm:items-center gap-2.5">
+                {selectedHardwareDevice.hardwareThresholds.estado_sync === 'APLICADO_ESP32' ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5 sm:mt-0" />
+                ) : selectedHardwareDevice.hardwareThresholds.estado_sync === 'APLICADO_ESPNOW' ? (
+                  <Radio className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5 sm:mt-0" />
+                ) : (
+                  <RefreshCw className="w-4 h-4 text-amber-400 shrink-0 mt-0.5 sm:mt-0" />
+                )}
+                <div className="space-y-0.5">
+                  <div className="font-semibold text-slate-100 flex flex-wrap items-center gap-2">
+                    <span>Estado en ESP32 físico ({selectedHardwareDevice.id}):</span>
+                    {selectedHardwareDevice.hardwareThresholds.estado_sync === 'APLICADO_ESP32' && (
+                      <span className="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-600/70 text-emerald-300 text-[11px]">
+                        Sincronizado en placa ESP32
+                      </span>
+                    )}
+                    {selectedHardwareDevice.hardwareThresholds.estado_sync === 'APLICADO_ESPNOW' && (
+                      <span className="px-2 py-0.5 rounded bg-cyan-950/80 border border-cyan-600/70 text-cyan-300 text-[11px]">
+                        Enviado vía ESP-NOW (Gateway)
+                      </span>
+                    )}
+                    {selectedHardwareDevice.hardwareThresholds.estado_sync === 'PENDIENTE' && (
+                      <span className="px-2 py-0.5 rounded bg-amber-950/80 border border-amber-600/70 text-amber-300 text-[11px]">
+                        Pendiente de lectura por el nodo ESP32
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[11px] text-slate-400 font-mono">
+                    Límites críticos en hardware: MQ-2 ≥ {selectedHardwareDevice.hardwareThresholds.mq2_critico} • PM2.5 ≥ {selectedHardwareDevice.hardwareThresholds.pm25_critico} • Temp ≥ {selectedHardwareDevice.hardwareThresholds.temp_critico}°C • Hum ≥ {selectedHardwareDevice.hardwareThresholds.hum_critico}%
+                  </div>
+                </div>
+              </div>
+              {selectedHardwareDevice.hardwareThresholds.aplicado_en && selectedHardwareDevice.hardwareThresholds.aplicado_en > 1700000000000 && (
+                <div className="text-[11px] text-slate-400 shrink-0 font-mono">
+                  Confirmado: {new Date(selectedHardwareDevice.hardwareThresholds.aplicado_en).toLocaleTimeString('es-CL')}
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="flex items-start sm:items-center gap-2.5 text-slate-300">
+              <Cpu className="w-4 h-4 text-slate-400 shrink-0 mt-0.5 sm:mt-0" />
+              <span>
+                Al guardar los cambios para <strong className="text-slate-100">{selectedTargetId}</strong>, los nuevos umbrales se escribirán automáticamente en <code className="text-cyan-300">/dispositivos/{selectedTargetId}/umbrales_hw</code> para que el ESP32 físico los aplique en su sirena, baliza, matriz LED y pantalla TFT.
+              </span>
+            </div>
+          )}
+        </div>
       )}
 
       {/* AVISO DE EDICIÓN PENDIENTE / ACTUALIZACIÓN REMOTA */}

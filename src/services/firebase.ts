@@ -63,6 +63,7 @@ import {
   AlertResolutionDetails,
   DrillDebriefRecord,
   DeviceThresholdsConfig,
+  HardwareThresholdsPayload,
   AlertEventRecord,
   AlarmAuditRecord,
   ControllableTab,
@@ -1724,6 +1725,40 @@ export function mapRTDBDeviceToSensorDevice(
       ? data.sharedOrganizationIds.filter((x: any) => typeof x === 'string' && x.trim() !== '')
       : undefined,
     sharedWithAllAssignedUsers: data?.sharedWithAllAssignedUsers === true,
+    hardwareThresholds:
+      !isExperimentalV2 && data?.umbrales_hw && typeof data.umbrales_hw === 'object'
+        ? {
+            mq2_preventivo: Number(data.umbrales_hw.mq2_preventivo ?? 200),
+            mq2_precaucion: Number(data.umbrales_hw.mq2_precaucion ?? 350),
+            mq2_critico: Number(data.umbrales_hw.mq2_critico ?? 500),
+            mq2_activo: data.umbrales_hw.mq2_activo !== false,
+            pm25_preventivo: Number(data.umbrales_hw.pm25_preventivo ?? 30),
+            pm25_precaucion: Number(data.umbrales_hw.pm25_precaucion ?? 55),
+            pm25_critico: Number(data.umbrales_hw.pm25_critico ?? 150),
+            pm25_activo: data.umbrales_hw.pm25_activo !== false,
+            temp_preventivo: Number(data.umbrales_hw.temp_preventivo ?? 26),
+            temp_precaucion: Number(data.umbrales_hw.temp_precaucion ?? 32),
+            temp_critico: Number(data.umbrales_hw.temp_critico ?? 38),
+            temp_activo: data.umbrales_hw.temp_activo !== false,
+            hum_preventivo: Number(data.umbrales_hw.hum_preventivo ?? 70),
+            hum_precaucion: Number(data.umbrales_hw.hum_precaucion ?? 80),
+            hum_critico: Number(data.umbrales_hw.hum_critico ?? 90),
+            hum_activo: data.umbrales_hw.hum_activo !== false,
+            actualizado_en: Number(data.umbrales_hw.actualizado_en ?? 0),
+            actualizado_por: String(data.umbrales_hw.actualizado_por || ''),
+            origen_config: data.umbrales_hw.origen_config === 'global' ? 'global' : 'dispositivo',
+            estado_sync:
+              data.umbrales_hw.estado_sync === 'APLICADO_ESP32' ||
+              data.umbrales_hw.estado_sync === 'APLICADO_ESPNOW'
+                ? data.umbrales_hw.estado_sync
+                : 'PENDIENTE',
+            aplicado_en:
+              typeof data.umbrales_hw.aplicado_en === 'number' &&
+              Number.isFinite(data.umbrales_hw.aplicado_en)
+                ? data.umbrales_hw.aplicado_en
+                : undefined,
+          }
+        : undefined,
     metrics: {
       temperatura: tempVal === null ? 0 : Number(tempVal.toFixed(1)),
       humedad: humVal === null ? 0 : Number(humVal.toFixed(0)),
@@ -3230,6 +3265,10 @@ export function extractAlarmAuditRecords(devices: SensorDevice[]): AlarmAuditRec
   });
 }
 
+export function hasAlertDescription(alert: SafetyAlert): boolean {
+  return Boolean(alert.resolutionDetails?.comment?.trim());
+}
+
 export function buildAuditRecordsFromAlerts(alerts: SafetyAlert[]): AlarmAuditRecord[] {
   const originMap: Record<string, string> = {
     emergencia_real: 'BITACORA_EMERGENCIA_REAL',
@@ -3239,14 +3278,21 @@ export function buildAuditRecordsFromAlerts(alerts: SafetyAlert[]): AlarmAuditRe
   };
 
   return alerts
-    .filter((a) => a.resolved || Boolean(a.resolutionDetails?.comment))
+    .filter((a) => a.resolved || hasAlertDescription(a))
     .map((a) => {
-      const dateSource = a.resolutionDetails?.resolvedAt || a.timestamp || '';
+      const hasDesc = hasAlertDescription(a);
+      const dateSource =
+        a.resolutionDetails?.resolvedAt ||
+        (a.acknowledgedAt ? formatAlertTimestamp(a.acknowledgedAt) : '') ||
+        a.timestamp ||
+        '';
       const parts = dateSource.split(',').map((p) => p.trim());
       const fecha = parts[0] || dateSource || 'Reciente';
       const hora = parts[1] || (a.timestampMs ? new Date(a.timestampMs).toLocaleTimeString('es-CL') : '—');
       const origen = a.resolutionDetails?.resolutionType
         ? originMap[a.resolutionDetails.resolutionType] || 'BITACORA_CONSOLIDADA'
+        : a.resolved && !hasDesc
+        ? 'RECONOCIDA_SIN_DESCRIPCION'
         : 'BITACORA_CONSOLIDADA';
 
       return {
@@ -3261,8 +3307,9 @@ export function buildAuditRecordsFromAlerts(alerts: SafetyAlert[]): AlarmAuditRe
         attachments: a.resolutionDetails?.attachments,
         descripcion:
           a.resolutionDetails?.comment ||
-          a.suggestedAction ||
-          'Alerta cerrada y documentada en bitácora.',
+          (a.resolved
+            ? 'Alerta reconocida y marcada como resuelta sin descripción en bitácora.'
+            : a.suggestedAction || 'Alerta cerrada y documentada en bitácora.'),
         correctiveActions: a.resolutionDetails?.correctiveActions,
         resolvedBy: a.resolutionDetails?.resolvedBy || a.acknowledgedBy || 'Supervisor',
         metricSummary: `${a.variableName}: ${a.recordedValue} (Límite: ${a.safeLimit})`,
@@ -4474,13 +4521,23 @@ export function buildAlertBasePayload(alert: SafetyAlert, now: number): Record<s
 }
 
 export function mapRTDBAlertRecord(id: string, data: any, bit: any = {}): SafetyAlert {
-  const resolved = Boolean(data?.resuelta || data?.status === 'resuelta' || bit?.descripcion || bit?.tipoResolucion);
-  const comment = data?.descripcion_cierre || bit?.descripcion || '';
-  const hasResolution =
-    resolved ||
-    Boolean(comment) ||
-    Boolean(data?.tipo_resolucion) ||
-    Boolean(bit?.tipoResolucion);
+  const comment = String(data?.descripcion_cierre || bit?.descripcion || '').trim();
+  const hasFormalDescription = Boolean(
+    comment ||
+      data?.titulo_cierre ||
+      bit?.tituloCierre ||
+      data?.tipo_resolucion ||
+      bit?.tipoResolucion ||
+      data?.acciones_correctivas ||
+      bit?.accionesCorrectivas
+  );
+  const resolved = Boolean(
+    data?.resuelta ||
+      data?.status === 'resuelta' ||
+      data?.eliminada_al_reconocer === true ||
+      data?.atendida === true ||
+      hasFormalDescription
+  );
 
   const attachmentsRaw = data?.adjuntos || bit?.adjuntos;
   const attachments: AlertAttachment[] | undefined = Array.isArray(attachmentsRaw)
@@ -4489,10 +4546,18 @@ export function mapRTDBAlertRecord(id: string, data: any, bit: any = {}): Safety
     ? (Object.values(attachmentsRaw) as AlertAttachment[])
     : undefined;
 
+  const createdAtNum = typeof data?.timestamp === 'number' ? data.timestamp : 0;
+  const ackAtNum =
+    typeof data?.timestamp_atendida === 'number'
+      ? data.timestamp_atendida
+      : typeof data?.timestamp_cierre === 'number'
+      ? data.timestamp_cierre
+      : 0;
   const tsNum = Math.max(
     typeof data?.timestamp_cierre === 'number' ? data.timestamp_cierre : 0,
+    ackAtNum,
     typeof bit?.timestamp === 'number' ? bit.timestamp : 0,
-    typeof data?.timestamp === 'number' ? data.timestamp : 0
+    createdAtNum
   );
 
   return {
@@ -4510,28 +4575,29 @@ export function mapRTDBAlertRecord(id: string, data: any, bit: any = {}): Safety
     sectorName: data?.sector || 'Mina Chuquicamata - Rampa Principal',
     recordedValue: data?.valor || '-',
     safeLimit: data?.limite || '-',
-    timestamp: data?.creado_en_texto || formatAlertTimestamp(tsNum, bit?.fecha),
+    timestamp: data?.creado_en_texto || formatAlertTimestamp(createdAtNum || tsNum, bit?.fecha),
     timestampMs: tsNum,
+    ...(createdAtNum > 0 ? { createdAtMs: createdAtNum } : {}),
     acknowledged: Boolean(data?.atendida || resolved),
-    acknowledgedBy: data?.atendida_por,
-    acknowledgedAt: typeof data?.timestamp_atendida === 'number' ? data.timestamp_atendida : undefined,
+    acknowledgedBy: data?.atendida_por || data?.resuelto_por || bit?.supervisor,
+    acknowledgedAt: ackAtNum > 0 ? ackAtNum : undefined,
     resolved,
     suggestedAction:
       data?.accionSugerida ||
       data?.descripcion ||
       'Verificar condiciones del sector y registrar medidas de control.',
-    ...(hasResolution
+    ...(hasFormalDescription
       ? {
           resolutionDetails: {
-            resolutionType: data?.tipo_resolucion || bit?.tipoResolucion || 'simulacro',
+            resolutionType: data?.tipo_resolucion || bit?.tipoResolucion || 'prueba_operativa',
             closingTitle: data?.titulo_cierre || bit?.tituloCierre || undefined,
             comment,
             correctiveActions: data?.acciones_correctivas || bit?.accionesCorrectivas || '',
-            resolvedBy: data?.resuelto_por || bit?.supervisor || 'Supervisor de Turno',
+            resolvedBy: data?.resuelto_por || data?.atendida_por || bit?.supervisor || 'Supervisor de Turno',
             resolvedAt:
               data?.resuelto_en ||
               bit?.fecha ||
-              formatAlertTimestamp(data?.timestamp_cierre || bit?.timestamp),
+              formatAlertTimestamp(data?.timestamp_cierre || bit?.timestamp || ackAtNum),
             attachments,
           },
         }
@@ -4585,18 +4651,26 @@ export async function broadcastAlertToRTDB(alert: SafetyAlert): Promise<void> {
   }
 }
 
-export function isAlertDismissedOnAcknowledge(data: any, bit: any = {}): boolean {
-  if (data?.eliminada_al_reconocer === true) return true;
-  const hasFormalResolution = Boolean(
-    data?.resuelta ||
-      data?.status === 'resuelta' ||
-      data?.descripcion_cierre ||
-      data?.tipo_resolucion ||
-      bit?.descripcion ||
-      bit?.tipoResolucion
+export function isAlertResolvedWithoutDescription(data: any, bit: any = {}): boolean {
+  const hasDescription = Boolean(
+    String(data?.descripcion_cierre || '').trim() ||
+      String(bit?.descripcion || '').trim()
   );
-  // Cualquier alarma reconocida sin bitácora de resolución formal queda descartada por completo
-  return Boolean(data?.atendida) && !hasFormalResolution;
+  if (hasDescription) return false;
+  return Boolean(
+    data?.eliminada_al_reconocer === true ||
+      data?.resuelta === true ||
+      data?.status === 'resuelta' ||
+      data?.atendida === true
+  );
+}
+
+/**
+ * Compatibilidad: las alertas reconocidas ya NO se ocultan de la lista de Resueltas;
+ * permanecen visibles como "Resueltas sin descripción" para poder agregar bitácora después.
+ */
+export function isAlertDismissedOnAcknowledge(_data: any, _bit: any = {}): boolean {
+  return false;
 }
 
 export function buildAtomicAlertAcknowledgeDismissUpdates(
@@ -4631,7 +4705,7 @@ export function buildAtomicAlertAcknowledgeDismissUpdates(
       atendida: true,
       atendida_por: acknowledgedBy,
       timestamp_atendida: nowMs,
-      eliminada_al_reconocer: true,
+      eliminada_al_reconocer: false,
       resuelto_por: acknowledgedBy,
       resuelto_en: resolvedAt,
       timestamp_cierre: nowMs,
@@ -4642,7 +4716,7 @@ export function buildAtomicAlertAcknowledgeDismissUpdates(
     updates[`alertas/${alertId}/atendida`] = true;
     updates[`alertas/${alertId}/atendida_por`] = acknowledgedBy;
     updates[`alertas/${alertId}/timestamp_atendida`] = nowMs;
-    updates[`alertas/${alertId}/eliminada_al_reconocer`] = true;
+    updates[`alertas/${alertId}/eliminada_al_reconocer`] = false;
     updates[`alertas/${alertId}/resuelto_por`] = acknowledgedBy;
     updates[`alertas/${alertId}/resuelto_en`] = resolvedAt;
     updates[`alertas/${alertId}/timestamp_cierre`] = nowMs;
@@ -4662,7 +4736,7 @@ export function buildAtomicAlertAcknowledgeDismissUpdates(
       updates[`alertas/${relId}/atendida`] = true;
       updates[`alertas/${relId}/atendida_por`] = acknowledgedBy;
       updates[`alertas/${relId}/timestamp_atendida`] = nowMs;
-      updates[`alertas/${relId}/eliminada_al_reconocer`] = true;
+      updates[`alertas/${relId}/eliminada_al_reconocer`] = false;
       updates[`alertas/${relId}/resuelto_por`] = acknowledgedBy;
       updates[`alertas/${relId}/resuelto_en`] = resolvedAt;
       updates[`alertas/${relId}/timestamp_cierre`] = nowMs;
@@ -4771,9 +4845,10 @@ export function subscribeToRTDBAlerts(
       const bit = rawBitacora[id] || {};
       if (!data && !bit) return;
       const record = mapRTDBAlertRecord(id, data, bit);
-      if (isAlertDismissedOnAcknowledge(data, bit)) {
+      // Nunca ocultar alertas reconocidas de la lista: se muestran en "Resueltas" y "Resueltas sin descripción"
+      // para permitir agregar o editar su bitácora posteriormente.
+      if (isAlertResolvedWithoutDescription(data, bit)) {
         dismissed.push(record);
-        return;
       }
       mapped.push(record);
     });
@@ -4862,6 +4937,7 @@ export function buildAtomicAlertResolutionUpdates(
       status: 'resuelta',
       resuelta: true,
       atendida: true,
+      eliminada_al_reconocer: false,
       tipo_resolucion: details.resolutionType,
       ...(details.closingTitle ? { titulo_cierre: details.closingTitle } : {}),
       descripcion_cierre: details.comment,
@@ -5309,6 +5385,132 @@ export async function saveThresholdConfig(
       humCritico: payload.humedad.critico,
     }).catch(() => {});
   }
+
+  // Sincronizar los nuevos umbrales hacia /dispositivos/{id}/umbrales_hw para que el ESP32 físico los aplique
+  await syncHardwareThresholdsToRTDB(targetId, payload, user).catch((hwErr) =>
+    console.warn('Error syncing hardware thresholds to ESP32 node(s):', hwErr)
+  );
+}
+
+/**
+ * Construye el payload compacto y validado que el firmware ESP32 (nodo y gateway)
+ * lee desde /dispositivos/{deviceId}/umbrales_hw.
+ */
+export function buildHardwareThresholdsPayload(
+  config: DeviceThresholdsConfig,
+  updatedBy: string,
+  origin: 'dispositivo' | 'global'
+): HardwareThresholdsPayload {
+  return {
+    mq2_preventivo: Number(config.mq2.preventivo),
+    mq2_precaucion: Number(config.mq2.advertencia),
+    mq2_critico: Number(config.mq2.critico),
+    mq2_activo: config.mq2.activo !== false,
+    pm25_preventivo: Number(config.pm25.preventivo),
+    pm25_precaucion: Number(config.pm25.advertencia),
+    pm25_critico: Number(config.pm25.critico),
+    pm25_activo: config.pm25.activo !== false,
+    temp_preventivo: Number(config.temperatura.preventivo),
+    temp_precaucion: Number(config.temperatura.advertencia),
+    temp_critico: Number(config.temperatura.critico),
+    temp_activo: config.temperatura.activo !== false,
+    hum_preventivo: Number(config.humedad.preventivo),
+    hum_precaucion: Number(config.humedad.advertencia),
+    hum_critico: Number(config.humedad.critico),
+    hum_activo: config.humedad.activo !== false,
+    actualizado_en: config.actualizado_en || Date.now(),
+    actualizado_por: String(updatedBy || 'MineSafe Web').slice(0, 110),
+    origen_config: origin,
+    estado_sync: 'PENDIENTE',
+  };
+}
+
+/**
+ * Propaga los umbrales configurados en la web hacia /dispositivos/{deviceId}/umbrales_hw
+ * para que los nodos ESP32 físicos (Wi-Fi directo o vía Gateway ESP-NOW) los apliquen en caliente.
+ * Excluye estrictamente el banco experimental V2 y nodos simulados MultiNode.
+ */
+export async function syncHardwareThresholdsToRTDB(
+  targetId: string,
+  config: DeviceThresholdsConfig,
+  user: UserProfile
+): Promise<{ syncedDeviceIds: string[]; skippedDeviceIds: string[] }> {
+  const syncedDeviceIds: string[] = [];
+  const skippedDeviceIds: string[] = [];
+
+  if (!isAnyAdminRole(user.role)) {
+    return { syncedDeviceIds, skippedDeviceIds };
+  }
+
+  const hasValidTelemetryChildren = (raw: any): boolean =>
+    Boolean(
+      raw &&
+        typeof raw === 'object' &&
+        typeof raw.CO === 'number' &&
+        typeof raw.PM2_5 === 'number' &&
+        typeof raw.temperatura === 'number' &&
+        typeof raw.humedad === 'number'
+    );
+
+  const actorLabel = user.name ? `${user.name} (${user.role})` : user.email;
+
+  if (targetId !== 'global') {
+    if (isExperimentalBenchDeviceId(targetId) || isMultiNodeSimulatedDeviceId(targetId)) {
+      skippedDeviceIds.push(targetId);
+      return { syncedDeviceIds, skippedDeviceIds };
+    }
+    const devSnap = await get(ref(rtdb, `dispositivos/${targetId}`)).catch(() => null);
+    if (!devSnap?.exists() || !hasValidTelemetryChildren(devSnap.val())) {
+      skippedDeviceIds.push(targetId);
+      return { syncedDeviceIds, skippedDeviceIds };
+    }
+    const hwPayload = buildHardwareThresholdsPayload(config, actorLabel, 'dispositivo');
+    await set(ref(rtdb, `dispositivos/${targetId}/umbrales_hw`), hwPayload);
+    syncedDeviceIds.push(targetId);
+    return { syncedDeviceIds, skippedDeviceIds };
+  }
+
+  // Modo 'global': propagar a todos los dispositivos operativos existentes que NO tengan override individual
+  const [devicesSnap, configsSnap] = await Promise.all([
+    get(ref(rtdb, 'dispositivos')).catch(() => null),
+    get(ref(rtdb, 'configuracion_alertas')).catch(() => null),
+  ]);
+
+  if (!devicesSnap?.exists()) {
+    return { syncedDeviceIds, skippedDeviceIds };
+  }
+
+  const allDevices = devicesSnap.val() || {};
+  const allConfigs = configsSnap?.exists() ? configsSnap.val() || {} : {};
+  const hwPayload = buildHardwareThresholdsPayload(config, actorLabel, 'global');
+
+  const candidateIds = Object.keys(allDevices);
+  await Promise.all(
+    candidateIds.map(async (devId) => {
+      if (isExperimentalBenchDeviceId(devId) || isMultiNodeSimulatedDeviceId(devId)) {
+        skippedDeviceIds.push(devId);
+        return;
+      }
+      // Si el equipo ya tiene una configuración específica propia, no sobrescribirla con la global
+      if (allConfigs[devId]) {
+        skippedDeviceIds.push(devId);
+        return;
+      }
+      if (!hasValidTelemetryChildren(allDevices[devId])) {
+        skippedDeviceIds.push(devId);
+        return;
+      }
+      try {
+        await set(ref(rtdb, `dispositivos/${devId}/umbrales_hw`), hwPayload);
+        syncedDeviceIds.push(devId);
+      } catch (err) {
+        console.warn(`Could not sync hardware thresholds for ${devId}:`, err);
+        skippedDeviceIds.push(devId);
+      }
+    })
+  );
+
+  return { syncedDeviceIds, skippedDeviceIds };
 }
 
 /**
@@ -5336,6 +5538,11 @@ export async function resetThresholdConfigToDefault(
 
   const targetRef = ref(rtdb, `configuracion_alertas/${targetId}`);
   await set(targetRef, restoredConfig);
+
+  // Propagar también los valores restaurados al hardware ESP32 físico
+  await syncHardwareThresholdsToRTDB(targetId, restoredConfig, user).catch((hwErr) =>
+    console.warn('Error syncing reset hardware thresholds to ESP32 node(s):', hwErr)
+  );
 
   return restoredConfig;
 }
@@ -6209,7 +6416,7 @@ export async function savePlatformConfig(
   try {
     const existingGlobalSnap = await get(ref(rtdb, 'configuracion_alertas/global')).catch(() => null);
     const baseGlobal = existingGlobalSnap?.exists() ? existingGlobalSnap.val() : DEFAULT_GLOBAL_THRESHOLDS;
-    await set(ref(rtdb, 'configuracion_alertas/global'), {
+    const nextGlobalThresholds: DeviceThresholdsConfig = {
       ...baseGlobal,
       dispositivo_id: 'global',
       mq2: {
@@ -6242,7 +6449,9 @@ export async function savePlatformConfig(
       },
       actualizado_en: Date.now(),
       actualizado_por: `${actingUser.name} (SuperAdmin Maestro)`,
-    });
+    };
+    await set(ref(rtdb, 'configuracion_alertas/global'), nextGlobalThresholds);
+    await syncHardwareThresholdsToRTDB('global', nextGlobalThresholds, actingUser).catch(() => {});
   } catch (syncErr) {
     console.warn('Error syncing global alert thresholds from platform config:', syncErr);
   }

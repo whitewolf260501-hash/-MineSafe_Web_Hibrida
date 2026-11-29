@@ -13,11 +13,14 @@ import {
   DEFAULT_PLATFORM_CONFIG,
   evaluateWatchedUserStatusSnapshots,
   fetchPaginatedTelemetryHistory,
+  hasAlertDescription,
   isAlertDismissedOnAcknowledge,
+  isAlertResolvedWithoutDescription,
   isEquiposSubTabVisibleForUser,
   isSectionVisibleForUser,
   isTabVisibleForUser,
   isWindowPolicyLockedForRole,
+  mapRTDBAlertRecord,
   mapRTDBContractToRental,
   mapTelemetrySnapshotRaw,
   normalizeHeroTitleScale,
@@ -2447,30 +2450,35 @@ async function runTests() {
   console.log('✅ 28. SuperAdmin Vistas y Bloques + Live Preview (Per-Role & Per-User) passed');
 
   // ---------------------------------------------------------------------------
-  // 29. RECONOCER ALARMA LA QUITA COMPLETAMENTE (RTDB + SUPRESIÓN + LIMPIEZA)
+  // 29. RECONOCER ALARMA LA MUEVE A RESUELTAS SIN DESCRIPCIÓN (PERMITIENDO EDITAR BITÁCORA DESPUÉS)
   // ---------------------------------------------------------------------------
   assert.equal(
     isAlertDismissedOnAcknowledge({ eliminada_al_reconocer: true, resuelta: true, atendida: true }, {}),
-    true,
-    'Alert flagged with eliminada_al_reconocer=true is completely dismissed'
-  );
-  assert.equal(
-    isAlertDismissedOnAcknowledge({ atendida: true, resuelta: false }, {}),
-    true,
-    'Previously acknowledged alert without formal resolution is dismissed completely'
-  );
-  assert.equal(
-    isAlertDismissedOnAcknowledge({ atendida: false, resuelta: false }, {}),
     false,
-    'Unacknowledged active alert remains visible'
+    'Legacy acknowledged alerts are no longer hidden from Resueltas'
   );
   assert.equal(
-    isAlertDismissedOnAcknowledge(
+    isAlertResolvedWithoutDescription({ eliminada_al_reconocer: true, resuelta: true, atendida: true }, {}),
+    true,
+    'Legacy alert flagged with eliminada_al_reconocer=true without description is classified as resolved without description'
+  );
+  assert.equal(
+    isAlertResolvedWithoutDescription({ atendida: true, resuelta: false }, {}),
+    true,
+    'Acknowledged alert without description is classified as resolved without description'
+  );
+  assert.equal(
+    isAlertResolvedWithoutDescription({ atendida: false, resuelta: false }, {}),
+    false,
+    'Active unresolved alert is not classified as resolved without description'
+  );
+  assert.equal(
+    isAlertResolvedWithoutDescription(
       { atendida: true, resuelta: true, status: 'resuelta', descripcion_cierre: 'Resuelta formalmente' },
       { descripcion: 'Resuelta formalmente', tipoResolucion: 'emergencia_real' }
     ),
     false,
-    'Formally documented resolved alert remains visible in bitácora/resueltas'
+    'Formally documented resolved alert is classified as having a description'
   );
 
   const ackTargetAlert: SafetyAlert = {
@@ -2507,7 +2515,7 @@ async function runTests() {
 
   const mainAlertPayload = dismissUpdates[`alertas/${ackTargetAlert.id}`];
   assert.ok(mainAlertPayload, 'Includes canonical alert record update');
-  assert.equal(mainAlertPayload.eliminada_al_reconocer, true);
+  assert.equal(mainAlertPayload.eliminada_al_reconocer, false);
   assert.equal(mainAlertPayload.atendida, true);
   assert.equal(mainAlertPayload.resuelta, true);
   assert.equal(mainAlertPayload.status, 'resuelta');
@@ -2515,20 +2523,53 @@ async function runTests() {
   assert.equal(mainAlertPayload.title, ackTargetAlert.title);
   assert.equal(mainAlertPayload.severity, 'critico');
   assert.equal(dismissUpdates[`eventos_umbrales/${ackTargetAlert.id}/estado`], 'recuperada');
-  assert.equal(dismissUpdates['alertas/evt_device_38A839E81F84_mq2_1763499000000/eliminada_al_reconocer'], true);
+  assert.equal(dismissUpdates['alertas/evt_device_38A839E81F84_mq2_1763499000000/eliminada_al_reconocer'], false);
   assert.equal(dismissUpdates['eventos_umbrales/evt_device_38A839E81F84_mq2_1763499000000/estado'], 'recuperada');
   assert.equal(dismissUpdates['emergencia/org-alpha/activa'], false);
-  assert.equal(dismissUpdates[`bitacora_contingencias/${ackTargetAlert.id}`], undefined, 'Acknowledge dismiss does not create a bitacora closure card');
+  assert.equal(dismissUpdates[`bitacora_contingencias/${ackTargetAlert.id}`], undefined, 'Acknowledge does not fabricate a bitacora closure card');
+
+  const mappedAckedAlert = mapRTDBAlertRecord(ackTargetAlert.id, mainAlertPayload, {});
+  assert.equal(mappedAckedAlert.resolved, true, 'Recognized alert maps as resolved');
+  assert.equal(mappedAckedAlert.acknowledged, true, 'Recognized alert maps as acknowledged');
+  assert.equal(mappedAckedAlert.acknowledgedBy, 'Manuel Crisostomo');
+  assert.equal(hasAlertDescription(mappedAckedAlert), false, 'Recognized alert starts without description');
+
+  const laterDescUpdates = buildAtomicAlertResolutionUpdates(
+    mappedAckedAlert,
+    {
+      resolutionType: 'prueba_operativa',
+      closingTitle: 'Ventilación verificada tras reconocimiento',
+      comment: 'Se revisó el sector después del reconocimiento inicial y los niveles volvieron a rango seguro.',
+      correctiveActions: 'Verificación con monitor portátil.',
+      resolvedBy: 'Manuel Crisostomo',
+      resolvedAt: '18/11/2026 22:00',
+    },
+    1763502000000
+  );
+  const mappedWithLaterDesc = mapRTDBAlertRecord(
+    ackTargetAlert.id,
+    laterDescUpdates[`alertas/${ackTargetAlert.id}`],
+    laterDescUpdates[`bitacora_contingencias/${ackTargetAlert.id}`]
+  );
+  assert.equal(mappedWithLaterDesc.resolved, true, 'Alert stays resolved after adding description');
+  assert.equal(hasAlertDescription(mappedWithLaterDesc), true, 'Alert moves to with_description after adding description');
 
   const appAckUpdatedSrc = readRepoFile('src/App.tsx');
+  const alertsViewAckSrc = readRepoFile('src/components/AlertsView.tsx');
   assert.ok(
-    appAckUpdatedSrc.includes('setAlerts((prev) => prev.filter((a) => !affectedIds.has(a.id)))') &&
+    appAckUpdatedSrc.includes('resolved: true') &&
       appAckUpdatedSrc.includes('clearEmergencyIfNone: !hasOtherCriticalInOrg') &&
-      appAckUpdatedSrc.includes('processedDismissedAlertIdsRef'),
-    'App.tsx completely removes acknowledged alerts, suppresses them in alertEngine, and clears emergency when none remain'
+      appAckUpdatedSrc.includes('processedDismissedAlertIdsRef') &&
+      alertsViewAckSrc.includes('resolved_no_description') &&
+      alertsViewAckSrc.includes('with_description') &&
+      alertsViewAckSrc.includes('No resueltas') &&
+      alertsViewAckSrc.includes('Resueltas sin descripción') &&
+      alertsViewAckSrc.includes('Alertas con descripción') &&
+      alertsViewAckSrc.includes('Agregar Descripción'),
+    'App.tsx keeps acknowledged alerts visible in Resueltas (without description) and AlertsView exposes all 4 lists + post-acknowledge description editing'
   );
 
-  console.log('✅ 29. Acknowledge Alert Completely Removes Alarm (RTDB + Suppression + Cleanup) passed');
+  console.log('✅ 29. Acknowledge Alert Moves to Resueltas Without Description + 4 Alert Lists passed');
 
   // ---------------------------------------------------------------------------
   // 30. MineSafe Technical Audit Hardening (MS-01 through MS-09)

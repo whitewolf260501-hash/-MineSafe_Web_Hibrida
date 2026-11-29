@@ -45,6 +45,7 @@ import { soundAlert } from '../services/audioAlert';
 import {
   extractAlarmAuditRecords,
   buildAuditRecordsFromAlerts,
+  hasAlertDescription,
   isSectionVisibleForUser,
   logSecurityAuditEventInRTDB,
 } from '../services/firebase';
@@ -100,7 +101,9 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
 
   // Active alerts filters (recent window + configurable visible cap)
   const [filterSeverity, setFilterSeverity] = useState<string>('all');
-  const [filterStatus, setFilterStatus] = useState<'active' | 'resolved' | 'all'>('active');
+  const [filterStatus, setFilterStatus] = useState<
+    'active' | 'resolved' | 'resolved_no_description' | 'with_description' | 'all'
+  >('active');
   const [filterTimeRange, setFilterTimeRange] = useState<'24h' | '7d' | '30d' | 'all'>('24h');
   const [visibleAlertsLimit, setVisibleAlertsLimit] = useState<number>(15);
   const [superAdminUnrestricted, setSuperAdminUnrestricted] = useState<boolean>(false);
@@ -186,26 +189,30 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
   const matchesRecencyWindow = (alert: SafetyAlert) => {
     if (isSuperAdmin && superAdminUnrestricted) return true;
     if (rangeCutoffMs <= 0) return true;
-    const ts = alert.createdAtMs || alert.timestampMs || 0;
+    const ts = Math.max(alert.timestampMs || 0, alert.acknowledgedAt || 0, alert.createdAtMs || 0);
     return ts === 0 || ts >= rangeCutoffMs;
   };
 
   // Filter regular alerts
   const filteredAlerts = alerts.filter((alert) => {
+    const hasDesc = hasAlertDescription(alert);
     const matchesSeverity = filterSeverity === 'all' || alert.severity === filterSeverity;
-    const matchesStatus = 
-      filterStatus === 'all' || 
-      (filterStatus === 'active' && !alert.resolved) || 
-      (filterStatus === 'resolved' && alert.resolved);
+    const matchesStatus =
+      filterStatus === 'all' ||
+      (filterStatus === 'active' && !alert.resolved) ||
+      (filterStatus === 'resolved' && alert.resolved) ||
+      (filterStatus === 'resolved_no_description' && alert.resolved && !hasDesc) ||
+      (filterStatus === 'with_description' && hasDesc);
     const matchesTime = matchesRecencyWindow(alert);
     const q = searchQuery.toLowerCase();
-    const matchesSearch = 
+    const matchesSearch =
       !q ||
       alert.title.toLowerCase().includes(q) ||
       alert.code.toLowerCase().includes(q) ||
       alert.sectorName.toLowerCase().includes(q) ||
       alert.sensorCode.toLowerCase().includes(q) ||
       alert.variableName.toLowerCase().includes(q) ||
+      (alert.acknowledgedBy || '').toLowerCase().includes(q) ||
       (alert.resolutionDetails?.comment || '').toLowerCase().includes(q) ||
       (alert.resolutionDetails?.correctiveActions || '').toLowerCase().includes(q);
 
@@ -217,10 +224,14 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
       ? filteredAlerts
       : filteredAlerts.slice(0, visibleAlertsLimit);
   const recentScopedAlerts = alerts.filter(matchesRecencyWindow);
-  const activeAlertsCount = recentScopedAlerts.filter(a => !a.resolved).length;
-  const resolvedAlertsCount = recentScopedAlerts.filter(a => a.resolved).length;
-  const criticalCount = recentScopedAlerts.filter(a => !a.resolved && a.severity === 'critico').length;
-  const warningCount = recentScopedAlerts.filter(a => !a.resolved && a.severity === 'advertencia').length;
+  const activeAlertsCount = recentScopedAlerts.filter((a) => !a.resolved).length;
+  const resolvedAlertsCount = recentScopedAlerts.filter((a) => a.resolved).length;
+  const resolvedNoDescriptionCount = recentScopedAlerts.filter(
+    (a) => a.resolved && !hasAlertDescription(a)
+  ).length;
+  const withDescriptionCount = recentScopedAlerts.filter((a) => hasAlertDescription(a)).length;
+  const criticalCount = recentScopedAlerts.filter((a) => !a.resolved && a.severity === 'critico').length;
+  const warningCount = recentScopedAlerts.filter((a) => !a.resolved && a.severity === 'advertencia').length;
 
   const getResolutionTypeLabel = (type?: string) => {
     switch (type) {
@@ -619,11 +630,26 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
 
               <select
                 value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value as any)}
+                onChange={(e) => {
+                  setFilterStatus(
+                    e.target.value as
+                      | 'active'
+                      | 'resolved'
+                      | 'resolved_no_description'
+                      | 'with_description'
+                      | 'all'
+                  );
+                  setVisibleAlertsLimit(15);
+                }}
+                aria-label="Filtrar lista de alertas por estado y descripción"
                 className="px-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-300 focus:outline-none focus:border-cyan-500"
               >
-                <option value="active">Solo Activas ({activeAlertsCount})</option>
-                <option value="resolved">Solo Resueltas ({resolvedAlertsCount})</option>
+                <option value="active">No resueltas / Activas ({activeAlertsCount})</option>
+                <option value="resolved">Resueltas ({resolvedAlertsCount})</option>
+                <option value="resolved_no_description">
+                  Resueltas sin descripción ({resolvedNoDescriptionCount})
+                </option>
+                <option value="with_description">Con descripción ({withDescriptionCount})</option>
                 <option value="all">Todas ({recentScopedAlerts.length})</option>
               </select>
 
@@ -654,6 +680,79 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
           </div>
           )}
 
+          {/* Quick List Tabs: No resueltas · Resueltas · Resueltas sin descripción · Con descripción · Todas */}
+          <div
+            role="tablist"
+            aria-label="Listas de alertas por estado y descripción"
+            className="flex flex-wrap items-center gap-2 p-2 bg-slate-900/70 border border-slate-800 rounded-xl"
+          >
+            {[
+              {
+                id: 'active' as const,
+                label: 'No resueltas',
+                count: activeAlertsCount,
+                activeCls: 'bg-rose-950/90 text-rose-200 border-rose-600 shadow-sm',
+                badgeCls: 'bg-rose-900/90 text-rose-100',
+              },
+              {
+                id: 'resolved' as const,
+                label: 'Resueltas',
+                count: resolvedAlertsCount,
+                activeCls: 'bg-emerald-950/90 text-emerald-200 border-emerald-600 shadow-sm',
+                badgeCls: 'bg-emerald-900/90 text-emerald-100',
+              },
+              {
+                id: 'resolved_no_description' as const,
+                label: 'Resueltas sin descripción',
+                count: resolvedNoDescriptionCount,
+                activeCls: 'bg-amber-950/90 text-amber-200 border-amber-600 shadow-sm',
+                badgeCls: 'bg-amber-900/90 text-amber-100',
+              },
+              {
+                id: 'with_description' as const,
+                label: 'Alertas con descripción',
+                count: withDescriptionCount,
+                activeCls: 'bg-cyan-950/90 text-cyan-200 border-cyan-600 shadow-sm',
+                badgeCls: 'bg-cyan-900/90 text-cyan-100',
+              },
+              {
+                id: 'all' as const,
+                label: 'Todas',
+                count: recentScopedAlerts.length,
+                activeCls: 'bg-slate-800 text-white border-slate-600 shadow-sm',
+                badgeCls: 'bg-slate-700 text-slate-100',
+              },
+            ].map((tab) => {
+              const isSelected = filterStatus === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => {
+                    setFilterStatus(tab.id);
+                    setVisibleAlertsLimit(15);
+                  }}
+                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                    isSelected
+                      ? tab.activeCls
+                      : 'bg-slate-950/70 text-slate-400 border-slate-800 hover:text-white hover:border-slate-700'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                      isSelected ? tab.badgeCls : 'bg-slate-800 text-slate-300'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
           {/* Active Alerts List */}
           <div className="space-y-3">
             {filteredAlerts.length === 0 ? (
@@ -664,7 +763,8 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
               </div>
             ) : (
               visibleAlerts.map((alert) => {
-                const resBadge = alert.resolutionDetails
+                const hasDesc = hasAlertDescription(alert);
+                const resBadge = hasDesc && alert.resolutionDetails
                   ? getResolutionTypeLabel(alert.resolutionDetails.resolutionType)
                   : null;
 
@@ -673,7 +773,9 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                   key={alert.id}
                   className={`p-4 rounded-xl border transition-all ${
                     alert.resolved
-                      ? 'bg-slate-900/60 border-slate-800/90'
+                      ? hasDesc
+                        ? 'bg-slate-900/60 border-slate-800/90'
+                        : 'bg-slate-900/60 border-amber-800/50'
                       : alert.severity === 'critico'
                       ? 'bg-rose-950/20 border-rose-800/70 hover:border-rose-600'
                       : 'bg-amber-950/20 border-amber-800/70 hover:border-amber-600'
@@ -698,6 +800,16 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                             RESUELTA
                           </span>
                         )}
+                        {alert.resolved && !hasDesc && (
+                          <span className="text-[10px] font-bold text-amber-300 bg-amber-950/80 px-2 py-0.5 rounded border border-amber-700/80">
+                            SIN DESCRIPCIÓN
+                          </span>
+                        )}
+                        {hasDesc && (
+                          <span className="text-[10px] font-bold text-cyan-300 bg-cyan-950/80 px-2 py-0.5 rounded border border-cyan-800/80">
+                            CON DESCRIPCIÓN
+                          </span>
+                        )}
                       </div>
                       <p className="text-xs text-slate-300">
                         {alert.suggestedAction || `${alert.variableName}: ${alert.recordedValue} (Límite seguro: ${alert.safeLimit})`}
@@ -715,7 +827,28 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                         </span>
                       </div>
 
-                      {alert.resolutionDetails && (
+                      {alert.resolved && !hasDesc && (
+                        <div className="mt-2.5 p-2.5 rounded-lg bg-amber-950/25 border border-amber-800/50 text-[11px] text-amber-200/90 flex flex-wrap items-center justify-between gap-2">
+                          <span>
+                            Reconocida por{' '}
+                            <strong className="text-amber-100">
+                              {alert.acknowledgedBy || 'Operación'}
+                            </strong>
+                            {alert.acknowledgedAt
+                              ? ` el ${new Date(alert.acknowledgedAt).toLocaleString('es-CL', {
+                                  day: '2-digit',
+                                  month: '2-digit',
+                                  year: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })}`
+                              : ''}
+                            {' · '}Pendiente de descripción en bitácora.
+                          </span>
+                        </div>
+                      )}
+
+                      {hasDesc && alert.resolutionDetails && (
                         <div className="mt-2.5 p-3 rounded-lg bg-slate-950/85 border border-emerald-900/60 space-y-1.5">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-300">
@@ -782,7 +915,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                           type="button"
                           onClick={() => onAcknowledgeAlert(alert.id)}
                           className="px-3 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg transition-colors cursor-pointer"
-                          title="Reconocer y quitar esta alarma completamente"
+                          title="Reconocer y mover a Resueltas (sin descripción; podrás agregar bitácora después)"
                         >
                           Reconocer
                         </button>
@@ -797,7 +930,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                           <CheckCircle className="w-3.5 h-3.5" />
                           Describir y Dar por Resuelta
                         </button>
-                      ) : (
+                      ) : hasDesc ? (
                         <button
                           type="button"
                           onClick={() => setAlertToResolve(alert)}
@@ -805,6 +938,15 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                         >
                           <Edit3 className="w-3.5 h-3.5 text-cyan-400" />
                           Editar Bitácora
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setAlertToResolve(alert)}
+                          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-amber-700/90 hover:bg-amber-600 text-white border border-amber-500/70 rounded-lg transition-colors shadow-sm cursor-pointer"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                          Agregar Descripción
                         </button>
                       ))}
                     </div>
@@ -1229,7 +1371,9 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                 <span className="text-[10px] text-slate-400 uppercase block">Estado de atención</span>
                 <span className="font-semibold text-slate-200">
                   {alertToInspect.resolved
-                    ? `Resuelta por ${alertToInspect.resolutionDetails?.resolvedBy || 'Operación'}`
+                    ? hasAlertDescription(alertToInspect)
+                      ? `Resuelta con descripción por ${alertToInspect.resolutionDetails?.resolvedBy || alertToInspect.acknowledgedBy || 'Operación'}`
+                      : `Resuelta sin descripción por ${alertToInspect.acknowledgedBy || 'Operación'}`
                     : alertToInspect.acknowledged
                     ? `Reconocida por ${alertToInspect.acknowledgedBy || 'Operación'}`
                     : 'Pendiente de reconocimiento'}
@@ -1246,7 +1390,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
               </div>
             )}
 
-            {alertToInspect.resolutionDetails && (
+            {hasAlertDescription(alertToInspect) && alertToInspect.resolutionDetails ? (
               <div className="p-3 rounded-xl bg-emerald-950/30 border border-emerald-800/70 text-xs space-y-1">
                 <span className="text-[10px] uppercase font-bold text-emerald-300 block">
                   Bitácora de cierre registrada
@@ -1261,7 +1405,16 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                   </p>
                 )}
               </div>
-            )}
+            ) : alertToInspect.resolved ? (
+              <div className="p-3 rounded-xl bg-amber-950/30 border border-amber-800/70 text-xs space-y-1">
+                <span className="text-[10px] uppercase font-bold text-amber-300 block">
+                  Resuelta sin descripción en bitácora
+                </span>
+                <p className="text-amber-100/90">
+                  Esta alerta fue reconocida sin ingresar descripción. Puedes agregar su bitácora de cierre en cualquier momento.
+                </p>
+              </div>
+            ) : null}
 
             {isSuperAdmin && (
               <div className="p-3 rounded-xl bg-purple-950/25 border border-purple-800/50 text-[11px] font-mono space-y-1">
@@ -1277,7 +1430,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-800">
               {!isOperadorReadOnly && !alertToInspect.resolved && (
                 <button
                   type="button"
@@ -1287,7 +1440,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                     onAcknowledgeAlert(targetId);
                   }}
                   className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 cursor-pointer"
-                  title="Reconocer y quitar esta alarma completamente"
+                  title="Reconocer y mover a Resueltas (sin descripción; podrás agregar bitácora después)"
                 >
                   Reconocer
                 </button>
@@ -1300,15 +1453,32 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                     setAlertToInspect(null);
                     setAlertToResolve(target);
                   }}
-                  className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"
+                  className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"
                 >
                   Describir y Dar por Resuelta
+                </button>
+              )}
+              {!isOperadorReadOnly && alertToInspect.resolved && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = alertToInspect;
+                    setAlertToInspect(null);
+                    setAlertToResolve(target);
+                  }}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${
+                    hasAlertDescription(alertToInspect)
+                      ? 'bg-cyan-700 hover:bg-cyan-600 text-white'
+                      : 'bg-amber-600 hover:bg-amber-500 text-white'
+                  }`}
+                >
+                  {hasAlertDescription(alertToInspect) ? 'Editar Bitácora' : 'Agregar Descripción'}
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => setAlertToInspect(null)}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold"
+                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer"
               >
                 Cerrar
               </button>

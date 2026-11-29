@@ -65,6 +65,7 @@ volatile uint8_t rxCount = 0;
 uint32_t paquetesRecibidos = 0;
 uint32_t ultimoHistMsgIdSubido = 0;
 unsigned long ultimoCheckComandos = 0;
+unsigned long ultimoCheckUmbrales = 0;
 char ultimoNodoVisto[24] = "device_38A839E81F84";
 
 void iniciarFirebaseSeguro() {
@@ -149,6 +150,70 @@ void verificarYReenviarComandoWeb(const char* idNodo) {
       esp_now_send(broadcastAddress, (const uint8_t *)&reply, sizeof(reply));
     }
   }
+}
+
+void verificarYReenviarUmbralesWeb(const char* idNodo) {
+  if (WiFi.status() != WL_CONNECTED || !Firebase.ready()) return;
+
+  String pathSync = "/dispositivos/" + String(idNodo) + "/umbrales_hw/estado_sync";
+  if (!Firebase.RTDB.getString(&fbdoControl, pathSync)) return;
+  if (fbdoControl.stringData() != "PENDIENTE") return;
+
+  String pathUmbrales = "/dispositivos/" + String(idNodo) + "/umbrales_hw";
+  if (!Firebase.RTDB.getJSON(&fbdoControl, pathUmbrales)) return;
+
+  FirebaseJson &json = fbdoControl.jsonObject();
+  FirebaseJsonData field;
+
+  int mq2P = 350, mq2C = 500;
+  float pmP = 55.0f, pmC = 150.0f;
+  float tP = 32.0f, tC = 38.0f;
+  int hP = 80, hC = 90;
+  bool mq2On = true, pmOn = true, tOn = true, hOn = true;
+
+  if (json.get(field, "mq2_precaucion") && field.success) mq2P = field.intValue;
+  if (json.get(field, "mq2_critico") && field.success) mq2C = field.intValue;
+  if (json.get(field, "mq2_activo") && field.success) mq2On = field.boolValue;
+  if (json.get(field, "pm25_precaucion") && field.success) pmP = field.floatValue;
+  if (json.get(field, "pm25_critico") && field.success) pmC = field.floatValue;
+  if (json.get(field, "pm25_activo") && field.success) pmOn = field.boolValue;
+  if (json.get(field, "temp_precaucion") && field.success) tP = field.floatValue;
+  if (json.get(field, "temp_critico") && field.success) tC = field.floatValue;
+  if (json.get(field, "temp_activo") && field.success) tOn = field.boolValue;
+  if (json.get(field, "hum_precaucion") && field.success) hP = field.intValue;
+  if (json.get(field, "hum_critico") && field.success) hC = field.intValue;
+  if (json.get(field, "hum_activo") && field.success) hOn = field.boolValue;
+
+  if (mq2C <= mq2P || pmC <= pmP || tC <= tP || hC <= hP) return;
+
+  struct_mesh_packet pkt = {};
+  pkt.version = 1;
+  pkt.tipo = 3; // Sincronización de umbrales dinámicos
+  pkt.ttl = 5;
+  pkt.saltos = 0;
+  pkt.msgId = esp_random();
+  strncpy(pkt.nodeId, idNodo, sizeof(pkt.nodeId) - 1);
+  pkt.co = (int32_t)mq2C;
+  pkt.pm25 = pmC;
+  pkt.temperatura = tC;
+  pkt.humedad = (int32_t)hC;
+  pkt.reservado[0] = (mq2On ? 1 : 0) | (pmOn ? 2 : 0) | (tOn ? 4 : 0) | (hOn ? 8 : 0);
+  snprintf(pkt.origen_alarma, sizeof(pkt.origen_alarma), "%d,%.1f,%.1f,%d", mq2P, pmP, tP, hP);
+  strncpy(pkt.comando_web, "SYNC_UMBRALES", sizeof(pkt.comando_web) - 1);
+
+  registrarPaqueteVisto(pkt.msgId);
+  esp_now_send(broadcastAddress, (const uint8_t *)&pkt, sizeof(pkt));
+
+  FirebaseJson ackJson;
+  ackJson.set("estado_sync", "APLICADO_ESPNOW");
+  time_t ahoraEpoch = time(nullptr);
+  if (ahoraEpoch > 1700000000) {
+    ackJson.set("aplicado_en", (double)ahoraEpoch * 1000.0);
+  } else {
+    ackJson.set("aplicado_en", (double)millis());
+  }
+  Firebase.RTDB.updateNode(&fbdoControl, pathUmbrales.c_str(), &ackJson);
+  Serial.printf("[UMBRALES ESP-NOW] Reenviados a %s (MQ2:%d/%d PM2.5:%.1f/%.1f)\n", idNodo, mq2P, mq2C, pmP, pmC);
 }
 
 void setup() {
@@ -256,6 +321,7 @@ void loop() {
         }
 
         verificarYReenviarComandoWeb(pkt.nodeId);
+        verificarYReenviarUmbralesWeb(pkt.nodeId);
       }
     }
   }
@@ -263,6 +329,11 @@ void loop() {
   if (millis() - ultimoCheckComandos >= 2000) {
     ultimoCheckComandos = millis();
     verificarYReenviarComandoWeb(ultimoNodoVisto);
+  }
+
+  if (millis() - ultimoCheckUmbrales >= 5000) {
+    ultimoCheckUmbrales = millis();
+    verificarYReenviarUmbralesWeb(ultimoNodoVisto);
   }
 
   delay(5);

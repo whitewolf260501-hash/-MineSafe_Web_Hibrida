@@ -22,11 +22,21 @@ import {
   Sun,
   Moon,
   ShieldCheck,
+  Copy,
+  Check,
+  FileText,
+  ExternalLink,
+  RotateCcw,
 } from 'lucide-react';
 import {
   validateContactForm,
   buildContactMailtoHref,
+  buildGmailComposeHref,
+  buildOutlookComposeHref,
+  composeContactEmailParts,
+  CONTACT_EMAIL_TEMPLATES,
   ContactFormPayload,
+  ContactTemplateId,
 } from '../utils/contactValidation';
 import nodeSensorsPhoto from '../assets/device-node-sensors.jpg';
 import gatewayDevicePhoto from '../assets/device-gateway.jpg';
@@ -85,21 +95,26 @@ export const PublicLanding: React.FC<PublicLandingProps> = ({
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [legalModalTab, setLegalModalTab] = useState<LegalDocumentTab | null>(null);
+  const defaultTemplate = CONTACT_EMAIL_TEMPLATES[0];
+  const [selectedTemplateId, setSelectedTemplateId] = useState<ContactTemplateId>(defaultTemplate.id);
   const [formState, setFormState] = useState<ContactFormPayload>({
     name: '',
     organization: '',
     email: '',
-    message: '',
+    subject: defaultTemplate.subject,
+    message: defaultTemplate.body,
+    templateId: defaultTemplate.id,
     website: '',
   });
   const [formErrors, setFormErrors] = useState<
-    Partial<Record<'name' | 'organization' | 'email' | 'message' | 'form', string>>
+    Partial<Record<'name' | 'organization' | 'email' | 'subject' | 'message' | 'form', string>>
   >({});
   const [submitStatus, setSubmitStatus] = useState<{
     type: 'success' | 'info' | 'error';
     text: string;
   } | null>(null);
   const [isSendingContact, setIsSendingContact] = useState(false);
+  const [copiedEmailField, setCopiedEmailField] = useState<'address' | 'full' | null>(null);
   const [lightboxMedia, setLightboxMedia] = useState<{ src: string; alt: string; caption: string } | null>(null);
   const lastSentRef = useRef<number>(0);
 
@@ -126,15 +141,75 @@ export const PublicLanding: React.FC<PublicLandingProps> = ({
   };
 
   const hasOfficialChannel = Boolean(OFFICIAL_CONTACT_EMAIL || OFFICIAL_CONTACT_ENDPOINT);
-  const directMailtoHref = OFFICIAL_CONTACT_EMAIL
-    ? buildContactMailtoHref(OFFICIAL_CONTACT_EMAIL)
+  const composedEmail = composeContactEmailParts(OFFICIAL_CONTACT_EMAIL, formState);
+  const gmailComposeHref = OFFICIAL_CONTACT_EMAIL
+    ? buildGmailComposeHref(OFFICIAL_CONTACT_EMAIL, formState)
     : '';
+  const outlookComposeHref = OFFICIAL_CONTACT_EMAIL
+    ? buildOutlookComposeHref(OFFICIAL_CONTACT_EMAIL, formState)
+    : '';
+  const mailtoComposeHref = OFFICIAL_CONTACT_EMAIL
+    ? buildContactMailtoHref(OFFICIAL_CONTACT_EMAIL, formState)
+    : '';
+  const directGmailHref = OFFICIAL_CONTACT_EMAIL
+    ? buildGmailComposeHref(OFFICIAL_CONTACT_EMAIL, {
+        subject: defaultTemplate.subject,
+        message: defaultTemplate.body,
+      })
+    : '';
+
+  const applyEmailTemplate = (templateId: ContactTemplateId) => {
+    const tpl = CONTACT_EMAIL_TEMPLATES.find((t) => t.id === templateId) || defaultTemplate;
+    setSelectedTemplateId(tpl.id);
+    setFormState((prev) => ({
+      ...prev,
+      templateId: tpl.id,
+      subject: tpl.subject,
+      message: tpl.body,
+    }));
+    setFormErrors((prev) => ({ ...prev, subject: undefined, message: undefined }));
+    setSubmitStatus(null);
+  };
+
+  const copyTextToClipboard = async (text: string, kind: 'address' | 'full') => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedEmailField(kind);
+      setTimeout(() => setCopiedEmailField((prev) => (prev === kind ? null : prev)), 2500);
+      if (kind === 'full') {
+        setSubmitStatus({
+          type: 'success',
+          text: `Correo completo copiado (Para: ${OFFICIAL_CONTACT_EMAIL}, Asunto y Mensaje). Solo pégalo en tu gestor de correo.`,
+        });
+      }
+    } catch {
+      setSubmitStatus({
+        type: 'info',
+        text: `No se pudo copiar automáticamente. Destinatario oficial: ${OFFICIAL_CONTACT_EMAIL}`,
+      });
+    }
+  };
+
+  const validateBeforeClientOpen = (e: React.MouseEvent<HTMLAnchorElement>, channelLabel: string) => {
+    setSubmitStatus(null);
+    const validation = validateContactForm(formState, lastSentRef.current, Date.now(), 5_000);
+    setFormErrors(validation.errors);
+    if (!validation.valid) {
+      e.preventDefault();
+      return;
+    }
+    lastSentRef.current = Date.now();
+    setSubmitStatus({
+      type: 'success',
+      text: `Se abrió ${channelLabel} con Para (${OFFICIAL_CONTACT_EMAIL}), Asunto y Mensaje prellenados. Solo presiona "Enviar" en tu correo.`,
+    });
+  };
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitStatus(null);
 
-    const validation = validateContactForm(formState, lastSentRef.current);
+    const validation = validateContactForm(formState, lastSentRef.current, Date.now(), 5_000);
     setFormErrors(validation.errors);
     if (!validation.valid) return;
 
@@ -156,14 +231,23 @@ export const PublicLanding: React.FC<PublicLandingProps> = ({
             name: formState.name.trim(),
             organization: formState.organization.trim(),
             email: formState.email.trim(),
-            message: formState.message.trim(),
+            subject: composedEmail.subject,
+            message: composedEmail.body,
           }),
         });
         if (!response.ok) {
           throw new Error('No fue posible entregar la solicitud al canal configurado.');
         }
         lastSentRef.current = Date.now();
-        setFormState({ name: '', organization: '', email: '', message: '', website: '' });
+        setFormState({
+          name: '',
+          organization: '',
+          email: '',
+          subject: defaultTemplate.subject,
+          message: defaultTemplate.body,
+          templateId: defaultTemplate.id,
+          website: '',
+        });
         setFormErrors({});
         setSubmitStatus({
           type: 'success',
@@ -174,7 +258,7 @@ export const PublicLanding: React.FC<PublicLandingProps> = ({
           type: 'error',
           text:
             err?.message ||
-            'Ocurrió un error al enviar el mensaje. Intenta nuevamente o utiliza el enlace de correo directo.',
+            'Ocurrió un error al enviar el mensaje. Utiliza el botón de Gmail, Outlook o App de Correo.',
         });
       } finally {
         setIsSendingContact(false);
@@ -182,13 +266,17 @@ export const PublicLanding: React.FC<PublicLandingProps> = ({
       return;
     }
 
-    const composedHref = buildContactMailtoHref(OFFICIAL_CONTACT_EMAIL, formState);
-    if (composedHref) {
+    // Si presionan Enter en el formulario, redirigir con el correo ya formateado
+    if (gmailComposeHref) {
       lastSentRef.current = Date.now();
-      window.location.href = composedHref;
+      const link = document.createElement('a');
+      link.href = gmailComposeHref;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.click();
       setSubmitStatus({
-        type: 'info',
-        text: `Se abrirá tu cliente de correo para enviar la consulta a ${OFFICIAL_CONTACT_EMAIL}.`,
+        type: 'success',
+        text: `Se abrió Gmail con Para (${OFFICIAL_CONTACT_EMAIL}), Asunto y Mensaje cargados. Solo presiona "Enviar".`,
       });
     }
   };
@@ -895,19 +983,40 @@ export const PublicLanding: React.FC<PublicLandingProps> = ({
                 </p>
 
                 {OFFICIAL_CONTACT_EMAIL ? (
-                  <div className="p-4 rounded-xl bg-[#F0FDFA] dark:bg-teal-950/40 border border-[#99F6E4] dark:border-teal-800/70 space-y-2">
+                  <div className="p-4 rounded-xl bg-[#F0FDFA] dark:bg-teal-950/40 border border-[#99F6E4] dark:border-teal-800/70 space-y-3">
                     <p className="text-xs font-bold uppercase tracking-wider text-[#0F766E] dark:text-[#2DD4BF]">
                       Correo oficial de contacto MineSafe
                     </p>
-                    <a
-                      href={directMailtoHref}
-                      className={`inline-flex items-center gap-2 text-sm font-bold text-[#0F172A] dark:text-white hover:text-[#0F766E] dark:hover:text-[#2DD4BF] underline underline-offset-4 ${lightFocusRing}`}
-                    >
-                      <Mail className="w-4 h-4 text-[#0D9488] dark:text-[#2DD4BF]" />
-                      <span>{OFFICIAL_CONTACT_EMAIL}</span>
-                    </a>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <a
+                        href={directGmailHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`inline-flex items-center gap-2 text-sm font-bold text-[#0F172A] dark:text-white hover:text-[#0F766E] dark:hover:text-[#2DD4BF] underline underline-offset-4 break-all ${lightFocusRing}`}
+                      >
+                        <Mail className="w-4 h-4 text-[#0D9488] dark:text-[#2DD4BF] shrink-0" />
+                        <span>{OFFICIAL_CONTACT_EMAIL}</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => copyTextToClipboard(OFFICIAL_CONTACT_EMAIL, 'address')}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#FFFFFF] dark:bg-slate-900 border border-[#99F6E4] dark:border-teal-800 text-[#0F766E] dark:text-[#2DD4BF] hover:bg-[#CCFBF1]/50 dark:hover:bg-teal-900/40 transition-colors cursor-pointer ${lightFocusRing}`}
+                      >
+                        {copiedEmailField === 'address' ? (
+                          <>
+                            <Check className="w-3.5 h-3.5" />
+                            <span>Copiado</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" />
+                            <span>Copiar</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
                     <p className="text-xs text-[#475569] dark:text-slate-300">
-                      Atención directa para cotizaciones, despliegues en faena y soporte corporativo.
+                      Elige una plantilla a la derecha, completa tus datos y presiona <strong>Enviar por Gmail</strong>, <strong>Outlook</strong> o tu <strong>App de Correo</strong>: se abrirá listo con destinatario, asunto y texto completo.
                     </p>
                   </div>
                 ) : (
@@ -929,13 +1038,69 @@ export const PublicLanding: React.FC<PublicLandingProps> = ({
                 </div>
               </div>
 
-              {/* Formulario de contacto acotado a 4 campos (Nombre, Empresa o Institución, Correo, Mensaje) */}
+              {/* Redactor en formato de correo electrónico con plantillas precargadas */}
               <div className="lg:col-span-7">
                 <form
                   onSubmit={handleContactSubmit}
                   noValidate
-                  className="bg-[#F8FAFC] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4"
+                  className="bg-[#FFFFFF] dark:bg-slate-900 border border-[#CBD5E1] dark:border-slate-700 rounded-2xl shadow-lg overflow-hidden"
                 >
+                  {/* Barra superior estilo ventana de correo */}
+                  <div className="bg-[#131E31] text-[#F8FAFC] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#253349]">
+                    <div className="flex items-center gap-2 text-sm font-bold">
+                      <Mail className="w-4 h-4 text-[#2DD4BF]" />
+                      <span>Nuevo mensaje de correo</span>
+                    </div>
+                    <span className="text-[11px] font-medium text-[#94A3B8]">
+                      Se abrirá prellenado en tu cliente de correo
+                    </span>
+                  </div>
+
+                  {/* Selector rápido de plantillas para facilitar el envío */}
+                  <div className="px-4 sm:px-6 py-3 bg-[#F8FAFC] dark:bg-slate-950/70 border-b border-[#E2E8F0] dark:border-slate-800 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#334155] dark:text-slate-200">
+                        <FileText className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#2DD4BF]" />
+                        <span>Plantilla rápida (selecciona una para rellenar el correo):</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => applyEmailTemplate(selectedTemplateId)}
+                        className={`inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline cursor-pointer ${lightFocusRing}`}
+                        title="Volver a cargar el texto original de esta plantilla"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>Restaurar</span>
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {CONTACT_EMAIL_TEMPLATES.map((tpl) => {
+                        const isSelected = selectedTemplateId === tpl.id;
+                        return (
+                          <button
+                            key={tpl.id}
+                            type="button"
+                            onClick={() => applyEmailTemplate(tpl.id)}
+                            className={`text-left px-2.5 py-2 rounded-lg border text-xs transition-all cursor-pointer ${
+                              isSelected
+                                ? 'bg-[#0D9488] border-[#0D9488] text-[#FFFFFF] shadow-sm'
+                                : 'bg-[#FFFFFF] dark:bg-slate-900 border-[#CBD5E1] dark:border-slate-700 text-[#334155] dark:text-slate-200 hover:border-[#0D9488] dark:hover:border-[#2DD4BF]'
+                            } ${lightFocusRing}`}
+                          >
+                            <div className="font-bold leading-tight truncate">{tpl.label}</div>
+                            <div
+                              className={`text-[10px] mt-0.5 truncate ${
+                                isSelected ? 'text-[#CCFBF1]' : 'text-[#64748B] dark:text-slate-400'
+                              }`}
+                            >
+                              {tpl.shortDesc}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
                   {/* Campo trampa anti-spam oculto para lectores humanos */}
                   <div className="hidden" aria-hidden="true">
                     <label htmlFor="contact-website">Sitio web</label>
@@ -949,139 +1114,266 @@ export const PublicLanding: React.FC<PublicLandingProps> = ({
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label htmlFor="contact-name" className="block text-xs font-semibold text-[#334155] dark:text-slate-200 mb-1.5">
-                        Nombre
-                      </label>
-                      <input
-                        id="contact-name"
-                        type="text"
-                        required
-                        placeholder="Tu nombre completo"
-                        value={formState.name}
-                        onChange={(e) => setFormState((prev) => ({ ...prev, name: e.target.value }))}
-                        className={`w-full px-3.5 py-2.5 text-sm bg-[#FFFFFF] dark:bg-slate-950 border rounded-lg text-[#0F172A] dark:text-white placeholder-[#94A3B8] ${
-                          formErrors.name ? 'border-[#E11D48]' : 'border-[#CBD5E1] dark:border-slate-700'
-                        } ${lightFocusRing}`}
-                      />
-                      {formErrors.name && (
-                        <p className="mt-1 text-xs text-[#BE123C] dark:text-rose-400">{formErrors.name}</p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label htmlFor="contact-org" className="block text-xs font-semibold text-[#334155] dark:text-slate-200 mb-1.5">
-                        Empresa o Institución
-                      </label>
-                      <input
-                        id="contact-org"
-                        type="text"
-                        required
-                        placeholder="Nombre de tu empresa o institución"
-                        value={formState.organization}
-                        onChange={(e) =>
-                          setFormState((prev) => ({ ...prev, organization: e.target.value }))
-                        }
-                        className={`w-full px-3.5 py-2.5 text-sm bg-[#FFFFFF] dark:bg-slate-950 border rounded-lg text-[#0F172A] dark:text-white placeholder-[#94A3B8] ${
-                          formErrors.organization ? 'border-[#E11D48]' : 'border-[#CBD5E1] dark:border-slate-700'
-                        } ${lightFocusRing}`}
-                      />
-                      {formErrors.organization && (
-                        <p className="mt-1 text-xs text-[#BE123C] dark:text-rose-400">{formErrors.organization}</p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label htmlFor="contact-email" className="block text-xs font-semibold text-[#334155] dark:text-slate-200 mb-1.5">
-                      Correo electrónico
-                    </label>
-                    <input
-                      id="contact-email"
-                      type="email"
-                      required
-                      placeholder="nombre@empresa.cl"
-                      value={formState.email}
-                      onChange={(e) => setFormState((prev) => ({ ...prev, email: e.target.value }))}
-                      className={`w-full px-3.5 py-2.5 text-sm bg-[#FFFFFF] dark:bg-slate-950 border rounded-lg text-[#0F172A] dark:text-white placeholder-[#94A3B8] ${
-                        formErrors.email ? 'border-[#E11D48]' : 'border-[#CBD5E1] dark:border-slate-700'
-                      } ${lightFocusRing}`}
-                    />
-                    {formErrors.email && (
-                      <p className="mt-1 text-xs text-[#BE123C] dark:text-rose-400">{formErrors.email}</p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label htmlFor="contact-message" className="block text-xs font-semibold text-[#334155] dark:text-slate-200 mb-1.5">
-                      Mensaje
-                    </label>
-                    <textarea
-                      id="contact-message"
-                      rows={4}
-                      required
-                      placeholder="Cuéntanos sobre tu empresa, tus requerimientos de monitoreo ambiental o solicita una demostración comercial."
-                      value={formState.message}
-                      onChange={(e) => setFormState((prev) => ({ ...prev, message: e.target.value }))}
-                      className={`w-full px-3.5 py-2.5 text-sm bg-[#FFFFFF] dark:bg-slate-950 border rounded-lg text-[#0F172A] dark:text-white placeholder-[#94A3B8] resize-y ${
-                        formErrors.message ? 'border-[#E11D48]' : 'border-[#CBD5E1] dark:border-slate-700'
-                      } ${lightFocusRing}`}
-                    />
-                    {formErrors.message && (
-                      <p className="mt-1 text-xs text-[#BE123C] dark:text-rose-400">{formErrors.message}</p>
-                    )}
-                  </div>
-
-                  {formErrors.form && (
-                    <div className="p-3 rounded-lg bg-[#FFF1F2] border border-[#FECDD3] text-xs text-[#BE123C] flex items-center gap-2">
-                      <AlertCircle className="w-4 h-4 shrink-0" />
-                      <span>{formErrors.form}</span>
-                    </div>
-                  )}
-
-                  {submitStatus && (
-                    <div
-                      role="status"
-                      className={`p-3 rounded-lg border text-xs flex items-center gap-2 ${
-                        submitStatus.type === 'success'
-                          ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]'
-                          : submitStatus.type === 'error'
-                          ? 'bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]'
-                          : 'bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E]'
-                      }`}
-                    >
-                      {submitStatus.type === 'success' ? (
-                        <CheckCircle2 className="w-4 h-4 shrink-0" />
-                      ) : (
-                        <AlertCircle className="w-4 h-4 shrink-0" />
-                      )}
-                      <span>{submitStatus.text}</span>
-                    </div>
-                  )}
-
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                    <p className="text-[11px] text-[#64748B]">
-                      {hasOfficialChannel
-                        ? 'Los datos ingresados se utilizarán solo para responder tu consulta.'
-                        : 'El envío permanecerá deshabilitado hasta confirmar el correo oficial de recepción.'}
-                    </p>
-                    <button
-                      type="submit"
-                      disabled={isSendingContact || !hasOfficialChannel}
-                      className={`inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#0D9488] hover:bg-[#0F766E] disabled:bg-[#CBD5E1] disabled:text-[#475569] disabled:cursor-not-allowed text-[#FFFFFF] transition-colors cursor-pointer shrink-0 ${lightFocusRing}`}
-                    >
-                      <Send className="w-4 h-4" />
-                      <span>
-                        {isSendingContact
-                          ? 'Enviando...'
-                          : OFFICIAL_CONTACT_ENDPOINT
-                          ? 'Enviar consulta'
-                          : OFFICIAL_CONTACT_EMAIL
-                          ? 'Preparar correo'
-                          : 'Canal pendiente'}
+                  {/* Encabezados estilo correo: Para / De / Asunto */}
+                  <div className="divide-y divide-[#E2E8F0] dark:divide-slate-800 px-4 sm:px-6">
+                    {/* Fila PARA */}
+                    <div className="py-2.5 flex flex-wrap items-center gap-2 text-sm">
+                      <span className="w-16 text-xs font-semibold text-[#64748B] dark:text-slate-400 shrink-0">
+                        Para:
                       </span>
-                    </button>
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#F0FDFA] dark:bg-teal-950/60 border border-[#99F6E4] dark:border-teal-800 text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                        <Mail className="w-3.5 h-3.5" />
+                        <span>{OFFICIAL_CONTACT_EMAIL || 'Sin configurar'}</span>
+                      </span>
+                    </div>
+
+                    {/* Fila DE (Nombre, Empresa y Correo del cliente) */}
+                    <div className="py-3 space-y-2.5">
+                      <span className="block text-xs font-semibold text-[#64748B] dark:text-slate-400">
+                        Tus datos (se agregan automáticamente como firma del correo):
+                      </span>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                          <label htmlFor="contact-name" className="sr-only">
+                            Nombre
+                          </label>
+                          <input
+                            id="contact-name"
+                            type="text"
+                            required
+                            placeholder="Tu nombre completo *"
+                            value={formState.name}
+                            onChange={(e) => {
+                              setFormState((prev) => ({ ...prev, name: e.target.value }));
+                              if (formErrors.name) setFormErrors((prev) => ({ ...prev, name: undefined }));
+                            }}
+                            className={`w-full px-3 py-2 text-xs sm:text-sm bg-[#F8FAFC] dark:bg-slate-950 border rounded-lg text-[#0F172A] dark:text-white placeholder-[#94A3B8] ${
+                              formErrors.name ? 'border-[#E11D48]' : 'border-[#CBD5E1] dark:border-slate-700'
+                            } ${lightFocusRing}`}
+                          />
+                          {formErrors.name && (
+                            <p className="mt-1 text-[11px] text-[#BE123C] dark:text-rose-400">{formErrors.name}</p>
+                          )}
+                        </div>
+
+                        <div>
+                          <label htmlFor="contact-org" className="sr-only">
+                            Empresa o Institución
+                          </label>
+                          <input
+                            id="contact-org"
+                            type="text"
+                            required
+                            placeholder="Empresa o faena *"
+                            value={formState.organization}
+                            onChange={(e) => {
+                              setFormState((prev) => ({ ...prev, organization: e.target.value }));
+                              if (formErrors.organization) {
+                                setFormErrors((prev) => ({ ...prev, organization: undefined }));
+                              }
+                            }}
+                            className={`w-full px-3 py-2 text-xs sm:text-sm bg-[#F8FAFC] dark:bg-slate-950 border rounded-lg text-[#0F172A] dark:text-white placeholder-[#94A3B8] ${
+                              formErrors.organization ? 'border-[#E11D48]' : 'border-[#CBD5E1] dark:border-slate-700'
+                            } ${lightFocusRing}`}
+                          />
+                          {formErrors.organization && (
+                            <p className="mt-1 text-[11px] text-[#BE123C] dark:text-rose-400">
+                              {formErrors.organization}
+                            </p>
+                          )}
+                        </div>
+
+                        <div>
+                          <label htmlFor="contact-email" className="sr-only">
+                            Correo electrónico
+                          </label>
+                          <input
+                            id="contact-email"
+                            type="email"
+                            required
+                            placeholder="tu@empresa.cl *"
+                            value={formState.email}
+                            onChange={(e) => {
+                              setFormState((prev) => ({ ...prev, email: e.target.value }));
+                              if (formErrors.email) setFormErrors((prev) => ({ ...prev, email: undefined }));
+                            }}
+                            className={`w-full px-3 py-2 text-xs sm:text-sm bg-[#F8FAFC] dark:bg-slate-950 border rounded-lg text-[#0F172A] dark:text-white placeholder-[#94A3B8] ${
+                              formErrors.email ? 'border-[#E11D48]' : 'border-[#CBD5E1] dark:border-slate-700'
+                            } ${lightFocusRing}`}
+                          />
+                          {formErrors.email && (
+                            <p className="mt-1 text-[11px] text-[#BE123C] dark:text-rose-400">{formErrors.email}</p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Fila ASUNTO */}
+                    <div className="py-2.5 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
+                      <label
+                        htmlFor="contact-subject"
+                        className="w-16 text-xs font-semibold text-[#64748B] dark:text-slate-400 shrink-0"
+                      >
+                        Asunto:
+                      </label>
+                      <div className="flex-1">
+                        <input
+                          id="contact-subject"
+                          type="text"
+                          required
+                          placeholder="Asunto del correo"
+                          value={formState.subject || ''}
+                          onChange={(e) => {
+                            setFormState((prev) => ({ ...prev, subject: e.target.value }));
+                            if (formErrors.subject) setFormErrors((prev) => ({ ...prev, subject: undefined }));
+                          }}
+                          className={`w-full px-2.5 py-1.5 text-sm font-medium bg-transparent border rounded-lg text-[#0F172A] dark:text-white placeholder-[#94A3B8] ${
+                            formErrors.subject
+                              ? 'border-[#E11D48]'
+                              : 'border-transparent hover:border-[#CBD5E1] dark:hover:border-slate-700 focus:border-[#0D9488] focus:bg-[#F8FAFC] dark:focus:bg-slate-950'
+                          } ${lightFocusRing}`}
+                        />
+                        {formErrors.subject && (
+                          <p className="mt-1 text-[11px] text-[#BE123C] dark:text-rose-400">{formErrors.subject}</p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Cuerpo del correo */}
+                    <div className="py-3 space-y-2">
+                      <label htmlFor="contact-message" className="sr-only">
+                        Cuerpo del correo
+                      </label>
+                      <textarea
+                        id="contact-message"
+                        rows={8}
+                        required
+                        placeholder="Escribe tu mensaje aquí o selecciona una plantilla arriba..."
+                        value={formState.message}
+                        onChange={(e) => {
+                          setFormState((prev) => ({ ...prev, message: e.target.value }));
+                          if (formErrors.message) setFormErrors((prev) => ({ ...prev, message: undefined }));
+                        }}
+                        className={`w-full px-3 py-2.5 text-sm leading-relaxed bg-[#F8FAFC] dark:bg-slate-950 border rounded-xl text-[#0F172A] dark:text-white placeholder-[#94A3B8] resize-y font-sans ${
+                          formErrors.message ? 'border-[#E11D48]' : 'border-[#E2E8F0] dark:border-slate-800'
+                        } ${lightFocusRing}`}
+                      />
+                      {formErrors.message && (
+                        <p className="text-[11px] text-[#BE123C] dark:text-rose-400">{formErrors.message}</p>
+                      )}
+
+                      {/* Vista previa compacta de la firma automática */}
+                      <div className="px-3 py-2 rounded-lg bg-[#F8FAFC] dark:bg-slate-950/60 border border-dashed border-[#CBD5E1] dark:border-slate-800 text-[11px] text-[#64748B] dark:text-slate-400">
+                        <span className="font-semibold text-[#334155] dark:text-slate-300">Firma incluida al enviar: </span>
+                        {formState.name.trim() || 'Tu nombre'} · {formState.organization.trim() || 'Tu empresa'} ·{' '}
+                        {formState.email.trim() || 'tu@empresa.cl'}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Mensajes de estado y errores */}
+                  {(formErrors.form || submitStatus) && (
+                    <div className="px-4 sm:px-6 pb-3 space-y-2">
+                      {formErrors.form && (
+                        <div className="p-3 rounded-lg bg-[#FFF1F2] dark:bg-rose-950/50 border border-[#FECDD3] dark:border-rose-800 text-xs text-[#BE123C] dark:text-rose-300 flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 shrink-0" />
+                          <span>{formErrors.form}</span>
+                        </div>
+                      )}
+
+                      {submitStatus && (
+                        <div
+                          role="status"
+                          className={`p-3 rounded-lg border text-xs flex items-center gap-2 ${
+                            submitStatus.type === 'success'
+                              ? 'bg-[#ECFDF5] dark:bg-emerald-950/50 border-[#A7F3D0] dark:border-emerald-800 text-[#047857] dark:text-emerald-300'
+                              : submitStatus.type === 'error'
+                              ? 'bg-[#FFF1F2] dark:bg-rose-950/50 border-[#FECDD3] dark:border-rose-800 text-[#BE123C] dark:text-rose-300'
+                              : 'bg-[#F0FDFA] dark:bg-teal-950/50 border-[#99F6E4] dark:border-teal-800 text-[#0F766E] dark:text-teal-300'
+                          }`}
+                        >
+                          {submitStatus.type === 'success' ? (
+                            <CheckCircle2 className="w-4 h-4 shrink-0" />
+                          ) : (
+                            <AlertCircle className="w-4 h-4 shrink-0" />
+                          )}
+                          <span>{submitStatus.text}</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Barra inferior de acciones de envío (Gmail, Outlook, App de Correo, Copiar) */}
+                  <div className="px-4 sm:px-6 py-3.5 bg-[#F8FAFC] dark:bg-slate-950/80 border-t border-[#E2E8F0] dark:border-slate-800 flex flex-col gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {OFFICIAL_CONTACT_ENDPOINT ? (
+                        <button
+                          type="submit"
+                          disabled={isSendingContact}
+                          className={`inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#0D9488] hover:bg-[#0F766E] disabled:opacity-50 text-[#FFFFFF] transition-colors cursor-pointer ${lightFocusRing}`}
+                        >
+                          <Send className="w-4 h-4" />
+                          <span>{isSendingContact ? 'Enviando...' : 'Enviar correo ahora'}</span>
+                        </button>
+                      ) : (
+                        <>
+                          <a
+                            href={gmailComposeHref || '#contacto'}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => validateBeforeClientOpen(e, 'Gmail')}
+                            className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-[#0D9488] hover:bg-[#0F766E] text-[#FFFFFF] shadow-sm transition-colors ${lightFocusRing}`}
+                          >
+                            <Send className="w-4 h-4" />
+                            <span>Enviar con Gmail</span>
+                            <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+                          </a>
+
+                          <a
+                            href={outlookComposeHref || '#contacto'}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => validateBeforeClientOpen(e, 'Outlook Web')}
+                            className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#FFFFFF] dark:bg-slate-900 hover:bg-[#F1F5F9] dark:hover:bg-slate-800 border border-[#CBD5E1] dark:border-slate-700 text-[#0F172A] dark:text-slate-100 transition-colors ${lightFocusRing}`}
+                          >
+                            <Mail className="w-4 h-4 text-[#0284C7] dark:text-sky-400" />
+                            <span>Outlook Web</span>
+                          </a>
+
+                          <a
+                            href={mailtoComposeHref || '#contacto'}
+                            onClick={(e) => validateBeforeClientOpen(e, 'tu app de correo')}
+                            className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#FFFFFF] dark:bg-slate-900 hover:bg-[#F1F5F9] dark:hover:bg-slate-800 border border-[#CBD5E1] dark:border-slate-700 text-[#0F172A] dark:text-slate-100 transition-colors ${lightFocusRing}`}
+                          >
+                            <Mail className="w-4 h-4 text-[#0D9488] dark:text-[#2DD4BF]" />
+                            <span>App de Correo</span>
+                          </a>
+
+                          <button
+                            type="button"
+                            onClick={() => copyTextToClipboard(composedEmail.fullFormattedText, 'full')}
+                            className={`inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white hover:bg-[#E2E8F0]/60 dark:hover:bg-slate-800 transition-colors cursor-pointer sm:ml-auto ${lightFocusRing}`}
+                            title="Copiar Para, Asunto y Cuerpo del correo al portapapeles"
+                          >
+                            {copiedEmailField === 'full' ? (
+                              <>
+                                <Check className="w-4 h-4 text-[#059669] dark:text-emerald-400" />
+                                <span>¡Correo copiado!</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-4 h-4" />
+                                <span>Copiar texto</span>
+                              </>
+                            )}
+                          </button>
+                        </>
+                      )}
+                    </div>
+
+                    <p className="text-[11px] text-[#64748B] dark:text-slate-400">
+                      El botón abre tu servicio de correo ya redactado con destinatario, asunto y plantilla completa; solo debes confirmar el envío desde tu cuenta.
+                    </p>
                   </div>
                 </form>
               </div>

@@ -14,6 +14,20 @@ export function demoThresholdLevel(value: number | undefined, config: DeviceThre
 export const demoThresholdLabels: Record<DemoThresholdLevel, string> = {
   normal: 'Óptimo', preventivo: 'Preventivo', advertencia: 'Advertencia', critico: 'Crítico', sin_datos: 'Sin rango',
 };
+
+/** Promedio exclusivamente de muestras demo vigentes, fuera de las series de mediciones físicas. */
+export function summarizeDemoPM25(devices: SensorDevice[], configForDevice: (id: string) => DeviceThresholdsConfig['pm25']) {
+  const reports = devices.filter(d => d.gatewayOnline && d.status !== 'desconectado' &&
+    typeof d.demoPM25 === 'number' && Number.isFinite(d.demoPM25) && d.demoPM25 >= 0 && d.demoPM25 <= 1000)
+    .map(d => ({ value: d.demoPM25!, config: configForDevice(d.id) }));
+  if (!reports.length) return null;
+  const levels = reports.map(r => demoThresholdLevel(r.value, r.config));
+  const order: DemoThresholdLevel[] = ['critico', 'advertencia', 'preventivo', 'sin_datos', 'normal'];
+  const level = order.find(l => levels.includes(l)) ?? 'sin_datos';
+  const value = reports.reduce((total, r) => total + r.value, 0) / reports.length;
+  const reference = reports.length === 1 && level !== 'sin_datos' ? reports[0].config : undefined;
+  return { value, level, count: reports.length, reference };
+}
 export function readingState(value: number | undefined, config: DeviceThresholdsConfig['mq2'], valid = true): ReadingState {
   if (!valid || !config?.activo || !Number.isFinite(value) || !Number.isFinite(config.preventivo) || !Number.isFinite(config.critico) || config.preventivo >= config.critico) return 'sin_datos';
   return value! >= config.critico ? 'peligroso' : value! >= config.preventivo ? 'critico' : 'normal';

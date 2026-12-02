@@ -50,6 +50,8 @@ import {
   formatRutForViewer,
 } from '../utils/privacyMask';
 import { isPlaceholderRut } from '../utils/rut';
+import { alertEngine } from '../services/alertEngine';
+import { summarizeDemoPM25, demoThresholdLabels } from '../services/readingState';
 
 interface InteractiveDeviceChartAndUsersProps {
   currentUser?: UserProfile | null;
@@ -456,6 +458,15 @@ export const InteractiveDeviceChartAndUsers: React.FC<InteractiveDeviceChartAndU
   const coValue = aggregatedMetrics.co ?? 0;
   const co2Value = aggregatedMetrics.co2 ?? 0;
   const pm25Value = aggregatedMetrics.pm25 ?? 0;
+  const demoPM25 = summarizeDemoPM25(chartDevices, id => alertEngine.getConfigForDevice(id).pm25);
+  const demoColor = demoPM25?.level === 'critico' ? 'rose' : demoPM25?.level === 'advertencia' ? 'orange' : demoPM25?.level === 'preventivo' ? 'amber' : demoPM25?.level === 'normal' ? 'emerald' : 'slate';
+  const demoStyles = {
+    rose: { gradient: 'from-rose-500 to-red-600', badgeColor: 'bg-rose-950 text-rose-300 border-rose-800', textColor: 'text-rose-400' },
+    orange: { gradient: 'from-orange-500 to-amber-500', badgeColor: 'bg-orange-950 text-orange-300 border-orange-800', textColor: 'text-orange-400' },
+    amber: { gradient: 'from-amber-500 to-yellow-500', badgeColor: 'bg-amber-950 text-amber-300 border-amber-800', textColor: 'text-amber-400' },
+    emerald: { gradient: 'from-emerald-500 to-teal-500', badgeColor: 'bg-emerald-950 text-emerald-300 border-emerald-800', textColor: 'text-emerald-400' },
+    slate: { gradient: 'from-slate-500 to-slate-600', badgeColor: 'bg-slate-900 text-slate-400 border-slate-700', textColor: 'text-slate-400' },
+  } as const;
   const ch4Value = aggregatedMetrics.ch4 ?? 0;
   const o2Value = aggregatedMetrics.o2 ?? 20.9;
   const airFlowValue = aggregatedMetrics.flujoAire ?? 0;
@@ -620,8 +631,8 @@ export const InteractiveDeviceChartAndUsers: React.FC<InteractiveDeviceChartAndU
     },
     {
       id: 'pm25',
-      name: 'Polvo PM2.5 (µg/m³)',
-      shortName: 'PM2.5',
+      name: 'Polvo PM2.5 real (estimado)',
+      shortName: 'PM2.5 real',
       unit: 'µg/m³',
       hasData: aggregatedMetrics.pm25 !== null,
       value: Number(pm25Value.toFixed(1)),
@@ -659,9 +670,25 @@ export const InteractiveDeviceChartAndUsers: React.FC<InteractiveDeviceChartAndU
           ? 'Crítico'
           : pm25Value >= pm25Safe
           ? 'Moderado'
-          : 'Óptimo',
-      norm: aggregatedMetrics.isRawPM25 ? `Prev ≤ ${pm25Safe} ADC` : `DS 132: LPP ≤ ${pm25Safe} µg/m³`,
+          : pm25Value === 0 ? 'Cero reportado' : 'En rango (ref.)',
+      norm: `Preventivo ≥ ${pm25Safe} µg/m³ (referencia experimental)`,
     },
+    ...(demoPM25 ? [{
+      id: 'pm25_demo',
+      name: 'PM2.5 DEMO (simulado)',
+      shortName: 'PM2.5 DEMO',
+      unit: 'µg/m³',
+      hasData: true,
+      value: Number(demoPM25.value.toFixed(1)),
+      safeMax: demoPM25.reference?.preventivo ?? 0,
+      criticalMax: demoPM25.reference?.critico ?? 0,
+      scaleMax: Math.max(100, demoPM25.value, demoPM25.reference?.critico ?? 0),
+      icon: <Layers className="w-4 h-4 text-cyan-300" />,
+      ...demoStyles[demoColor],
+      glowColor: 'shadow-cyan-500/30',
+      status: `${demoThresholdLabels[demoPM25.level]} · DEMO`,
+      norm: demoPM25.reference ? `Prev ≥ ${demoPM25.reference.preventivo} · Adv ≥ ${demoPM25.reference.advertencia} · Crít ≥ ${demoPM25.reference.critico} µg/m³ (DEMO)` : `${demoPM25.count} nodos demo; nivel más alto evaluado individualmente`,
+    }] : []),
     {
       id: 'ch4',
       name: 'Gas Metano (CH4)',
@@ -1256,8 +1283,9 @@ export const InteractiveDeviceChartAndUsers: React.FC<InteractiveDeviceChartAndU
               <span className="font-semibold text-slate-200 flex items-center gap-1.5">
                 <Activity className="w-4 h-4 text-cyan-400" />
                 {effectiveShowExtendedChartVars && superAdminSingleNodeMode
-                  ? `Lectura Individual de Nodo (${allSensorBars.length} Variables)`
-                  : `Promedios Atmosféricos Reales (${allSensorBars.length} Variables)`}
+                  ? `Lectura Individual de Nodo (${allSensorBars.length - (demoPM25 ? 1 : 0)} variables reales)`
+                  : `Promedios Atmosféricos Reales (${allSensorBars.length - (demoPM25 ? 1 : 0)} variables)`}
+                {demoPM25 && <span className="text-cyan-300 text-[10px]">+ DEMO PM2.5</span>}
               </span>
               <span className="text-[11px] text-slate-400">
                 Base: <strong className="text-cyan-300">{aggregatedMetrics.reportingNodes}</strong> nodos reportando
@@ -1293,7 +1321,7 @@ export const InteractiveDeviceChartAndUsers: React.FC<InteractiveDeviceChartAndU
               >
                 {allSensorBars.map((sensor) => {
                   const pct = sensor.hasData
-                    ? Math.min(100, Math.max(14, (sensor.value / sensor.scaleMax) * 100))
+                    ? Math.min(100, Math.max(0, (sensor.value / sensor.scaleMax) * 100))
                     : 6;
                   const isHovered = hoveredSensorId === sensor.id;
 
@@ -1327,11 +1355,11 @@ export const InteractiveDeviceChartAndUsers: React.FC<InteractiveDeviceChartAndU
                       </div>
 
                       <div className="w-full max-w-[44px] bg-slate-900/90 rounded-t-xl h-36 flex items-end p-1 border border-slate-800 group-hover:border-slate-700 transition-colors relative overflow-hidden">
-                        <div
+                        {(sensor.id !== 'pm25_demo' || demoPM25?.reference) && <div
                           className="absolute left-0 right-0 h-0.5 bg-slate-700/60 z-10 pointer-events-none"
                           style={{ bottom: `${Math.min(95, (sensor.safeMax / sensor.scaleMax) * 100)}%` }}
-                          title={`Límite seguro: ${sensor.safeMax} ${sensor.unit}`}
-                        />
+                          title={`Referencia configurada: ${sensor.safeMax} ${sensor.unit}`}
+                        />}
                         <div
                           className={`w-full rounded-t-lg bg-gradient-to-t ${
                             sensor.hasData ? sensor.gradient : 'from-slate-700 to-slate-600'
@@ -1360,7 +1388,7 @@ export const InteractiveDeviceChartAndUsers: React.FC<InteractiveDeviceChartAndU
             <div className="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between text-[11px] text-slate-400 gap-2">
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" /> Seguro
+                  <span className="w-2 h-2 rounded-full bg-emerald-400" /> En rango (ref.)
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-amber-400" /> Atención
@@ -1370,7 +1398,7 @@ export const InteractiveDeviceChartAndUsers: React.FC<InteractiveDeviceChartAndU
                 </span>
               </div>
               <span className="font-mono text-[10px] text-slate-500">
-                Línea tenue = Límite normativo seguro DS 132
+                Línea tenue = referencia configurada del prototipo
               </span>
             </div>
           </div>
@@ -1381,7 +1409,7 @@ export const InteractiveDeviceChartAndUsers: React.FC<InteractiveDeviceChartAndU
           <div className="space-y-3 mt-4">
             {allSensorBars.map((metric) => {
               const pct = metric.hasData
-                ? Math.min(100, Math.max(5, (metric.value / metric.scaleMax) * 100))
+                ? Math.min(100, Math.max(0, (metric.value / metric.scaleMax) * 100))
                 : 0;
 
               return (
@@ -1407,11 +1435,11 @@ export const InteractiveDeviceChartAndUsers: React.FC<InteractiveDeviceChartAndU
                   </div>
 
                   <div className="relative w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
-                    <div
+                    {(metric.id !== 'pm25_demo' || demoPM25?.reference) && <div
                       className="absolute top-0 bottom-0 w-0.5 bg-slate-600 z-10"
-                      style={{ left: `${(metric.safeMax / metric.scaleMax) * 100}%` }}
-                      title={`Límite seguro: ${metric.safeMax} ${metric.unit}`}
-                    />
+                      style={{ left: `${Math.min(100, (metric.safeMax / metric.scaleMax) * 100)}%` }}
+                      title={`Referencia configurada: ${metric.safeMax} ${metric.unit}`}
+                    />}
                     <div
                       className={`h-full rounded-full transition-all duration-500 bg-gradient-to-r ${metric.gradient}`}
                       style={{ width: `${pct}%` }}

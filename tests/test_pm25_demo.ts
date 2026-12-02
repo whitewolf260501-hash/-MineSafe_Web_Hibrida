@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { mapRTDBDeviceToSensorDevice } from '../src/services/firebase';
-import { demoThresholdLevel } from '../src/services/readingState';
+import { demoThresholdLevel, summarizeDemoPM25 } from '../src/services/readingState';
 import type { ThresholdVariableConfig } from '../src/types';
 
 const now = Date.now();
@@ -27,4 +27,13 @@ assert.equal(demoThresholdLevel(20, { ...cfg, preventivo: 10, advertencia: 15, c
 assert.equal(demoThresholdLevel(20, { ...cfg, activo: false }), 'sin_datos');
 assert.equal(demoThresholdLevel(20, { ...cfg, critico: 15 }), 'sin_datos');
 assert.equal(demoThresholdLevel(20, cfg, false), 'sin_datos');
+const node = { ...map(demo), gatewayOnline: true, status: 'normal' as const };
+assert.equal(summarizeDemoPM25([node], () => cfg)?.value, 20);
+assert.equal(summarizeDemoPM25([node], () => ({ ...cfg, preventivo: 10, advertencia: 15, critico: 20 }))?.level, 'critico');
+assert.equal(summarizeDemoPM25([{ ...node, gatewayOnline: false }], () => cfg), null);
+const summary = summarizeDemoPM25([node, { ...node, id: 'demo-2', demoPM25: 60 }], () => cfg);
+assert.equal(summary?.value, 40);
+assert.equal(summary?.count, 2);
+assert.equal(summary?.level, 'advertencia');
+assert.equal(summary?.reference, undefined);
 console.log('OK: demostración separada de telemetría real y rechazo de mensajes obsoletos.');

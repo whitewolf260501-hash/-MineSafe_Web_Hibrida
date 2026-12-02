@@ -695,6 +695,43 @@ html.theme-light .border-teal-800 {
   border-color: #5eead4;
 }
 
+/* Banco físico y V2: variantes de opacidad que no cubría el tema claro global.
+   Las reglas quedan aisladas de otros paneles y no cambian el tema oscuro. */
+html.theme-light .ms-bench-panel .bg-slate-950\/75 {
+  background-color: #f1f5f9;
+}
+html.theme-light .ms-bench-panel :is(.bg-amber-950\/25, .bg-amber-950\/35) {
+  background-color: #fffbeb;
+}
+html.theme-light .ms-bench-panel .text-amber-200\/85 {
+  color: #92400e;
+}
+html.theme-light .ms-bench-panel .bg-rose-950\/35 {
+  background-color: #fff1f2;
+}
+html.theme-light .ms-bench-panel :is(.bg-indigo-950\/20, .bg-indigo-950\/90) {
+  background-color: #eef2ff;
+}
+html.theme-light .ms-bench-panel:is(.border-indigo-700\/50),
+html.theme-light .ms-bench-panel :is(.border-indigo-700\/50, .border-indigo-700\/60, .border-indigo-600\/70) {
+  border-color: #a5b4fc;
+}
+html.theme-light .ms-bench-panel :is(.border-amber-700\/50, .border-amber-800\/50, .border-amber-600\/80) {
+  border-color: #fcd34d;
+}
+html.theme-light .ms-bench-panel .border-rose-700\/70 { border-color: #fda4af; }
+html.theme-light .ms-bench-panel .border-emerald-700\/70 { border-color: #6ee7b7; }
+html.theme-light .ms-bench-panel .border-cyan-900\/50 { border-color: #67e8f9; }
+html.theme-light .ms-bench-panel :is(.border-purple-600\/70, .border-purple-700\/60) { border-color: #c4b5fd; }
+html.theme-light .ms-bench-panel .text-slate-500 { color: #475569; }
+html.theme-light .ms-bench-panel .hover\:bg-indigo-900\/80:hover { background-color: #e0e7ff; }
+html.theme-light .ms-bench-panel .hover\:bg-purple-800\/80:hover { background-color: #ede9fe; }
+html.theme-light .ms-bench-panel svg :is(polyline,path)[stroke="#fbbf24"],
+html.theme-light .ms-bench-panel svg :is(polyline,path)[stroke="#f59e0b"] { stroke: #b45309; }
+html.theme-light .ms-bench-panel svg :is(polyline,path)[stroke="#818cf8"] { stroke: #4338ca; }
+html.theme-light .ms-bench-panel svg :is(polyline,path)[stroke="#22d3ee"] { stroke: #0e7490; }
+html.theme-light .ms-bench-panel svg :is(polyline,path)[stroke="#fb923c"] { stroke: #c2410c; }
+
 html.theme-light :is(.text-orange-200, .text-orange-300, .text-orange-400) {
   color: #c2410c;
 }

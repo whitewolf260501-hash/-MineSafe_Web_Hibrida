@@ -9,6 +9,7 @@ import {
   onValue,
   set,
   update,
+  runTransaction,
   get,
   remove,
   query,
@@ -262,8 +263,8 @@ export function subscribeToRTDBConnectionState(
 // -------------------------------------------------------------
 // P091 / P092 / P094 — CONSTANTES DE INTEGRACIÓN ESP32, V2 EXPERIMENTAL Y DIAGNÓSTICO
 // -------------------------------------------------------------
-export const APP_BUILD_VERSION = 'P094';
-export const APP_BUILD_LABEL = 'MineSafe Web P094';
+export const APP_BUILD_VERSION = 'P096';
+export const APP_BUILD_LABEL = 'MineSafe Web P096';
 export const PHYSICAL_NODE_DEVICE_ID = 'device_38A839E81F84';
 export const SIMULATED_NODE_DEVICE_ID = 'device_9F4C2A7E1B08';
 export const GATEWAY_DEVICE_ID = 'gateway_ESP32_DEVKIT_V1';
@@ -1422,6 +1423,11 @@ export function mapRTDBDeviceToSensorDevice(
   const isExperimentalV2 = isExperimentalBenchDeviceId(key);
   const coVal = readStrictBoundedNum(data?.CO, data?.co, 0, 4095);
   const pmVal = readStrictBoundedNum(data?.PM2_5, data?.pm25, 0, 4095);
+  const demoPmVal = data?.PM2_5_demo_activo === true &&
+    typeof data?.msgId === 'number' && data.PM2_5_simulado_msgId === data.msgId &&
+    typeof data?.last_update_server === 'number' && data.PM2_5_simulado_uptime === data.last_update_server &&
+    typeof data?.PM2_5_simulado === 'number'
+    ? readStrictBoundedNum(data.PM2_5_simulado, undefined, 0, 1000) : null;
   const parsedTempVal = readStrictBoundedNum(data?.temperatura, data?.temp, -40, 100);
   const parsedHumVal = readStrictBoundedNum(data?.humedad, data?.hum, 0, 100);
   // En equipo experimental V2, DHT ausente (null/NaN o par 0/0 sin sensor conectado) se clasifica estrictamente como N/D.
@@ -1662,6 +1668,7 @@ export function mapRTDBDeviceToSensorDevice(
     assignedTo: '',
     rawCO: coVal === null ? undefined : coVal,
     rawPM25: pmVal === null ? undefined : pmVal,
+    demoPM25: demoPmVal === null ? undefined : demoPmVal,
     rawTemp: tempVal === null ? undefined : tempVal,
     rawHum: humVal === null ? undefined : humVal,
     sensorFault: sensorFault,
@@ -4162,6 +4169,59 @@ async function ensureValidDevicePayload(
   await update(devRef, finalPayload);
 }
 
+type ManualAlarmControl = { active: boolean; confirmed?: boolean; ownerUid: string; kind: 'real' | 'simulacro'; targetId: string; startedAt: number };
+
+const manualAlarmRef = (orgId: string) => ref(rtdb, `emergencia/${orgId}/control_manual`);
+
+export function canCloseManualAlarm(control: ManualAlarmControl | null, uid: string, privileged: boolean): boolean {
+  return !control?.active || control.ownerUid === uid || privileged;
+}
+
+async function checkManualAlarmClose(orgId: string, actor?: UserProfile | null): Promise<ManualAlarmControl | null> {
+  const snap = await get(manualAlarmRef(orgId));
+  const control = snap.val() as ManualAlarmControl | null;
+  if (!canCloseManualAlarm(control, auth.currentUser?.uid || '', Boolean(actor && isGlobalMineSafeAdmin(actor.role)))) {
+    throw new Error('La alarma manual solo puede cerrarla quien la inició o la administración autorizada.');
+  }
+  return control;
+}
+
+export function subscribeToManualAlarm(orgId: string, callback: (control: ManualAlarmControl | null) => void): () => void {
+  return onValue(manualAlarmRef(orgId), snap => callback(snap.val() as ManualAlarmControl | null));
+}
+
+function waitForManualAlarmAck(targetId: string, expected: 'PROCESADO_ON' | 'PROCESADO_OFF'): Promise<void> {
+  return new Promise((resolve, reject) => {
+    let unsubscribe = () => {};
+    const timer = setTimeout(() => { unsubscribe(); reject(new Error(`Orden enviada a ${targetId}, pero el ESP32 no confirmó ${expected}. Estado físico sin verificar.`)); }, 12000);
+    unsubscribe = onValue(ref(rtdb, `dispositivos/${targetId}/comando_web`), snap => {
+      if (snap.val() === expected) { clearTimeout(timer); unsubscribe(); resolve(); }
+    }, err => { clearTimeout(timer); unsubscribe(); reject(err); });
+  });
+}
+
+export async function startManualAlarmInRTDB(targetId: string, actor: UserProfile, orgId: string, kind: 'real' | 'simulacro'): Promise<void> {
+  const access = canControlMineAlarm(actor, orgId);
+  const ownerUid = auth.currentUser?.uid;
+  if (!ownerUid || !access.allowed) throw new Error(access.reason || 'Sesión no autorizada');
+  assertNotExperimentalBenchOperationalCommand(targetId, 'startManualAlarmInRTDB');
+  const result = await runTransaction(manualAlarmRef(orgId), (previous: ManualAlarmControl | null) => {
+    if (previous?.active) {
+      if (previous.ownerUid !== ownerUid || previous.kind !== kind || previous.targetId !== targetId) return;
+      return previous;
+    }
+    return { active: true, confirmed: false, ownerUid, kind, targetId, startedAt: Date.now() };
+  });
+  if (!result.committed) throw new Error('Ya existe una alarma manual activa. No se puede reemplazar su responsable.');
+  await set(ref(rtdb, `dispositivos/${targetId}/comando_web`), 'ENCENDER');
+  await waitForManualAlarmAck(targetId, 'PROCESADO_ON');
+  await runTransaction(manualAlarmRef(orgId), (control: ManualAlarmControl | null) =>
+    control?.active && control.ownerUid === ownerUid && control.targetId === targetId ? { ...control, confirmed: true } : undefined);
+  if (kind === 'real') {
+    await update(ref(rtdb, `emergencia/${orgId}`), { activa: true, esSimulacro: false, organizationId: orgId, timestamp: Date.now() });
+  }
+}
+
 export async function resetGatewayDataInRTDB(
   deviceId?: string,
   actingUser?: UserProfile | null
@@ -4194,6 +4254,8 @@ export async function resetGatewayDataInRTDB(
   const orgScopeId = actingUser?.organizationId || DEFAULT_ORGANIZATION.id;
   const targetId = deviceId || 'device_38A839E81F84';
   assertNotExperimentalBenchOperationalCommand(targetId, 'resetGatewayDataInRTDB');
+  const manual = await checkManualAlarmClose(orgScopeId, actingUser);
+  if (manual?.active) throw new Error('Finaliza la alarma manual antes de restablecer el dispositivo.');
   await update(ref(rtdb, `dispositivos/${targetId}`), resetPayload);
 
   if (targetId !== 'device_38A839E81F84' && orgScopeId === DEFAULT_ORGANIZATION.id) {
@@ -4254,6 +4316,11 @@ export async function toggleGatewayAlarmInRTDB(
 
   const primaryId = deviceId || 'device_38A839E81F84';
   assertNotExperimentalBenchOperationalCommand(primaryId, 'toggleGatewayAlarmInRTDB');
+  if (!active) {
+    const org = options?.organizationId || actingUser?.organizationId || DEFAULT_ORGANIZATION.id;
+    const manual = await checkManualAlarmClose(org, actingUser);
+    if (manual?.active) throw new Error('Usa el cierre autorizado de la alarma manual.');
+  }
   const targetSet = new Set<string>(
     filterOutExperimentalBenchDeviceIds([primaryId, ...(options?.targetDeviceIds || [])])
   );
@@ -4263,7 +4330,6 @@ export async function toggleGatewayAlarmInRTDB(
     Array.from(targetSet).map(async (id) => {
       try {
         await ensureValidDevicePayload(id, payload);
-        await set(ref(rtdb, `dispositivos/${id}/comando_web`), cmdStr).catch(() => {});
       } catch (err) {
         try {
           await set(ref(rtdb, `dispositivos/${id}/comando_web`), cmdStr);
@@ -4296,6 +4362,7 @@ export async function shutdownAlarmCompletelyInRTDB(
     DEFAULT_ORGANIZATION.id;
   const primaryId = deviceId || 'device_38A839E81F84';
   assertNotExperimentalBenchOperationalCommand(primaryId, 'shutdownAlarmCompletelyInRTDB');
+  const manual = await checkManualAlarmClose(orgScopeId, actingUser);
   const actorLabel = actingUser?.name || auth.currentUser?.email || 'Administrador';
   const devPayload: Record<string, any> = {
     comando_web: 'APAGAR',
@@ -4311,7 +4378,7 @@ export async function shutdownAlarmCompletelyInRTDB(
     last_update_server: now,
   };
 
-  if (options?.resetSensorBaselines) {
+  if (options?.resetSensorBaselines && !manual?.active) {
     devPayload.CO = 45;
     devPayload.PM2_5 = 25;
     devPayload.estado_adquisicion = 'activo';
@@ -4320,11 +4387,16 @@ export async function shutdownAlarmCompletelyInRTDB(
   const targetSet = new Set<string>(
     filterOutExperimentalBenchDeviceIds([primaryId, ...(options?.targetDeviceIds || [])])
   );
-  await Promise.all(
+  if (manual?.active) {
+    // Cerrar el mismo dispositivo que recibió la orden inicial, sin falsear su telemetría.
+    await set(ref(rtdb, `dispositivos/${manual.targetId}/comando_web`), 'APAGAR');
+    await waitForManualAlarmAck(manual.targetId, 'PROCESADO_OFF');
+    await update(ref(rtdb, `dispositivos/${manual.targetId}`), { simulacro_activo: false, estado_adquisicion: 'activo' });
+    await update(manualAlarmRef(orgScopeId), { active: false, closedAt: now, closedBy: auth.currentUser?.uid || actorLabel });
+  } else await Promise.all(
     Array.from(targetSet).map(async (id) => {
       try {
         await ensureValidDevicePayload(id, devPayload);
-        await set(ref(rtdb, `dispositivos/${id}/comando_web`), 'APAGAR').catch(() => {});
       } catch (err) {
         try {
           await set(ref(rtdb, `dispositivos/${id}/comando_web`), 'APAGAR');
@@ -4412,7 +4484,8 @@ export async function broadcastDrillToRTDB(
   active: boolean,
   drillType: string | null = 'gas_critico',
   primaryDeviceId: string = 'device_38A839E81F84',
-  organizationId: string = DEFAULT_ORGANIZATION.id
+  organizationId: string = DEFAULT_ORGANIZATION.id,
+  actingUser?: UserProfile | null
 ): Promise<void> {
   assertNotExperimentalBenchOperationalCommand(primaryDeviceId, 'broadcastDrillToRTDB');
   try {
@@ -4421,28 +4494,18 @@ export async function broadcastDrillToRTDB(
     const devIds = filterOutExperimentalBenchDeviceIds([primaryDeviceId || 'device_38A839E81F84']);
 
     if (active) {
-      const isGas = drillType === 'gas_critico';
-      const isPolvo = drillType === 'incendio_polvo';
+      if (!actingUser) throw new Error('Se requiere un usuario autorizado para iniciar el simulacro.');
+      await startManualAlarmInRTDB(primaryDeviceId, actingUser, orgId, 'simulacro');
 
       const drillPayload = {
-        CO: isGas ? 1250 : 45,
-        PM2_5: isPolvo ? 650 : 25,
-        temperatura: isGas ? 31.4 : 24.5,
-        comando_web: 'ENCENDER',
         silencio_remoto: false,
-        alarma: true,
-        alarma_activa: true,
-        buzzer: true,
-        luz: true,
-        iluminacion_led: true,
         estado_adquisicion: 'simulacro',
         simulacro_activo: true,
         tipo_simulacro: drillType || 'gas_critico',
-        last_update_server: now,
       };
 
       for (const id of devIds) {
-        await ensureValidDevicePayload(id, drillPayload).catch(() => {});
+        await update(ref(rtdb, `dispositivos/${id}`), drillPayload);
       }
 
       await update(ref(rtdb, `simulacro/${orgId}`), {
@@ -4457,7 +4520,7 @@ export async function broadcastDrillToRTDB(
             : 'Simulacro General de Evacuación Minera (DS 132)',
         iniciadoPor: 'Consola Central MineSafe',
         timestamp: now,
-      }).catch(() => {});
+      });
 
       await update(ref(rtdb, `emergencia/${orgId}`), {
         activa: true,
@@ -4465,14 +4528,16 @@ export async function broadcastDrillToRTDB(
         organizationId: orgId,
         tipo: drillType || 'gas_critico',
         timestamp: now,
-      }).catch(() => {});
+      });
     } else {
-      await resetGatewayDataInRTDB(primaryDeviceId);
+      if (!actingUser) throw new Error('Se requiere un usuario autorizado para finalizar el simulacro.');
+      await shutdownAlarmCompletelyInRTDB(primaryDeviceId, actingUser, { organizationId: orgId });
       await update(ref(rtdb, `simulacro/${orgId}`), { activo: false, finalizado: true, organizationId: orgId, timestamp: now }).catch(() => {});
       await update(ref(rtdb, `emergencia/${orgId}`), { activa: false, organizationId: orgId, timestamp: now }).catch(() => {});
     }
   } catch (err) {
     console.warn('Error broadcasting drill to RTDB:', err);
+    throw err;
   }
 }
 
@@ -4626,7 +4691,7 @@ export async function broadcastAlertToRTDB(alert: SafetyAlert): Promise<void> {
   await set(alertRef, payload);
 
   // If it's a critical alert, activate alarma and buzzer on RTDB devices so hardware/web react
-  if (alert.severity === 'critico') {
+  if (alert.severity === 'critico' && !alert.id.startsWith('alt-drill-')) {
     const devIds = Array.from(new Set([alert.sensorId, 'device_38A839E81F84']));
     for (const id of devIds) {
       await ensureValidDevicePayload(id, {
@@ -5230,10 +5295,17 @@ function normalizeThresholdConfigSnapshot(
 /**
  * Escucha las configuraciones de umbrales permitidas según rol y dispositivos de la organización
  */
+export type ThresholdReadStatus = 'pendiente' | 'leido' | 'ausente' | 'error';
+export type ThresholdReadStatuses = Record<string, ThresholdReadStatus>;
+
 export function subscribeToAllThresholdConfigs(
   callback: (configs: Record<string, DeviceThresholdsConfig>) => void,
-  scope?: RTDBSubscriptionScope
+  scope?: RTDBSubscriptionScope,
+  onReadStatus?: (statuses: ThresholdReadStatuses) => void
 ): () => void {
+  const statuses: ThresholdReadStatuses = { '*': 'pendiente' };
+  const reportStatus = () => onReadStatus?.({ ...statuses });
+  reportStatus();
   if (scope?.role && !isGlobalMineSafeAdmin(scope.role)) {
     const watchedIds = Array.from(
       new Set(['global', ...(scope.deviceIds || []).filter(Boolean)])
@@ -5246,6 +5318,8 @@ export function subscribeToAllThresholdConfigs(
       onValue(
         ref(rtdb, `configuracion_alertas/${targetId}`),
         (snapshot) => {
+          statuses[targetId] = snapshot.exists() ? 'leido' : 'ausente';
+          reportStatus();
           if (snapshot.exists()) {
             result[targetId] = normalizeThresholdConfigSnapshot(targetId, snapshot.val());
           } else if (targetId === 'global') {
@@ -5256,6 +5330,8 @@ export function subscribeToAllThresholdConfigs(
           callback({ ...result });
         },
         (err) => {
+          statuses[targetId] = 'error';
+          reportStatus();
           console.warn(`Error subscribing to threshold config /configuracion_alertas/${targetId}:`, err?.message || err);
         }
       )
@@ -5269,19 +5345,26 @@ export function subscribeToAllThresholdConfigs(
   const configsRef = ref(rtdb, 'configuracion_alertas');
 
   return onValue(configsRef, (snapshot) => {
+    Object.keys(statuses).forEach(key => delete statuses[key]);
+    statuses['*'] = 'ausente';
     const result: Record<string, DeviceThresholdsConfig> = {};
     if (snapshot.exists()) {
       const data = snapshot.val();
       Object.keys(data).forEach((key) => {
         result[key] = normalizeThresholdConfigSnapshot(key, data[key]);
+        statuses[key] = 'leido';
       });
     }
     if (!result['global']) {
       result['global'] = { ...DEFAULT_GLOBAL_THRESHOLDS };
     }
+    reportStatus();
     callback(result);
   }, (err) => {
+    Object.keys(statuses).forEach(key => delete statuses[key]);
+    statuses['*'] = 'error';
     console.warn('Error subscribing to all threshold configs:', err);
+    reportStatus();
     callback({ global: DEFAULT_GLOBAL_THRESHOLDS });
   });
 }

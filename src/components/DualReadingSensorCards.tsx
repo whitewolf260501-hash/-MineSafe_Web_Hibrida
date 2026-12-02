@@ -1,3 +1,5 @@
+import { deviceReadings, aggregateStates, type ReadingState } from '../services/readingState';
+import { alertEngine } from '../services/alertEngine';
 import React from 'react';
 import { 
   Flame, 
@@ -66,91 +68,50 @@ export const DualReadingSensorCards: React.FC<DualReadingSensorCardsProps> = ({
     : undefined;
 
   const isOnline = Boolean(device?.gatewayOnline);
+  const demoPM25 = isOnline && typeof device.demoPM25 === 'number' && Number.isFinite(device.demoPM25)
+    ? device.demoPM25 : undefined;
 
-  // 1. Monóxido de Carbono / Gases (MQ-2) Evaluation
-  let coStatusColor: 'verde' | 'amarillo' | 'rojo' = 'verde';
-  let coFriendlyLabel = 'Aire Limpio / Seguro';
+  // Último reporte positivo, únicamente como referencia visual histórica.
+  const pmReportTime = device.lastUpdateServer ?? 0;
+  const pmValid = isOnline && !pmFault && typeof pmVal === 'number' && Number.isFinite(pmVal) && pmVal >= 0 && pmVal < 4095;
+  const [pmLastPositive, setPmLastPositive] = React.useState<{ id: string; time: number; value: number } | null>(null);
+  React.useEffect(() => {
+    setPmLastPositive(previous => {
+      if (pmValid && pmVal! > 0 && pmReportTime > 0 && (!previous || previous.id !== device.id || pmReportTime > previous.time)) {
+        return { id: device.id, time: pmReportTime, value: pmVal! };
+      }
+      return previous?.id === device.id ? previous : null;
+    });
+  }, [device.id, pmReportTime, pmValid, pmVal]);
+  const pmCurrentPositive = pmValid && pmVal! > 0 && pmReportTime > 0;
+  const pmDisplay = pmCurrentPositive && (!pmLastPositive || pmLastPositive.id !== device.id || pmReportTime >= pmLastPositive.time)
+    ? { id: device.id, time: pmReportTime, value: pmVal! }
+    : pmLastPositive?.id === device.id ? pmLastPositive : null;
 
-  if (coFault || coVal === undefined || !Number.isFinite(coVal)) {
-    coStatusColor = 'amarillo';
-    coFriendlyLabel = 'Falla de Sensor / Sin Lectura Válida';
-  } else if (!isOnline) {
-    if (coVal === 4095) {
-      coStatusColor = 'amarillo';
-      coFriendlyLabel = 'Saturación ADC (4095) · Medición no válida (Desconectado)';
-    } else {
-      coStatusColor = 'amarillo';
-      coFriendlyLabel = 'Dispositivo Desconectado (Sin datos vigentes)';
-    }
-  } else if (coVal === 4095) {
-    coStatusColor = 'amarillo';
-    coFriendlyLabel = 'Saturación ADC (4095) · Medición no válida';
-  } else if (device.isBenchTelemetry) {
-    coStatusColor = 'verde';
-    coFriendlyLabel = 'Lectura de banco (prototipo académico, sin alerta operacional)';
-  } else if (coVal >= 500) {
-    coStatusColor = 'rojo';
-    coFriendlyLabel = '¡PELIGRO: Nivel Crítico! (Matriz LED, Audio I2S y TFT activos)';
-  } else if (coVal >= 350) {
-    coStatusColor = 'amarillo';
-    coFriendlyLabel = 'Precaución: Presencia de gas (ADC raw)';
-  }
-
-  // 2. Calidad de Aire / Polvo en suspensión (Sensor óptico OPEN-SMART) Evaluation
-  let pmStatusColor: 'verde' | 'amarillo' | 'rojo' = 'verde';
-  let pmFriendlyLabel = 'Baja densidad estimada de partículas';
-
-  if (pmFault || pmVal === undefined || !Number.isFinite(pmVal)) {
-    pmStatusColor = 'amarillo';
-    pmFriendlyLabel = 'Falla de Sensor / Sin Lectura Válida';
-  } else if (!isOnline) {
-    if (pmVal === 4095) {
-      pmStatusColor = 'amarillo';
-      pmFriendlyLabel = 'Saturación ADC (4095) · Medición no válida (Desconectado)';
-    } else {
-      pmStatusColor = 'amarillo';
-      pmFriendlyLabel = 'Dispositivo Desconectado (Sin Transmisión)';
-    }
-  } else if (pmVal === 4095) {
-    pmStatusColor = 'amarillo';
-    pmFriendlyLabel = 'Saturación ADC (4095) · Medición no válida';
-  } else if (device.isBenchTelemetry) {
-    pmStatusColor = 'verde';
-    pmFriendlyLabel = 'Estimación óptica OPEN-SMART en banco (sin calibración oficial)';
-  } else if (pmVal >= 150) {
-    pmStatusColor = 'rojo';
-    pmFriendlyLabel = '¡Atmósfera saturada / Peligro respiratorio!';
-  } else if (pmVal >= 55) {
-    pmStatusColor = 'amarillo';
-    pmFriendlyLabel = 'Polvo moderado (estimación)';
-  }
-
-  // 3. Confort Térmico (DHT11) Evaluation
-  let thermalFriendlyLabel = 'Ambiente Agradable';
-  let thermalStatusColor: 'verde' | 'amarillo' | 'rojo' = 'verde';
-
-  if (tempFault || humFault || tempVal === undefined || humVal === undefined) {
-    thermalFriendlyLabel = 'Falla Lectura DHT11 (null/NaN)';
-    thermalStatusColor = 'amarillo';
-  } else if (!isOnline) {
-    thermalFriendlyLabel = 'Gateway Desconectado (Sin Transmisión)';
-    thermalStatusColor = 'amarillo';
-  } else if (tempVal === 0 && humVal === 0) {
-    thermalFriendlyLabel = 'Sin Lectura DHT11 (En Espera)';
-    thermalStatusColor = 'amarillo';
-  } else if (tempVal > 30) {
-    thermalFriendlyLabel = 'Calor Excesivo';
-    thermalStatusColor = 'rojo';
-  } else if (tempVal < 10 && tempVal > 0) {
-    thermalFriendlyLabel = 'Ambiente Frío';
-    thermalStatusColor = 'amarillo';
-  } else if (humVal < 25 && humVal > 0) {
-    thermalFriendlyLabel = 'Ambiente Muy Seco';
-    thermalStatusColor = 'amarillo';
-  } else if (humVal > 80) {
-    thermalFriendlyLabel = 'Humedad Saturada';
-    thermalStatusColor = 'amarillo';
-  }
+  const diagnostics = alertEngine.getConfigDiagnostics(device.id);
+  const { config } = diagnostics;
+  const pmThresholds = config.pm25;
+  // Clasificación visual de un escenario de demostración, nunca de la seguridad del aire.
+  const demoThresholdsValid = pmThresholds?.activo &&
+    [pmThresholds.preventivo, pmThresholds.advertencia, pmThresholds.critico].every(Number.isFinite) &&
+    pmThresholds.preventivo < pmThresholds.advertencia && pmThresholds.advertencia < pmThresholds.critico;
+  const demoStatus = demoPM25 === undefined || !demoThresholdsValid ? 'Sin rango' :
+    demoPM25 >= pmThresholds.critico ? 'Crítico' : demoPM25 >= pmThresholds.preventivo ? 'Preventivo' : 'Óptimo';
+  const pmRangeReady = pmCurrentPositive && pmThresholds?.activo &&
+    [pmThresholds.preventivo, pmThresholds.advertencia, pmThresholds.critico].every(Number.isFinite) &&
+    pmThresholds.preventivo < pmThresholds.advertencia && pmThresholds.advertencia < pmThresholds.critico;
+  const pmRange = !pmRangeReady ? null : pmVal! >= pmThresholds.critico ? 'critico' :
+    pmVal! >= pmThresholds.advertencia ? 'advertencia' : pmVal! >= pmThresholds.preventivo ? 'preventivo' : 'bajo';
+  const pmRangeLabel = pmRange === 'critico' ? 'Crítico (ref.)' : pmRange === 'advertencia' ? 'Advertencia (ref.)' :
+    pmRange === 'preventivo' ? 'Preventivo (ref.)' : pmRange === 'bajo' ? 'Bajo umbral (ref.)' : pmCurrentPositive ? 'Sin rango' : 'En espera';
+  const readings = deviceReadings(device, config);
+  const [gas, dust, temp, hum] = readings;
+  const label = (state: ReadingState) => ({normal:'Dentro del rango experimental', critico:'Nivel preventivo / advertencia (prototipo)', peligroso:'Nivel peligroso (prototipo)', sin_datos:'Sin datos válidos o alerta deshabilitada'}[state]);
+  const color = (state: ReadingState): 'verde' | 'amarillo' | 'rojo' => state === 'normal' ? 'verde' : state === 'peligroso' ? 'rojo' : 'amarillo';
+  const thermalState = aggregateStates([temp.state, hum.state]);
+  const coStatusColor = color(gas.state), pmStatusColor = color(dust.state), thermalStatusColor = color(thermalState);
+  const compactLabel = (state: ReadingState) => state === 'sin_datos' ? 'Estado no evaluable' : label(state);
+  const coFriendlyLabel = compactLabel(gas.state), pmFriendlyLabel = compactLabel(dust.state), thermalFriendlyLabel = compactLabel(thermalState);
 
   const batteryDisplay = device.batteryReported
     ? `Batería: ${device.batteryPct}%`
@@ -165,7 +126,7 @@ export const DualReadingSensorCards: React.FC<DualReadingSensorCardsProps> = ({
             <span>Monitoreo Atmosférico: Lectura Rápida &amp; Datos Técnicos</span>
           </h3>
           <p className="text-xs text-slate-400">
-            Interpretación directa y valores técnicos reales para operación en terreno y supervisión.
+            Lecturas del prototipo; las demostraciones se identifican como simuladas y no son mediciones de seguridad.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -215,17 +176,10 @@ export const DualReadingSensorCards: React.FC<DualReadingSensorCardsProps> = ({
               </span>
             </div>
 
-            <span className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wide ${
-              coStatusColor === 'verde' ? 'bg-emerald-950 text-emerald-300 border border-emerald-700' :
-              coStatusColor === 'amarillo' ? 'bg-amber-950 text-amber-300 border border-amber-700' :
-              'bg-rose-950 text-rose-200 border border-rose-600 animate-bounce'
-            }`}>
-              {coStatusColor === 'verde' ? 'Verde' : coStatusColor === 'amarillo' ? 'Amarillo' : 'Rojo Crítico'}
-            </span>
           </div>
 
           <div className="my-2">
-            <div className={`text-lg sm:text-xl font-black tracking-tight leading-snug ${
+            <div title={label(gas.state)} className={`text-sm font-semibold leading-snug ${
               coStatusColor === 'verde' ? 'text-emerald-300' :
               coStatusColor === 'amarillo' ? 'text-amber-300' :
               'text-rose-200'
@@ -273,17 +227,10 @@ export const DualReadingSensorCards: React.FC<DualReadingSensorCardsProps> = ({
               </span>
             </div>
 
-            <span className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wide ${
-              pmStatusColor === 'verde' ? 'bg-emerald-950 text-emerald-300 border border-emerald-700' :
-              pmStatusColor === 'amarillo' ? 'bg-amber-950 text-amber-300 border border-amber-700' :
-              'bg-rose-950 text-rose-200 border border-rose-600 animate-bounce'
-            }`}>
-              {pmStatusColor === 'verde' ? 'Verde' : pmStatusColor === 'amarillo' ? 'Amarillo' : 'Rojo Crítico'}
-            </span>
           </div>
 
           <div className="my-2">
-            <div className={`text-lg sm:text-xl font-black tracking-tight leading-snug ${
+            <div title={label(dust.state)} className={`text-sm font-semibold leading-snug ${
               pmStatusColor === 'verde' ? 'text-emerald-300' :
               pmStatusColor === 'amarillo' ? 'text-amber-300' :
               'text-rose-200'
@@ -331,23 +278,24 @@ export const DualReadingSensorCards: React.FC<DualReadingSensorCardsProps> = ({
               </span>
             </div>
 
-            <span className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wide ${
-              thermalStatusColor === 'verde' ? 'bg-emerald-950 text-emerald-300 border border-emerald-700' :
-              thermalStatusColor === 'amarillo' ? 'bg-amber-950 text-amber-300 border border-amber-700' :
-              'bg-rose-950 text-rose-200 border border-rose-600'
-            }`}>
-              {thermalStatusColor === 'verde' ? 'Óptimo' : 'Revisión'}
-            </span>
           </div>
 
           <div className="my-2">
-            <div className={`text-lg sm:text-xl font-black tracking-tight leading-snug ${
+            <div title={label(thermalState)} className={`text-sm font-semibold leading-snug ${
               thermalStatusColor === 'verde' ? 'text-emerald-300' :
               thermalStatusColor === 'amarillo' ? 'text-amber-300' :
               'text-rose-200'
             }`}>
-              {thermalFriendlyLabel}
+              {!isOnline ? 'Gateway Desconectado (Sin Transmisión)' : thermalFriendlyLabel}
             </div>
+            <details className="mt-2 text-xs text-slate-400">
+              <summary className="cursor-pointer">Detalles del diagnóstico</summary>
+              <div>Umbrales preventivos utilizados: {config.temperatura.preventivo} °C · {config.humedad.preventivo} %</div>
+              <div>Origen en memoria: {diagnostics.source}</div>
+              <div>Nodo {device.id}: {diagnostics.individualStatus} · Global: {diagnostics.globalStatus}</div>
+              <div>Temperatura: {label(temp.state)} · Humedad: {label(hum.state)}</div>
+              <div>La lectura de Firebase no confirma por sí sola la aplicación en el ESP32.</div>
+            </details>
           </div>
 
           <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
@@ -448,13 +396,15 @@ export const DualReadingSensorCards: React.FC<DualReadingSensorCardsProps> = ({
                 },
                 {
                   id: 'pm25',
-                  title: 'MATERIAL PARTICULADO (PM2.5)',
-                  value: !isOnline || pmFault ? '--' : (pmFormatted ?? pmVar?.value ?? '--'),
-                  unit: 'µg/m³',
+                  title: demoPM25 !== undefined ? 'PM2.5 · DEMO' : 'PM2.5 (ÚLTIMO VALOR POSITIVO)',
+                  value: demoPM25 !== undefined ? demoPM25.toFixed(1) : pmDisplay ? pmDisplay.value : '--',
+                  unit: demoPM25 !== undefined || pmDisplay ? 'µg/m³' : '',
                   trendLabel: !isOnline
                     ? 'Sin señal'
                     : pmVal === 4095
                     ? 'Saturación ADC'
+                    : !pmCurrentPositive
+                    ? 'Referencia histórica'
                     : device.isBenchTelemetry
                     ? 'Banco OPEN-SMART'
                     : (pmVal ?? 0) >= 55 || pmVar?.trend === 'alza critica'
@@ -465,22 +415,20 @@ export const DualReadingSensorCards: React.FC<DualReadingSensorCardsProps> = ({
                     pmVal !== 4095 &&
                     !device.isBenchTelemetry &&
                     ((pmVal ?? 0) >= 55 || pmVar?.trend === 'alza critica'),
-                  statusLabel: !isOnline
+                  statusLabel: demoPM25 !== undefined ? `${demoStatus} (demo)` : !isOnline
                     ? 'Offline'
                     : pmVal === 4095
                     ? 'No válida (SAT)'
                     : device.isBenchTelemetry
                     ? 'Banco (sin cal.)'
-                    : pmVar?.statusLabel ||
-                      (pmStatusColor === 'verde' ? 'Adecuado' : pmStatusColor === 'amarillo' ? 'Moderado' : 'Crítico'),
-                  statusTone: !isOnline
+                    : pmRangeLabel,
+                  statusTone: demoPM25 !== undefined ? 'desconectado' : !isOnline
                     ? 'desconectado'
                     : pmVal === 4095
                     ? 'advertencia'
                     : device.isBenchTelemetry
                     ? 'normal'
-                    : pmVar?.status ||
-                      (pmStatusColor === 'rojo' ? 'critico' : pmStatusColor === 'amarillo' ? 'advertencia' : 'normal'),
+                    : pmRange === 'critico' ? 'critico' : 'advertencia',
                   icon: <Sun className="w-4 h-4 text-cyan-400" />,
                 },
               ]
@@ -549,6 +497,11 @@ export const DualReadingSensorCards: React.FC<DualReadingSensorCardsProps> = ({
                       </span>
                       <span className="text-xs font-semibold text-cyan-300">{card.unit}</span>
                     </div>
+                    {card.id === 'pm25' && demoPM25 !== undefined ? null : card.id === 'pm25' ? (
+                      <div className="mt-1 text-[11px] font-semibold text-amber-400" title={pmValid && pmVal === 0 ? 'El reporte actual del firmware es cero; se conserva el último valor positivo.' : 'Estimación experimental del sensor'}>
+                        {pmCurrentPositive ? 'Reporte actual' : 'Último positivo · en espera de otro'}
+                      </div>
+                    ) : (
                     <div
                       className={`mt-1 flex items-center gap-1 text-[11px] font-semibold ${
                         card.isAlertTrend ? 'text-amber-400' : 'text-slate-400'
@@ -561,10 +514,11 @@ export const DualReadingSensorCards: React.FC<DualReadingSensorCardsProps> = ({
                       )}
                       <span>{card.trendLabel}</span>
                     </div>
+                    )}
                   </div>
 
                   <div className="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px]">
-                    <span className="text-slate-500">Última act.: {device.lastPing || 'en vivo'}</span>
+                    <span className="text-slate-500">{card.id === 'pm25' ? (demoPM25 !== undefined ? 'Escenario de prueba' : pmDisplay ? `Medición: ${new Date(pmDisplay.time).toLocaleString('es-CL')}` : 'Sin valor previo') : `Última act.: ${device.lastPing || 'en vivo'}`}</span>
                     <span
                       className={`font-bold ${
                         card.statusTone === 'critico'

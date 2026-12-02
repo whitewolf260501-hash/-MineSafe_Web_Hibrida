@@ -38,6 +38,14 @@ class SoundAlertService {
     return this.isMuted;
   }
 
+  public unlockAudio(): void {
+    try {
+      this.getContext();
+    } catch {
+      // Browser audio is still subject to its autoplay policy.
+    }
+  }
+
   // Dual tone industrial safety alert (880Hz / 440Hz pulse)
   public playCriticalAlert(): void {
     if (this.isMuted) return;

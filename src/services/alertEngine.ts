@@ -81,6 +81,22 @@ class AlertEngine {
     return this.deviceConfigs.get(deviceId) || this.globalConfig;
   }
 
+  // Diagnóstico de procedencia; no modifica la evaluación ni las alarmas.
+  private thresholdReadStatuses: import('./firebase').ThresholdReadStatuses = { '*': 'pendiente' };
+
+  public setThresholdReadStatuses(statuses: import('./firebase').ThresholdReadStatuses) {
+    this.thresholdReadStatuses = statuses;
+  }
+
+  public getConfigDiagnostics(deviceId: string) {
+    const individual = this.deviceConfigs.has(deviceId);
+    const config = this.getConfigForDevice(deviceId);
+    const statusFor = (id: string) => this.thresholdReadStatuses[id] || this.thresholdReadStatuses['*'] || 'pendiente';
+    const source = individual ? 'Individual en memoria' : config.actualizado_por === DEFAULT_GLOBAL_THRESHOLDS.actualizado_por ? 'Predeterminado / respaldo' : 'Global en memoria';
+    const statusLabels = { pendiente: 'Sin confirmar', leido: 'Registro leído', ausente: 'Sin registro', error: 'Error de lectura' } as const;
+    return { config, source, individualStatus: statusLabels[statusFor(deviceId)], globalStatus: statusLabels[statusFor('global')] };
+  }
+
   public processDeviceTelemetry(
     device: SensorDevice,
     customConfig?: DeviceThresholdsConfig
@@ -246,7 +262,7 @@ class AlertEngine {
           newEvents.push(eventRecord);
 
           const effectiveNotifications = varConfig.notificaciones || silenceExpired;
-          if (effectiveNotifications && (currentLevel === 'advertencia' || currentLevel === 'critico')) {
+          if (effectiveNotifications) {
             this.persistenceHandlers.playSound(currentLevel === 'critico' ? 'critico' : 'advertencia');
           }
 

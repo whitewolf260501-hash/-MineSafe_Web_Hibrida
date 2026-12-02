@@ -801,7 +801,7 @@ export const InteractiveDeviceChartAndUsers: React.FC<InteractiveDeviceChartAndU
           },
         ]
       : []),
-  ];
+  ].filter(sensor => !['co2', 'ch4', 'o2', 'ventilation', 'noise'].includes(sensor.id) || sensor.hasData);
 
   // Filter timeline points to chartDevices IDs if available
   const chartDeviceIds = useMemo(() => new Set(chartDevices.map((d) => d.id)), [chartDevices]);
@@ -1286,9 +1286,9 @@ export const InteractiveDeviceChartAndUsers: React.FC<InteractiveDeviceChartAndU
             ) : (
               <div
                 className={`grid ${
-                  effectiveShowExtendedChartVars
+                  allSensorBars.length > 5
                     ? 'grid-cols-3 sm:grid-cols-5 lg:grid-cols-9'
-                    : 'grid-cols-3 sm:grid-cols-6'
+                    : allSensorBars.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2 sm:grid-cols-5'
                 } gap-3 sm:gap-4 items-end pt-6 pb-2 min-h-[260px]`}
               >
                 {allSensorBars.map((sensor) => {

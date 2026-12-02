@@ -1,3 +1,4 @@
+import { deviceReadings, aggregateStates } from './services/readingState';
 import React, { useState, useEffect, useCallback, useMemo, Suspense, lazy } from 'react';
 import { Navbar } from './components/Navbar';
 import { DashboardView } from './components/DashboardView';
@@ -135,6 +136,8 @@ import {
   acknowledgeAlertInRTDB,
   subscribeToRTDBAlerts,
   subscribeToRTDBDrill,
+  subscribeToManualAlarm,
+  startManualAlarmInRTDB,
   resolveAlertInRTDB,
   resolveActiveAlertsInRTDB,
   saveDrillDebriefInRTDB,
@@ -294,7 +297,14 @@ export default function App({
   const [isFirebaseConnected, setIsFirebaseConnected] = useState<boolean>(false);
   const [isAlarmActive, setIsAlarmActive] = useState<boolean>(false);
   const [isLightActive, setIsLightActive] = useState<boolean>(false);
-  const [dismissEmergencyBanner, setDismissEmergencyBanner] = useState<boolean>(false);
+  const [, setDismissEmergencyBanner] = useState<boolean>(false);
+  const [thresholdRevision, setThresholdRevision] = useState(0);
+  const [showMeasurementDetails, setShowMeasurementDetails] = useState(false);
+  useEffect(() => {
+    const unlockAudio = () => soundAlert.unlockAudio();
+    window.addEventListener('click', unlockAudio, { once: true });
+    return () => window.removeEventListener('click', unlockAudio);
+  }, []);
   const [isDrillActive, setIsDrillActive] = useState<boolean>(false);
   const [drillType, setDrillType] = useState<DrillType | null>(null);
   const [platformConfig, setPlatformConfig] = useState<PlatformConfig>(DEFAULT_PLATFORM_CONFIG);
@@ -621,7 +631,11 @@ export default function App({
           alertEngine.setDeviceConfig(id, cfg);
         }
       });
-    }, subscriptionScope);
+      setThresholdRevision(v => v + 1);
+    }, subscriptionScope, (statuses) => {
+      alertEngine.setThresholdReadStatuses(statuses);
+      setThresholdRevision(v => v + 1);
+    });
 
     return () => {
       unsubThresholds();
@@ -644,6 +658,20 @@ export default function App({
       .catch(() => {});
 
     const drillOrgId = effectiveOrgId === 'all' ? DEFAULT_ORGANIZATION.id : effectiveOrgId;
+    let hadManualControl = false;
+    const unsubManual = subscribeToManualAlarm(drillOrgId, control => {
+      if (control?.active) {
+        hadManualControl = true;
+        setIsAlarmActive(true); // orden persistente; el reporte del nodo confirma su estado físico
+        setEvacuationActive(control.kind === 'real' && control.confirmed === true);
+        setDismissEmergencyBanner(false);
+      } else if (hadManualControl) {
+        hadManualControl = false;
+        setEvacuationActive(false);
+        setIsAlarmActive(false);
+        setIsLightActive(false);
+      }
+    });
     const unsubDrill = subscribeToRTDBDrill((drillState) => {
       if (drillState.active) {
         setIsDrillActive(true);
@@ -654,8 +682,6 @@ export default function App({
       } else {
         setIsDrillActive(false);
         setDrillType(null);
-        setIsAlarmActive(false);
-        setIsLightActive(false);
       }
     }, drillOrgId);
 
@@ -663,6 +689,7 @@ export default function App({
       cancelled = true;
       unsubConn();
       unsubDrill();
+      unsubManual();
     };
   }, [subscriptionScope, effectiveOrgId]);
 
@@ -1149,7 +1176,7 @@ export default function App({
     if (operationalVisibleDevices.length > 0) {
       alertEngine.processAllDevices(operationalVisibleDevices);
     }
-  }, [operationalVisibleDevices]);
+  }, [operationalVisibleDevices, thresholdRevision]);
 
   // Synchronize dashboard variables directly with the real active device from RTDB + real telemetry history
   useEffect(() => {
@@ -1810,7 +1837,7 @@ export default function App({
 
     try {
       await shutdownAlarmCompletelyInRTDB(targetId, currentUser, {
-        resetSensorBaselines: wasDrill,
+        resetSensorBaselines: false,
         organizationId: effectiveOrgId === 'all' ? currentUser.organizationId : effectiveOrgId,
         targetDeviceIds: propagationIds,
       });
@@ -1830,18 +1857,6 @@ export default function App({
         'Alarma y señalización detenidas desde consola de administración.',
         currentUser.name || 'Administración'
       ).catch(() => {});
-
-      const propSet = new Set(propagationIds);
-      setDevices(prev => prev.map(d => (propSet.has(d.id) || d.id === targetId) ? {
-        ...d,
-        alarmaActiva: false,
-        status: wasDrill ? 'normal' : d.status,
-        rawCO: wasDrill ? 45 : d.rawCO,
-        rawPM25: wasDrill ? 25 : d.rawPM25,
-        metrics: wasDrill
-          ? { ...d.metrics, co: 8.5, polvoPM: 25 }
-          : d.metrics,
-      } : d));
 
       const targetSummary = propagationIds.join(', ');
       setAlarmShutdownState('waiting_ack');
@@ -1924,6 +1939,22 @@ export default function App({
       showAlarmFeedback('Acceso denegado: Solo Administrador o SuperAdmin puede iniciar simulacros de emergencia.', 'error');
       return;
     }
+    const dev = visibleDevices.find(d => d.id === activeTelemetryDeviceId) || visibleDevices[0];
+    if (!dev || isExperimentalBenchDevice(dev) || isSimulatedDevice(dev)) {
+      showAlarmFeedback('Selecciona un dispositivo físico autorizado para el simulacro.', 'error');
+      return;
+    }
+    const drillOrgId = dev.organizationId || (effectiveOrgId === 'all' ? DEFAULT_ORGANIZATION.id : effectiveOrgId);
+    if (effectiveOrgId === 'all' && drillOrgId !== DEFAULT_ORGANIZATION.id) {
+      showAlarmFeedback('Selecciona la organización del dispositivo antes de iniciar el simulacro.', 'error');
+      return;
+    }
+    try {
+      await broadcastDrillToRTDB(true, type, dev.id, drillOrgId, currentUser);
+    } catch (err: any) {
+      showAlarmFeedback(err?.message || 'No se confirmó el simulacro en el ESP32.', 'error');
+      return;
+    }
     soundAlert.setMuted(false);
     soundAlert.startContinuousAlarm();
     setIsDrillActive(true);
@@ -1931,25 +1962,7 @@ export default function App({
     setIsAlarmActive(true);
     setIsLightActive(true);
     setDismissEmergencyBanner(false);
-
-    const dev = visibleDevices.find(d => d.id === activeTelemetryDeviceId) || visibleDevices[0];
-    if (dev) {
-      if (type === 'gas_critico') {
-        setDevices(prev => prev.map(d => d.id === dev.id ? {
-          ...d,
-          status: 'critico',
-          rawCO: 1250,
-          metrics: { ...d.metrics, co: 55.4 }
-        } : d));
-      } else if (type === 'incendio_polvo') {
-        setDevices(prev => prev.map(d => d.id === dev.id ? {
-          ...d,
-          status: 'critico',
-          rawPM25: 650,
-          metrics: { ...d.metrics, polvoPM: 650 }
-        } : d));
-      }
-    }
+    showAlarmFeedback('Simulacro: ESP32 confirmó recepción de ENCENDER. Actuadores requieren comprobación física.', 'success');
 
     const titleMap: Record<DrillType, string> = {
       gas_critico: '[SIMULACRO DS 132] Fuga Crítica de Monóxido de Carbono (CO > 50 ppm / 1250 ADC)',
@@ -1988,17 +2001,6 @@ export default function App({
     setAlerts(prev => [newAlert, ...prev]);
 
     // Broadcast drill and save drill alert to Firebase Realtime Database (/simulacro/{orgId} + /alertas)
-    const drillOrgId =
-      dev?.organizationId ||
-      (effectiveOrgId === 'all' ? DEFAULT_ORGANIZATION.id : effectiveOrgId);
-    await broadcastDrillToRTDB(
-      true,
-      type,
-      dev?.id || 'device_38A839E81F84',
-      drillOrgId
-    ).catch((err: any) => {
-      showAlarmFeedback(err?.message || 'Error al activar simulacro en Firebase RTDB.', 'error');
-    });
     await broadcastAlertToRTDB(newAlert).catch((err: any) => {
       showAlarmFeedback(err?.message || 'Error al guardar alerta de simulacro en Firebase RTDB.', 'error');
     });
@@ -2020,7 +2022,7 @@ export default function App({
 
     try {
       await shutdownAlarmCompletelyInRTDB(targetId, currentUser, {
-        resetSensorBaselines: true,
+        resetSensorBaselines: false,
         organizationId: effectiveOrgId === 'all' ? currentUser.organizationId : effectiveOrgId,
         targetDeviceIds: propagationIds,
       });
@@ -2031,16 +2033,6 @@ export default function App({
       setIsAlarmActive(false);
       setIsLightActive(false);
       setDismissEmergencyBanner(true);
-
-      const propSet = new Set(propagationIds);
-      setDevices(prev => prev.map(d => (propSet.has(d.id) || d.id === targetId) ? {
-        ...d,
-        status: 'normal',
-        alarmaActiva: false,
-        rawCO: 45,
-        rawPM25: 25,
-        metrics: { ...d.metrics, co: 8.5, polvoPM: 25 }
-      } : d));
 
       setAlerts(prev => prev.map(a => (a.id.startsWith('alt-drill-') && !a.resolved ? { ...a, resolved: true, acknowledged: true } : a)));
       await resolveActiveAlertsInRTDB(
@@ -2935,25 +2927,35 @@ export default function App({
   // An emergency in terrain MUST ONLY trigger if the device is ONLINE, NOT bench or simulated telemetry,
   // its channels are NOT in sensor fault, and ADC is NOT saturated (4095).
   const activeDevice = visibleDevices.find(d => d.id === activeTelemetryDeviceId) || visibleDevices[0];
-  const isDeviceOnline = Boolean(activeDevice?.gatewayOnline);
-  const isBenchDevice = Boolean(activeDevice?.isBenchTelemetry || isSimulatedDevice(activeDevice));
-  const activeFaults = new Set(activeDevice?.faultFields || []);
-  const rawGas = activeDevice?.rawCO !== undefined ? activeDevice.rawCO : activeDevice?.metrics?.co || 0;
-  const rawDust = activeDevice?.rawPM25 !== undefined ? activeDevice.rawPM25 : activeDevice?.metrics?.polvoPM || 0;
+  const bannerReadings = operationalVisibleDevices.flatMap(d => {
+    const cfg = alertEngine.getConfigForDevice(d.id);
+    return deviceReadings(d, cfg).map(r => {
+      const threshold = r.name === 'MQ-2' ? cfg.mq2 : r.name === 'PM2.5' ? cfg.pm25 : r.name === 'Temperatura' ? cfg.temperatura : cfg.humedad;
+      const level = r.state === 'peligroso' ? 'critico' : r.state === 'critico' && Number.isFinite(threshold?.advertencia)
+        ? (r.value! >= threshold.advertencia ? 'advertencia' : 'preventivo') : null;
+      return { ...r, device: d.name || d.id, deviceId: d.id, sector: d.sectorName || '', level, threshold: threshold?.preventivo, unit: threshold?.unidad || '' };
+    });
+  });
+  const measuredState = isFirebaseConnected ? aggregateStates(bannerReadings.map(r => r.state)) : 'sin_datos';
+  // Measurement severity and reported alarm output are independent indicators.
+  const bannerState = measuredState;
+  const reportedAlarmNodes = operationalVisibleDevices.filter(d => d.alarmaActiva);
+  const alarmReported = isAlarmActive || isDrillActive || reportedAlarmNodes.length > 0;
+  const bannerIssues = bannerReadings.filter(r => r.state === 'critico' || r.state === 'peligroso');
+  const preventiveNotices = isFirebaseConnected ? bannerReadings.filter(r => r.level === 'preventivo' && typeof r.value === 'number').map(r => ({ id: `${r.deviceId}:${r.name}`, device: r.device, sector: r.sector, variable: r.name, value: r.value!, threshold: r.threshold!, unit: r.unit })) : [];
+  const stateLabels = {normal: 'LECTURAS EN RANGO (PROTOTIPO)', critico: 'NIVELES PREVENTIVOS / ADVERTENCIA (PROTOTIPO)', peligroso: 'NIVELES PELIGROSOS (PROTOTIPO)', sin_datos: 'SIN DATOS VÁLIDOS O CONFIGURACIÓN INCOMPLETA'};
+  const stateColors = {
+    normal: { backgroundColor: '#00863D', color: '#FFFFFF' },
+    critico: { backgroundColor: '#F5D900', color: '#161616' },
+    peligroso: { backgroundColor: '#CE0000', color: '#FFFFFF' },
+    sin_datos: { backgroundColor: '#475569', color: '#FFFFFF' },
+  };
+  const hasMissingReadings = !isFirebaseConnected || bannerReadings.length === 0 || bannerReadings.some(r => r.state === 'sin_datos');
+  const forceMeasurementDetails = activeAlerts.length > 0 || bannerState === 'peligroso';
+  useEffect(() => {
+    if (forceMeasurementDetails) setShowMeasurementDetails(false);
+  }, [forceMeasurementDetails]);
 
-  const isGasCritical =
-    isDeviceOnline &&
-    !isBenchDevice &&
-    !activeFaults.has('CO') &&
-    rawGas < 4095 &&
-    rawGas >= platformConfig.metrics.emergencyGasThreshold;
-  const isDustCritical =
-    isDeviceOnline &&
-    !isBenchDevice &&
-    !activeFaults.has('PM2_5') &&
-    rawDust < 4095 &&
-    rawDust >= platformConfig.metrics.emergencyDustThreshold;
-  const isFieldEmergencyActive = (isGasCritical || isDustCritical || isAlarmActive || isDrillActive) && !dismissEmergencyBanner;
 
   const CONTROLLABLE_ORDER: ControllableTab[] = [
     'dashboard',
@@ -3105,73 +3107,32 @@ export default function App({
         </div>
       )}
 
-      {/* Global Emergency Banner (Prompt Req 4) */}
-      {isFieldEmergencyActive && (
-        <div className={`${
-          isDrillActive 
-            ? 'bg-amber-600 border-b-2 border-amber-900 shadow-amber-950' 
-            : 'bg-red-600 border-b-2 border-red-900 shadow-red-950'
-        } text-white font-black px-3 sm:px-4 py-3 shadow-2xl animate-pulse`}>
-          <div className="max-w-[1850px] w-full mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-            <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
-              <span className="flex h-3.5 w-3.5 relative shrink-0 mt-0.5 sm:mt-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-90"></span>
-                <span className={`relative inline-flex rounded-full h-3.5 w-3.5 ${isDrillActive ? 'bg-amber-300' : 'bg-yellow-300'}`}></span>
-              </span>
-              <ShieldAlert className="w-5 h-5 text-white shrink-0 animate-bounce" />
-              <span className="text-xs sm:text-sm md:text-base tracking-wide uppercase font-black drop-shadow min-w-0 break-words">
-                {isDrillActive ? (
-                  <>
-                    <span className="inline-block bg-black/60 px-2 py-0.5 rounded mr-2 mb-1 sm:mb-0 border-2 border-amber-200 text-amber-200">
-                      MODO SIMULACRO ACTIVO · NO ES UNA EMERGENCIA REAL
-                    </span>
-                    Entrenamiento DS 132: sirenas y lecturas forzadas temporalmente solo para validación operativa
-                  </>
-                ) : (
-                  '¡ALERTA ACTIVA EN TERRENO: Señalización Matriz LED MAX7219, Audio I2S y Pantalla TFT activados en el nodo!'
-                )}
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center justify-end gap-2 shrink-0">
-              <div className="hidden md:flex items-center gap-2 text-xs font-mono font-bold bg-black/40 px-2.5 py-1 rounded border border-white/20">
-                <span>{activeDevice?.name || activeDevice?.id}:</span>
-                {isGasCritical && <span>MQ-2 Crítico ({activeDevice?.rawCO || activeDevice?.metrics?.co} ADC)</span>}
-                {isGasCritical && isDustCritical && <span>•</span>}
-                {isDustCritical && <span>Polvo PM2.5 ({activeDevice?.rawPM25 || activeDevice?.metrics?.polvoPM} µg/m³)</span>}
-                {isDrillActive && <span>• [SIMULACRO OPERATIVO]</span>}
-              </div>
-              {canControlMineAlarm(currentUser).allowed ? (
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await handleShutdownAlarmCompletely();
-                  }}
-                  className={`px-2.5 py-1.5 ${
-                    isDrillActive ? 'bg-black text-amber-300 hover:bg-slate-900 border border-amber-400' : 'bg-white hover:bg-slate-100 text-red-700'
-                  } text-xs font-black uppercase rounded shadow transition-colors`}
-                >
-                  {isDrillActive ? 'Finalizar y Apagar Todo' : 'Detener Alarma y Señalización'}
-                </button>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-black/50 border border-white/25 text-[11px] font-bold text-amber-200">
-                  <Lock className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                  Control reservado a Administración
-                </span>
-              )}
-              {canControlMineAlarm(currentUser).allowed && (
-                <button
-                  type="button"
-                  onClick={() => setDismissEmergencyBanner(true)}
-                  className="p-1.5 hover:bg-black/20 text-white rounded transition-colors shrink-0"
-                  title="Descartar banner"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
+      {/* Compact when no incidents are pending; dangerous readings remain expanded. */}
+      <aside aria-label="Estado atmosférico" className="fixed bottom-4 left-4 z-40 w-[calc(100%-2rem)] max-w-sm max-h-[70vh] overflow-y-auto rounded-2xl shadow-2xl border border-slate-500/50">
+      <div role="status" aria-live="polite" className="px-4 py-3" style={stateColors[bannerState]}>
+        <div className="flex flex-col gap-3">
+          <div className="min-w-0">
+            <div className="font-black flex items-center gap-2"><ShieldAlert className="w-5 h-5 shrink-0" />{forceMeasurementDetails || showMeasurementDetails ? stateLabels[bannerState] : bannerState === 'critico' ? 'Lecturas preventivas (prototipo)' : stateLabels[bannerState]}</div>
+            {!forceMeasurementDetails && <div className="mt-1 flex items-center justify-between gap-2 text-xs">
+              <span>{activeAlerts.length} alertas registradas · {preventiveNotices.length} avisos preventivos{bannerIssues.length > 0 ? ` · ${bannerIssues.length} lecturas fuera de rango` : ''}</span>
+              <button type="button" aria-expanded={showMeasurementDetails} onClick={() => setShowMeasurementDetails(v => !v)} className="px-2 py-1 rounded bg-black/25 font-semibold shrink-0">{showMeasurementDetails ? 'Reducir' : 'Ver detalle'}</button>
+            </div>}
+            {(forceMeasurementDetails || showMeasurementDetails) && <>
+            <div className="text-xs mt-1">{!isFirebaseConnected ? 'Conexión Firebase no confirmada.' : 'Indicador experimental; no certifica seguridad atmosférica.'}</div>
+            {isFirebaseConnected && bannerIssues.length > 0 && <ul className="mt-2 space-y-2">
+              {bannerIssues.map((r, index) => <li key={`${r.device}-${r.name}-${index}`} className="rounded-lg px-3 py-2 text-xs font-semibold border border-current/40" style={stateColors[r.state]}>
+                {r.device}: {r.name} ({r.value}) · {r.level === 'critico' ? 'Crítico' : r.level === 'advertencia' ? 'Advertencia' : r.level === 'preventivo' ? 'Preventivo' : 'Fuera de rango'}
+              </li>)}
+            </ul>}
+            </>}
+            {hasMissingReadings && <div className="text-xs mt-1">Hay canales sin datos válidos o configuración activa.</div>}
           </div>
         </div>
-      )}
+      </div>
+      </aside>
+      {alarmReported && <div role="alert" className="bg-red-950 text-red-100 border-b border-red-700 px-4 py-2 text-sm font-bold">
+        {isDrillActive ? 'MODO SIMULACRO ACTIVO · NO ES UNA EMERGENCIA REAL' : 'ALARMA REPORTADA / ACTIVACIÓN WEB'} — {reportedAlarmNodes.length ? reportedAlarmNodes.map(d => `${d.name || d.id}: ${d.gatewayOnline ? 'activa según último reporte' : 'estado sin confirmar (sin conexión)'}`).join(' · ') : 'Activación web; actuación física no confirmada.'}
+      </div>}
 
       {/* Evacuation Alert Banner (if active) */}
       {evacuationActive && (
@@ -3182,7 +3143,7 @@ export default function App({
           </div>
           {currentUser.role !== 'operador' && (
             <button 
-              onClick={() => setEvacuationActive(false)}
+              onClick={() => { void handleShutdownAlarmCompletely(); }}
               className="p-1.5 hover:text-white text-rose-400 shrink-0"
               title="Cancelar estado de evacuación"
             >
@@ -3267,6 +3228,7 @@ export default function App({
             {currentTab === 'alertas' && (
               <AlertsView
                 alerts={scopedAlerts}
+                preventiveNotices={preventiveNotices}
                 devices={visibleDevices}
                 currentUser={currentUser}
                 platformConfig={platformConfig}
@@ -3676,15 +3638,29 @@ export default function App({
       {showEmergencyModal && currentUser.role !== 'operador' && (
         <EmergencyModal
           onClose={() => setShowEmergencyModal(false)}
-          onConfirmEvacuation={() => {
-            setEvacuationActive(true);
-            soundAlert.playCriticalAlert();
-            setIsAlarmActive(true);
-            setDismissEmergencyBanner(false);
-            if (activeDevice) {
-              toggleGatewayAlarmInRTDB(activeDevice.id, true, currentUser).catch((err: any) => {
-                showAlarmFeedback(err?.message || 'Error al activar alarma de evacuación en Firebase RTDB.', 'error');
-              });
+          onConfirmEvacuation={async () => {
+            if (!activeDevice || !currentUser || isExperimentalBenchDevice(activeDevice) || isSimulatedDevice(activeDevice)) {
+              showAlarmFeedback('Selecciona un dispositivo físico autorizado.', 'error');
+              return false;
+            }
+            const org = activeDevice.organizationId || (effectiveOrgId === 'all' ? DEFAULT_ORGANIZATION.id : effectiveOrgId);
+            if (effectiveOrgId === 'all' && org !== DEFAULT_ORGANIZATION.id) {
+              showAlarmFeedback('Selecciona la organización del dispositivo antes de iniciar la emergencia.', 'error');
+              return false;
+            }
+            try {
+              await startManualAlarmInRTDB(activeDevice.id, currentUser, org, 'real');
+              setEvacuationActive(true);
+              soundAlert.setMuted(false);
+              soundAlert.startContinuousAlarm();
+              setIsAlarmActive(true);
+              setIsLightActive(true);
+              setDismissEmergencyBanner(false);
+              showAlarmFeedback('ESP32 confirmó recepción de ENCENDER. Actuación física pendiente de comprobar.', 'success');
+              return true;
+            } catch (err: any) {
+              showAlarmFeedback(err?.message || 'Emergencia: orden física no confirmada.', 'error');
+              return false;
             }
           }}
           currentUser={currentUser}

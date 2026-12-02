@@ -1,6 +1,6 @@
-// MineSafe IoT (Build P094) - Service Worker Self-Unregister & Cache Cleaner
-// Elimina de forma permanente service workers y cachés antiguos para asegurar carga del bundle P094 en GitHub Pages.
-const SW_CLEANUP_VERSION = 'minesafe-p094';
+// MineSafe IoT (Build P096) - Service Worker Self-Unregister & Cache Cleaner
+// Elimina service workers y cachés antiguos para asegurar carga del bundle P096 en GitHub Pages.
+const SW_CLEANUP_VERSION = 'minesafe-p096';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

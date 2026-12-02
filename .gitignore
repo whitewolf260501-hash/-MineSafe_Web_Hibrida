@@ -24,3 +24,6 @@ serviceAccountKey.json
 *.key
 *.p12
 .firebase/
+
+# Metadatos del Explorador de Windows
+desktop.ini

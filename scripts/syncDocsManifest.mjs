@@ -4,14 +4,16 @@ import path from 'node:path';
 const rootDir = process.cwd();
 const outputFile = path.join(rootDir, 'src', 'data', 'generatedDocs.ts');
 
-const mdFiles = fs
-  .readdirSync(rootDir, { withFileTypes: true })
-  .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.md'))
-  .map((entry) => entry.name)
-  .sort((a, b) => a.localeCompare(b));
+const reportsDir = path.join(rootDir, 'documentacion', 'informes');
+const mdFiles = [rootDir, reportsDir]
+  .flatMap((directory) => fs
+    .readdirSync(directory, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.md'))
+    .map((entry) => ({ filename: entry.name, directory })))
+  .sort((a, b) => a.filename.localeCompare(b.filename));
 
-const entries = mdFiles.map((filename) => {
-  const content = fs.readFileSync(path.join(rootDir, filename), 'utf8');
+const entries = mdFiles.map(({ filename, directory }) => {
+  const content = fs.readFileSync(path.join(directory, filename), 'utf8');
   return `  ${JSON.stringify(filename)}: ${JSON.stringify(content)},`;
 });
 

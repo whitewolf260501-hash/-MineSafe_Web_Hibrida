@@ -709,7 +709,7 @@ async function runTests() {
 
   const rawDeliverables: Record<string, string> = {};
   for (const fname of P031_DELIVERABLE_FILENAMES) {
-    rawDeliverables[fname] = readRepoFile(fname);
+    rawDeliverables[fname] = readRepoFile(`documentacion/informes/${fname}`);
   }
   rawDeliverables['README.md'] = readRepoFile('README.md');
 

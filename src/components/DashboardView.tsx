@@ -246,9 +246,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const showWelcomeBanner = isSectionVisibleForUser('dash_welcome_banner', currentUser, platformConfig);
   const showWelcomeStats = isSectionVisibleForUser('dash_welcome_stats', currentUser, platformConfig);
   const showWelcomeDiagnostics = isSectionVisibleForUser('dash_welcome_diagnostics', currentUser, platformConfig);
-  const showDualDiagnosticRow = isSectionVisibleForUser('dash_dual_diagnostic_row', currentUser, platformConfig);
   const showDualQuickCore = isSectionVisibleForUser('dash_dual_quick_core', currentUser, platformConfig);
-  const showDualBatteryAirflow = isSectionVisibleForUser('dash_dual_battery_airflow', currentUser, platformConfig);
   const showDualO2Noise = isSectionVisibleForUser('dash_dual_o2_noise', currentUser, platformConfig);
   const showSectorChart = isSectionVisibleForUser('dash_sector_chart', currentUser, platformConfig);
   const showSectorChartExtended = isSectionVisibleForUser('dash_sector_chart_extended', currentUser, platformConfig);
@@ -259,7 +257,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const showFooterAlerts = isSectionVisibleForUser('dash_footer_alerts', currentUser, platformConfig);
 
   const hasAnyDualBlock =
-    showDualDiagnosticRow || showDualQuickCore || showDualBatteryAirflow || showDualO2Noise;
+    showDualQuickCore || showDualO2Noise;
   const showDual = (appCfg?.showDualSensorCards ?? true) && Boolean(activeDevice) && hasAnyDualBlock;
   const consolidatedAtmosphericSection = isOperatorUnassigned ? (
     <div className="relative z-10 mb-6 p-6 rounded-2xl bg-slate-900/80 border border-amber-700/60 text-center space-y-2">
@@ -280,9 +278,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         device={activeDevice}
         isSuperAdmin={isSuperAdmin}
         quickVariables={variables}
-        showDiagnosticRow={showDualDiagnosticRow}
+        showDiagnosticRow={false}
         showQuickCore={showDualQuickCore}
-        showBatteryAndAirflow={showDualBatteryAirflow}
+        showBatteryAndAirflow={false}
         showO2AndNoise={showDualO2Noise}
       />
     </div>

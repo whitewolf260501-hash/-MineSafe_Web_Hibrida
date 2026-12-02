@@ -61,8 +61,8 @@ console.log('\n=== P092: Suite de Validación Telemetría ESP32 y Diagnóstico W
 console.log('1. Identificador de build P092/P094, manifest.json y Service Worker');
 const currentBuildVersion: string = APP_BUILD_VERSION;
 assert(
-  currentBuildVersion === 'P092' || currentBuildVersion === 'P094',
-  `APP_BUILD_VERSION debe ser 'P092' o 'P094' (actual: ${currentBuildVersion})`
+  ['P092', 'P094', 'P096'].includes(currentBuildVersion),
+  `APP_BUILD_VERSION debe ser 'P092', 'P094' o 'P096' (actual: ${currentBuildVersion})`
 );
 
 const manifestRaw = JSON.parse(
@@ -79,16 +79,15 @@ assert(
 
 const swText = fs.readFileSync(path.join(process.cwd(), 'public', 'sw.js'), 'utf8');
 assert(
-  (swText.includes('minesafe-p092') || swText.includes('minesafe-p094')) &&
+  swText.includes(`minesafe-${currentBuildVersion.toLowerCase()}`) &&
     swText.includes('self.registration.unregister()'),
-  'public/sw.js incluye marcador P092/P094 y auto-desregistro con purga de cachés'
+  'public/sw.js coincide con la versión de build y conserva el auto-desregistro'
 );
 
 const indexHtml = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
 assert(
-  indexHtml.includes('name="minesafe-build" content="P092"') ||
-    indexHtml.includes('name="minesafe-build" content="P094"'),
-  'index.html expone <meta name="minesafe-build" content="P092|P094" />'
+  indexHtml.includes(`name="minesafe-build" content="${currentBuildVersion}"`),
+  'index.html expone el marcador de la versión actual'
 );
 
 // ---------------------------------------------------------------------------

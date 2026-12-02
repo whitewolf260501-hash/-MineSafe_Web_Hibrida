@@ -99,6 +99,8 @@ export interface SensorDevice {
   assignedTo?: string;
   rawCO?: number;
   rawPM25?: number;
+  /** Valor de demostración separado de la telemetría física. */
+  demoPM25?: number;
   rawTemp?: number;
   rawHum?: number;
   sensorFault?: boolean;

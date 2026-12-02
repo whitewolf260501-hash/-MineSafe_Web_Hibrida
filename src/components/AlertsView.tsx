@@ -55,6 +55,7 @@ import { signCsvExportWithIntegritySeal } from '../utils/securityCompliance';
 
 interface AlertsViewProps {
   alerts: SafetyAlert[];
+  preventiveNotices?: { id: string; device: string; sector: string; variable: string; value: number; threshold: number; unit: string }[];
   devices?: SensorDevice[];
   currentUser?: UserProfile | null;
   platformConfig?: PlatformConfig;
@@ -69,6 +70,7 @@ interface AlertsViewProps {
 
 export const AlertsView: React.FC<AlertsViewProps> = ({
   alerts,
+  preventiveNotices = [],
   devices = [],
   currentUser,
   platformConfig,
@@ -232,6 +234,8 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
   const withDescriptionCount = recentScopedAlerts.filter((a) => hasAlertDescription(a)).length;
   const criticalCount = recentScopedAlerts.filter((a) => !a.resolved && a.severity === 'critico').length;
   const warningCount = recentScopedAlerts.filter((a) => !a.resolved && a.severity === 'advertencia').length;
+  const visiblePreventiveNotices = (filterStatus === 'active' || filterStatus === 'all') && (filterSeverity === 'all' || filterSeverity === 'preventivo')
+    ? preventiveNotices.filter(n => `${n.device} ${n.sector} ${n.variable}`.toLowerCase().includes(searchQuery.trim().toLowerCase())) : [];
 
   const getResolutionTypeLabel = (type?: string) => {
     switch (type) {
@@ -373,22 +377,22 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
     switch (severity) {
       case 'critico':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-300 bg-rose-950/90 px-2.5 py-1 rounded border border-rose-800">
-            <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded border border-current/30" style={{ backgroundColor: '#CE0000', color: '#FFFFFF' }}>
+            <span className="w-2 h-2 rounded-full bg-current" />
             CRÍTICO
           </span>
         );
       case 'advertencia':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 bg-amber-950/80 px-2.5 py-1 rounded border border-amber-800">
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded border border-current/30" style={{ backgroundColor: '#F5D900', color: '#161616' }}>
+            <span className="w-1.5 h-1.5 rounded-full bg-current" />
             ADVERTENCIA
           </span>
         );
       case 'preventivo':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-300 bg-cyan-950/80 px-2.5 py-1 rounded border border-cyan-800">
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded border border-current/30" style={{ backgroundColor: '#F5D900', color: '#161616' }}>
+            <span className="w-1.5 h-1.5 rounded-full bg-current" />
             PREVENTIVO
           </span>
         );
@@ -483,7 +487,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
               <Bell className="w-4 h-4 text-rose-400" />
               <span>Alertas Activas de Faena</span>
               <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-rose-900/90 text-rose-200 font-mono font-bold">
-                {activeAlertsCount}
+                {activeAlertsCount + preventiveNotices.length}
               </span>
             </button>
 
@@ -553,11 +557,11 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
         <div className="space-y-6">
           {/* Severity Count Cards */}
           {showSummaryCards && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="p-3.5 rounded-lg bg-slate-950/60 border border-slate-800 flex items-center justify-between">
               <div>
-                <span className="text-xs text-slate-400 block">Total Activas</span>
-                <span className="text-2xl font-bold text-white font-mono">{activeAlertsCount}</span>
+                <span className="text-xs text-slate-400 block">Alertas y avisos activos</span>
+                <span className="text-2xl font-bold text-white font-mono">{activeAlertsCount + preventiveNotices.length}</span>
               </div>
               <div className="w-9 h-9 rounded-lg bg-slate-800/80 flex items-center justify-center text-slate-400">
                 <Bell className="w-5 h-5" />
@@ -582,6 +586,10 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
               <div className="w-9 h-9 rounded-lg bg-amber-950 flex items-center justify-center text-amber-400 border border-amber-800">
                 <AlertTriangle className="w-5 h-5" />
               </div>
+            </div>
+            <div className="p-3.5 rounded-lg bg-slate-950/60 border border-yellow-700/50 flex items-center justify-between">
+              <div><span className="text-xs text-yellow-300 block">Preventivas (avisos)</span><span className="text-2xl font-bold text-yellow-400 font-mono">{preventiveNotices.length}</span></div>
+              <Bell className="w-6 h-6 text-yellow-400" />
             </div>
           </div>
           )}
@@ -644,7 +652,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                 aria-label="Filtrar lista de alertas por estado y descripción"
                 className="px-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-300 focus:outline-none focus:border-cyan-500"
               >
-                <option value="active">No resueltas / Activas ({activeAlertsCount})</option>
+                <option value="active">No resueltas / Activas ({activeAlertsCount + preventiveNotices.length})</option>
                 <option value="resolved">Resueltas ({resolvedAlertsCount})</option>
                 <option value="resolved_no_description">
                   Resueltas sin descripción ({resolvedNoDescriptionCount})
@@ -690,7 +698,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
               {
                 id: 'active' as const,
                 label: 'No resueltas',
-                count: activeAlertsCount,
+                count: activeAlertsCount + preventiveNotices.length,
                 activeCls: 'bg-rose-950/90 text-rose-200 border-rose-600 shadow-sm',
                 badgeCls: 'bg-rose-900/90 text-rose-100',
               },
@@ -718,7 +726,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
               {
                 id: 'all' as const,
                 label: 'Todas',
-                count: recentScopedAlerts.length,
+                count: recentScopedAlerts.length + preventiveNotices.length,
                 activeCls: 'bg-slate-800 text-white border-slate-600 shadow-sm',
                 badgeCls: 'bg-slate-700 text-slate-100',
               },
@@ -755,11 +763,19 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
 
           {/* Active Alerts List */}
           <div className="space-y-3">
-            {filteredAlerts.length === 0 ? (
+            {visiblePreventiveNotices.map(n => (
+              <div key={n.id} className="rounded-xl border border-yellow-700/60 bg-yellow-950/25 p-4">
+                <div className="flex items-center gap-2 font-bold text-yellow-300"><AlertTriangle className="w-5 h-5" /> Aviso preventivo · {n.variable}</div>
+                <div className="text-sm text-slate-200 mt-2">{n.device}{n.sector ? ` · ${n.sector}` : ''}</div>
+                <div className="text-xs text-slate-300 mt-1">Lectura: {n.value} {n.unit} · Umbral preventivo: {n.threshold} {n.unit}</div>
+                <div className="mt-2 text-xs text-yellow-300">Aviso en tiempo real del prototipo, independiente de las alarmas de emergencia.</div>
+              </div>
+            ))}
+            {filteredAlerts.length === 0 && visiblePreventiveNotices.length === 0 ? (
               <div className="text-center py-12 bg-slate-900/40 border border-slate-800 rounded-xl">
                 <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto mb-2 opacity-80" />
                 <p className="text-sm font-semibold text-slate-200">No se encontraron alertas para los filtros seleccionados</p>
-                <p className="text-xs text-slate-400 mt-1">Todos los sectores monitoreados operan dentro de los umbrales seguros.</p>
+                <p className="text-xs text-slate-400 mt-1">No hay registros que coincidan con estos filtros. Esto no confirma que las mediciones actuales estén dentro de rango.</p>
               </div>
             ) : (
               visibleAlerts.map((alert) => {

@@ -109,8 +109,8 @@ async function run(): Promise<void> {
   // -------------------------------------------------------------------------
   console.log('1. Build P094, artefactos de caché y reglas Firebase sin ampliación de permisos');
   assert(
-    APP_BUILD_VERSION === 'P094',
-    `APP_BUILD_VERSION debe ser 'P094' (actual: ${APP_BUILD_VERSION})`
+    String(APP_BUILD_VERSION) === 'P096',
+    `APP_BUILD_VERSION debe ser 'P096' (actual: ${APP_BUILD_VERSION})`
   );
   assert(
     EXPERIMENTAL_BENCH_V2_DEVICE_ID === 'device_38A839E81F84_V2',
@@ -124,13 +124,13 @@ async function run(): Promise<void> {
 
   const indexHtml = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
   assert(
-    indexHtml.includes('name="minesafe-build" content="P094"'),
-    'index.html expone <meta name="minesafe-build" content="P094" />'
+    indexHtml.includes(`name="minesafe-build" content="${APP_BUILD_VERSION}"`),
+    'index.html expone el marcador de la versión actual'
   );
   const swText = fs.readFileSync(path.join(process.cwd(), 'public', 'sw.js'), 'utf8');
   assert(
-    swText.includes('minesafe-p094'),
-    'public/sw.js actualizado con marcador minesafe-p094'
+    swText.includes(`minesafe-${APP_BUILD_VERSION.toLowerCase()}`),
+    'public/sw.js actualizado con marcador de la versión actual'
   );
 
   const dbRules = JSON.parse(

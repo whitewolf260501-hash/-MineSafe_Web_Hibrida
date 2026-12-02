@@ -29,7 +29,7 @@ export type DrillType = 'gas_critico' | 'incendio_polvo' | 'evacuacion_sirena';
 
 interface EmergencyModalProps {
   onClose: () => void;
-  onConfirmEvacuation: () => void;
+  onConfirmEvacuation: () => Promise<boolean>;
   currentUser?: UserProfile | null;
   onTriggerSimulationEmergency?: (type: DrillType) => void;
   isSimulatingDrill?: boolean;
@@ -61,13 +61,10 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
   const [debriefSavedNotice, setDebriefSavedNotice] = useState<boolean>(false);
 
 
-  const handleExecuteEvacuation = () => {
+  const handleExecuteEvacuation = async () => {
     setProtocolStep('broadcasting');
-    soundAlert.playCriticalAlert();
-    setTimeout(() => {
-      setProtocolStep('active');
-      onConfirmEvacuation();
-    }, 1500);
+    const confirmed = await onConfirmEvacuation();
+    setProtocolStep(confirmed ? 'active' : 'confirm');
   };
 
   const handleExecuteDrill = () => {
@@ -356,7 +353,7 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
 
                       <div className="lg:col-span-5 p-3 rounded-xl bg-emerald-950/60 border border-emerald-800/80 flex items-center gap-2.5 text-xs font-bold text-emerald-300 leading-snug">
                         <Activity className="w-4 h-4 text-emerald-400 shrink-0" />
-                        <span>Actuadores Físicos: Activa automáticamente la ALARMA (Buzzer) y LUZ (Baliza LED) en el ESP32.</span>
+                        <span>Actuadores físicos: solicita la activación de sirena y matriz LED del prototipo y espera la confirmación del ESP32.</span>
                       </div>
                     </div>
 
@@ -557,8 +554,8 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
                       <Radio className="w-8 h-8" />
                     </div>
                     <div>
-                      <h3 className="text-base font-bold text-white">Transmitiendo Señal de Emergencia LoRa / LTE</h3>
-                      <p className="text-xs text-slate-400 mt-1">Conmutando mangas de ventilación y encendiendo sirenas...</p>
+                      <h3 className="text-base font-bold text-white">Enviando orden al ESP32</h3>
+                      <p className="text-xs text-slate-400 mt-1">Esperando respuesta del dispositivo seleccionado...</p>
                     </div>
                   </div>
                 )}
@@ -569,9 +566,9 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
                       <CheckCircle className="w-8 h-8" />
                     </div>
                     <div>
-                      <h3 className="text-base font-bold text-white">Alarma de Evacuación Difundida en Faena</h3>
+                      <h3 className="text-base font-bold text-white">Orden recibida por el ESP32</h3>
                       <p className="text-xs text-slate-300 mt-1">
-                        Todas las cuadrillas han recibido la orden de evacuación a sus detectores portátiles. La ventilación forzada está operando al 100%.
+                        El ESP32 confirmó la recepción del comando. Verifica físicamente sus actuadores; esto no confirma una evacuación ni la ventilación de la faena.
                       </p>
                     </div>
 

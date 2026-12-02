@@ -25,7 +25,8 @@
     "validate:firebase": "npm run test:rules && node -e \"JSON.parse(require('fs').readFileSync('firebase.json','utf8')); console.log('firebase.json OK');\"",
     "test:pm25-demo": "tsx tests/test_pm25_demo.ts",
     "test:manual-alarm": "tsx tests/test_manual_alarm_owner.ts",
-    "test": "npm run test:alerts && npm run test:p013 && npm run test:audit && npm run test:p031 && npm run test:p085 && npm run test:p091 && npm run test:p092 && npm run test:p094 && npm run test:pm25-demo && npm run test:manual-alarm"
+    "test:floating-panel": "tsx tests/test_floating_panel.ts",
+    "test": "npm run test:alerts && npm run test:p013 && npm run test:audit && npm run test:p031 && npm run test:p085 && npm run test:p091 && npm run test:p092 && npm run test:p094 && npm run test:pm25-demo && npm run test:manual-alarm && npm run test:floating-panel"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

@@ -1,6 +1,7 @@
 import { deviceReadings, aggregateStates, demoThresholdLevel, demoThresholdLabels } from './services/readingState';
 import React, { useState, useEffect, useCallback, useMemo, Suspense, lazy } from 'react';
 import { Navbar } from './components/Navbar';
+import { DraggableStatusPanel } from './components/DraggableStatusPanel';
 import { DashboardView } from './components/DashboardView';
 import { MonitoringView } from './components/MonitoringView';
 import { AlertsView } from './components/AlertsView';
@@ -179,7 +180,7 @@ import {
 } from './services/firebase';
 
 import { soundAlert } from './services/audioAlert';
-import { ShieldAlert, AlertTriangle, X, Megaphone, Lock, CheckCircle2 } from 'lucide-react';
+import { ShieldAlert, AlertTriangle, X, Megaphone, Lock, CheckCircle2, GripVertical } from 'lucide-react';
 
 const INITIAL_SINGLE_DEVICE: SensorDevice = {
   id: 'device_38A839E81F84',
@@ -3115,11 +3116,11 @@ export default function App({
       )}
 
       {/* Compact when no incidents are pending; dangerous readings remain expanded. */}
-      <aside aria-label="Estado atmosférico" className="fixed bottom-4 left-4 z-40 w-[calc(100%-2rem)] max-w-sm max-h-[70vh] overflow-y-auto rounded-2xl shadow-2xl border border-slate-500/50">
+      <DraggableStatusPanel>
       <div role="status" aria-live="polite" className="px-4 py-3" style={stateColors[bannerState]}>
         <div className="flex flex-col gap-3">
           <div className="min-w-0">
-            <div className="font-black flex items-center gap-2"><ShieldAlert className="w-5 h-5 shrink-0" />{forceMeasurementDetails || showMeasurementDetails ? stateLabels[bannerState] : bannerState === 'critico' ? 'Lecturas preventivas (prototipo)' : stateLabels[bannerState]}</div>
+            <div data-drag-handle tabIndex={0} title="Arrastra para mover el aviso. Doble clic para restablecer. Con el teclado, usa las flechas o Inicio." className="font-black flex items-center gap-2 cursor-grab active:cursor-grabbing touch-none select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 rounded"><ShieldAlert className="w-5 h-5 shrink-0" /><span className="min-w-0 flex-1">{forceMeasurementDetails || showMeasurementDetails ? stateLabels[bannerState] : bannerState === 'critico' ? 'Lecturas preventivas (prototipo)' : stateLabels[bannerState]}</span><GripVertical className="w-4 h-4 shrink-0 opacity-80" aria-hidden="true" /></div>
             {!forceMeasurementDetails && <div className="mt-1 flex items-center justify-between gap-2 text-xs">
               <span>{activeAlerts.length} alertas registradas · {preventiveNotices.length} avisos preventivos{bannerIssues.length > 0 ? ` · ${bannerIssues.length} lecturas fuera de rango` : ''}</span>
               <button type="button" aria-expanded={showMeasurementDetails} onClick={() => setShowMeasurementDetails(v => !v)} className="px-2 py-1 rounded bg-black/25 font-semibold shrink-0">{showMeasurementDetails ? 'Reducir' : 'Ver detalle'}</button>
@@ -3144,7 +3145,7 @@ export default function App({
         </div>)}
         <div className="text-slate-400 mt-1">Clasificación de prueba; no activa actuadores.</div>
       </div>}
-      </aside>
+      </DraggableStatusPanel>
       {alarmReported && <div role="alert" className="bg-red-950 text-red-100 border-b border-red-700 px-4 py-2 text-sm font-bold">
         {isDrillActive ? 'MODO SIMULACRO ACTIVO · NO ES UNA EMERGENCIA REAL' : 'ALARMA REPORTADA / ACTIVACIÓN WEB'} — {reportedAlarmNodes.length ? reportedAlarmNodes.map(d => `${d.name || d.id}: ${d.gatewayOnline ? 'activa según último reporte' : 'estado sin confirmar (sin conexión)'}`).join(' · ') : 'Activación web; actuación física no confirmada.'}
       </div>}

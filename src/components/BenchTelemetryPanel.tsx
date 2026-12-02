@@ -205,7 +205,7 @@ export const BenchTelemetryPanel: React.FC<BenchTelemetryPanelProps> = ({
   return (
     <section
       aria-label="Telemetría de Banco ESP32"
-      className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-lg"
+      className="ms-bench-panel bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-lg"
     >
       {/* Banner explícito de separación entre telemetría de banco / prototipo académico y operación certificada */}
       <div className="bg-amber-950/35 border border-amber-700/50 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">

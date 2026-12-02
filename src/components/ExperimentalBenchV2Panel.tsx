@@ -247,7 +247,7 @@ export const ExperimentalBenchV2Panel: React.FC<ExperimentalBenchV2PanelProps> =
   return (
     <section
       aria-label="Banco Experimental ESP32 V2"
-      className="rounded-2xl border border-indigo-700/50 bg-slate-900/90 p-5 sm:p-6 shadow-xl space-y-5"
+      className="ms-bench-panel rounded-2xl border border-indigo-700/50 bg-slate-900/90 p-5 sm:p-6 shadow-xl space-y-5"
     >
       {/* Cabecera explícita de equipo experimental sin asignación */}
       <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 pb-4 border-b border-slate-800">

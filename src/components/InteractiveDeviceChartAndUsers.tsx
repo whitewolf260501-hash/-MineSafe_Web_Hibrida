@@ -676,7 +676,7 @@ export const InteractiveDeviceChartAndUsers: React.FC<InteractiveDeviceChartAndU
     ...(demoPM25 ? [{
       id: 'pm25_demo',
       name: 'PM2.5 DEMO (simulado)',
-      shortName: 'PM2.5 DEMO',
+      shortName: 'PM2.5',
       unit: 'µg/m³',
       hasData: true,
       value: Number(demoPM25.value.toFixed(1)),
@@ -828,7 +828,8 @@ export const InteractiveDeviceChartAndUsers: React.FC<InteractiveDeviceChartAndU
           },
         ]
       : []),
-  ].filter(sensor => !['co2', 'ch4', 'o2', 'ventilation', 'noise'].includes(sensor.id) || sensor.hasData);
+  ].filter(sensor => !(demoPM25 && sensor.id === 'pm25') &&
+    (!['co2', 'ch4', 'o2', 'ventilation', 'noise'].includes(sensor.id) || sensor.hasData));
 
   // Filter timeline points to chartDevices IDs if available
   const chartDeviceIds = useMemo(() => new Set(chartDevices.map((d) => d.id)), [chartDevices]);

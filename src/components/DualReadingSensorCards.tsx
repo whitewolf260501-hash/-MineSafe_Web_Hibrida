@@ -1,4 +1,4 @@
-import { deviceReadings, aggregateStates, type ReadingState } from '../services/readingState';
+import { deviceReadings, aggregateStates, demoThresholdLevel, demoThresholdLabels, type ReadingState } from '../services/readingState';
 import { alertEngine } from '../services/alertEngine';
 import React from 'react';
 import { 
@@ -91,12 +91,8 @@ export const DualReadingSensorCards: React.FC<DualReadingSensorCardsProps> = ({
   const diagnostics = alertEngine.getConfigDiagnostics(device.id);
   const { config } = diagnostics;
   const pmThresholds = config.pm25;
-  // Clasificación visual de un escenario de demostración, nunca de la seguridad del aire.
-  const demoThresholdsValid = pmThresholds?.activo &&
-    [pmThresholds.preventivo, pmThresholds.advertencia, pmThresholds.critico].every(Number.isFinite) &&
-    pmThresholds.preventivo < pmThresholds.advertencia && pmThresholds.advertencia < pmThresholds.critico;
-  const demoStatus = demoPM25 === undefined || !demoThresholdsValid ? 'Sin rango' :
-    demoPM25 >= pmThresholds.critico ? 'Crítico' : demoPM25 >= pmThresholds.preventivo ? 'Preventivo' : 'Óptimo';
+  const demoLevel = demoThresholdLevel(demoPM25, pmThresholds, isOnline);
+  const demoStatus = demoThresholdLabels[demoLevel];
   const pmRangeReady = pmCurrentPositive && pmThresholds?.activo &&
     [pmThresholds.preventivo, pmThresholds.advertencia, pmThresholds.critico].every(Number.isFinite) &&
     pmThresholds.preventivo < pmThresholds.advertencia && pmThresholds.advertencia < pmThresholds.critico;
@@ -422,7 +418,7 @@ export const DualReadingSensorCards: React.FC<DualReadingSensorCardsProps> = ({
                     : device.isBenchTelemetry
                     ? 'Banco (sin cal.)'
                     : pmRangeLabel,
-                  statusTone: demoPM25 !== undefined ? 'desconectado' : !isOnline
+                  statusTone: demoPM25 !== undefined ? (demoLevel === 'sin_datos' ? 'desconectado' : demoLevel) : !isOnline
                     ? 'desconectado'
                     : pmVal === 4095
                     ? 'advertencia'

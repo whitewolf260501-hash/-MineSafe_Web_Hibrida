@@ -1,4 +1,4 @@
-import { deviceReadings, aggregateStates } from './services/readingState';
+import { deviceReadings, aggregateStates, demoThresholdLevel, demoThresholdLabels } from './services/readingState';
 import React, { useState, useEffect, useCallback, useMemo, Suspense, lazy } from 'react';
 import { Navbar } from './components/Navbar';
 import { DashboardView } from './components/DashboardView';
@@ -2939,6 +2939,13 @@ export default function App({
   const measuredState = isFirebaseConnected ? aggregateStates(bannerReadings.map(r => r.state)) : 'sin_datos';
   // Measurement severity and reported alarm output are independent indicators.
   const bannerState = measuredState;
+  // Avisos independientes: el PM2.5 de demo no entra en bannerReadings ni en alertas operacionales.
+  const demoNotices = isFirebaseConnected ? operationalVisibleDevices.flatMap(d => {
+    if (!d.gatewayOnline || typeof d.demoPM25 !== 'number' || !Number.isFinite(d.demoPM25)) return [];
+    const cfg = alertEngine.getConfigForDevice(d.id).pm25;
+    const level = demoThresholdLevel(d.demoPM25, cfg, true);
+    return [{ id: d.id, name: d.name || d.id, value: d.demoPM25, level }];
+  }) : [];
   const reportedAlarmNodes = operationalVisibleDevices.filter(d => d.alarmaActiva);
   const alarmReported = isAlarmActive || isDrillActive || reportedAlarmNodes.length > 0;
   const bannerIssues = bannerReadings.filter(r => r.state === 'critico' || r.state === 'peligroso');
@@ -3129,6 +3136,14 @@ export default function App({
           </div>
         </div>
       </div>
+      {demoNotices.length > 0 && <div role="status" aria-live="polite" aria-label="Avisos de prueba PM2.5" className="bg-slate-950 text-slate-100 border-t border-slate-600 px-4 py-3 text-xs">
+        <div className="font-bold text-cyan-300">PM2.5 · AVISOS DEMO</div>
+        {demoNotices.map(n => <div key={n.id} className="mt-1 flex justify-between gap-2 items-baseline">
+          <span>{n.name}: {n.value.toFixed(1)} µg/m³</span>
+          <span className={`font-bold shrink-0 ${n.level === 'critico' ? 'text-rose-400' : n.level === 'advertencia' ? 'text-orange-400' : n.level === 'preventivo' ? 'text-yellow-300' : n.level === 'normal' ? 'text-emerald-400' : 'text-slate-400'}`}>{demoThresholdLabels[n.level]}</span>
+        </div>)}
+        <div className="text-slate-400 mt-1">Clasificación de prueba; no activa actuadores.</div>
+      </div>}
       </aside>
       {alarmReported && <div role="alert" className="bg-red-950 text-red-100 border-b border-red-700 px-4 py-2 text-sm font-bold">
         {isDrillActive ? 'MODO SIMULACRO ACTIVO · NO ES UNA EMERGENCIA REAL' : 'ALARMA REPORTADA / ACTIVACIÓN WEB'} — {reportedAlarmNodes.length ? reportedAlarmNodes.map(d => `${d.name || d.id}: ${d.gatewayOnline ? 'activa según último reporte' : 'estado sin confirmar (sin conexión)'}`).join(' · ') : 'Activación web; actuación física no confirmada.'}

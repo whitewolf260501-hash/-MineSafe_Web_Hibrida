@@ -190,6 +190,11 @@ class AlertEngine {
       const incidentKey = `${device.id}:${key}`;
       const existingIncident = this.activeIncidents.get(incidentKey);
 
+      // El cierre de un incidente crítico requiere resolución manual.
+      if (existingIncident?.severity === 'critico' && currentLevel !== 'critico') {
+        continue;
+      }
+
       if (currentLevel !== 'normal') {
         const suppressed = this.resolvedSuppressions.get(incidentKey);
         if (suppressed && this.getSeverityRank(currentLevel) <= this.getSeverityRank(suppressed.severity)) {

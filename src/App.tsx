@@ -1,3 +1,10 @@
+import { resolveCordonNorteDeviceLocation } from './utils/dashboardDeviceLocation';
+import { usbLevelDetails } from './services/gatewayUsb';
+import { emptyLabLog, readLabLog, recordLabReading, resolveLabIncident, type LabLog, type LabSample } from './services/labLog';
+import type { LiveUsbReadings, UsbLevel } from './services/gatewayUsb';
+import { demoStatusColors } from './services/localThresholdDemo';
+import { LocalThresholdDemoPanel } from './components/LocalThresholdDemoPanel';
+import { GatewayPm25Notice, GatewayUsbPanel } from './components/GatewayUsbPanel';
 import { deviceReadings, aggregateStates, demoThresholdLevel, demoThresholdLabels } from './services/readingState';
 import React, { useState, useEffect, useCallback, useMemo, Suspense, lazy } from 'react';
 import { Navbar } from './components/Navbar';
@@ -301,6 +308,14 @@ export default function App({
   const [, setDismissEmergencyBanner] = useState<boolean>(false);
   const [thresholdRevision, setThresholdRevision] = useState(0);
   const [showMeasurementDetails, setShowMeasurementDetails] = useState(false);
+  const [liveUsbReadings, setLiveUsbReadings] = useState<LiveUsbReadings | null>(null);
+  const [usbLevel, setUsbLevel] = useState<UsbLevel | null>(null);
+  const [usbCriticalPending, setUsbCriticalPending] = useState(
+    () => sessionStorage.getItem('minesafe-usb-critical-pending') === 'true'
+  );
+  useEffect(() => {
+    sessionStorage.setItem('minesafe-usb-critical-pending', String(usbCriticalPending));
+  }, [usbCriticalPending]);
   useEffect(() => {
     const unlockAudio = () => soundAlert.unlockAudio();
     window.addEventListener('click', unlockAudio, { once: true });
@@ -534,6 +549,62 @@ export default function App({
   // Multi-organization scoping: SuperAdmin can switch any org or inspect all ('all');
   // Admins can switch between their primary org and organizations they created/own.
   const effectiveOrgId = resolveEffectiveOrgId(currentUser, activeOrganizationId, organizations);
+  const labKey = `minesafe-lab-log:${authSessionUid || currentUser.id}:${effectiveOrgId}`;
+  const [labState, setLabState] = useState<{ key: string; log: LabLog }>(() => ({ key: labKey, log: readLabLog(labKey) }));
+  const labLog = labState.key === labKey ? labState.log : emptyLabLog;
+  const [labStorageError, setLabStorageError] = useState(false);
+  useEffect(() => {
+    setLabState(previous => previous.key === labKey ? previous : { key: labKey, log: readLabLog(labKey) });
+    setLabStorageError(false);
+  }, [labKey]);
+  useEffect(() => {
+    if (labState.key !== labKey) return;
+    try { localStorage.setItem(labKey, JSON.stringify(labState.log)); setLabStorageError(false); }
+    catch { setLabStorageError(true); }
+  }, [labKey, labState]);
+  const handleLabReading = useCallback((sample: LabSample, level: UsbLevel, details: string[]) => {
+    setLabState(previous => {
+      const log = previous.key === labKey ? previous.log : readLabLog(labKey);
+      const next = recordLabReading(log, sample, level, details);
+      return next === log && previous.key === labKey ? previous : { key: labKey, log: next };
+    });
+  }, [labKey]);
+  const documentLabAlert = useCallback((id: string, description: string) => {
+    if (currentUser.role === 'operador' || !description.trim()) return;
+    setLabState(previous => previous.key !== labKey ? previous : { ...previous, log: {
+      ...previous.log,
+      alerts: previous.log.alerts.map(alert => alert.id === id
+        ? { ...alert, documentation: { text: description.trim(), by: currentUser.name, time: Date.now() } } : alert),
+    } });
+  }, [currentUser.name, currentUser.role, labKey]);
+  const pendingLabAlert = labLog.alerts.find(alert => !alert.closed);
+  const labCriticalPending = pendingLabAlert?.level === 'critico' || (usbCriticalPending && !labLog.criticalEpisodeResolved);
+  const criticalLabDetails = pendingLabAlert?.level === 'critico' ? pendingLabAlert.details : [];
+  const canResolveLab = currentUser.role !== 'operador';
+  const resolveLabAlert = useCallback((id: string | undefined, note: string) => {
+    if (!canResolveLab) return;
+    const closed = { time: Date.now(), by: currentUser.name, note };
+    setLabState(previous => {
+      if (previous.key !== labKey) return previous;
+      const log = resolveLabIncident(previous.log, id, closed, usbLevel);
+      return log === previous.log ? previous : { ...previous, log };
+    });
+    setUsbCriticalPending(false);
+  }, [canResolveLab, currentUser.name, labKey, usbLevel]);
+  const handleLabLevel = useCallback((level: UsbLevel | null) => {
+    setUsbLevel(level);
+    if (level && level !== 'critico' && level !== 'sin_datos') {
+      setLabState(previous => previous.key === labKey && previous.log.criticalEpisodeResolved
+        ? { ...previous, log: { ...previous.log, criticalEpisodeResolved: false } } : previous);
+    }
+  }, [labKey]);
+  const setLabCriticalPending = useCallback((pending: boolean) => {
+    if (pending) {
+      if (!labLog.criticalEpisodeResolved) setUsbCriticalPending(true);
+    } else {
+      resolveLabAlert(pendingLabAlert?.id, 'Resolución manual desde el laboratorio local.');
+    }
+  }, [labLog.criticalEpisodeResolved, pendingLabAlert?.id, resolveLabAlert]);
 
   const matchesOrg = useCallback(
     (orgId?: string) => {
@@ -1224,7 +1295,7 @@ export default function App({
       setVariables([
         {
           id: 'temp',
-          name: 'TEMPERATURA AMBIENTE',
+          name: 'DHT11 — Temperatura',
           shortName: 'Temperatura',
           value: tempVal,
           unit: '°C',
@@ -1251,7 +1322,7 @@ export default function App({
         },
         {
           id: 'hum',
-          name: 'HUMEDAD RELATIVA',
+          name: 'DHT11 — Humedad',
           shortName: 'Humedad',
           value: humVal,
           unit: '%',
@@ -1278,7 +1349,7 @@ export default function App({
         },
         {
           id: 'co2',
-          name: 'GASES / CO (MQ-2 ADC)',
+          name: 'MQ-2 — Gas (ADC)',
           shortName: 'Gas MQ-2',
           value: coVal,
           unit: 'ADC',
@@ -1320,7 +1391,7 @@ export default function App({
         },
         {
           id: 'lux',
-          name: 'MATERIAL PARTICULADO (PM2.5 µg/m³)',
+          name: 'PM2.5 — Partículas (estimación)',
           shortName: 'Polvo PM2.5',
           value: pmDisplayVal,
           unit: 'µg/m³',
@@ -2898,6 +2969,11 @@ export default function App({
     () => resolveScopedCurrentSite(scopedSites, currentSite.id, effectiveOrgId, activeOrgObj?.name),
     [scopedSites, currentSite.id, effectiveOrgId, activeOrgObj?.name]
   );
+  const dashboardMonitoringDevices = useMemo(() => visibleDevices.map(device =>
+    device.id === PHYSICAL_NODE_DEVICE_ID
+      ? resolveCordonNorteDeviceLocation(device, scopedSites, scopedCurrentSite)
+      : device
+  ), [visibleDevices, scopedSites, scopedCurrentSite]);
   const scopedUsers = useMemo(
     () => filterScopedUsers(usersList, currentUser, effectiveOrgId, scopedOrganizations),
     [usersList, currentUser, effectiveOrgId, scopedOrganizations]
@@ -2939,7 +3015,12 @@ export default function App({
   });
   const measuredState = isFirebaseConnected ? aggregateStates(bannerReadings.map(r => r.state)) : 'sin_datos';
   // Measurement severity and reported alarm output are independent indicators.
-  const bannerState = measuredState;
+  const hasPendingCritical = activeAlerts.some(alert => alert.severity === 'critico');
+  const bannerState = hasPendingCritical ? 'peligroso' : measuredState;
+  const gatewayPm25Demo = liveUsbReadings?.gatewayPm25Demo;
+  const showGatewayPm25Demo = gatewayPm25Demo && gatewayPm25Demo.level !== 'normal' && gatewayPm25Demo.level !== 'sin_datos';
+  const showUsbStatus = isTabVisibleForUser('configuracion_alertas', currentUser, platformConfig) &&
+    (showGatewayPm25Demo || labCriticalPending || (usbLevel !== null && usbLevel !== 'sin_datos'));
   // Avisos independientes: el PM2.5 de demo no entra en bannerReadings ni en alertas operacionales.
   const demoNotices = isFirebaseConnected ? operationalVisibleDevices.flatMap(d => {
     if (!d.gatewayOnline || typeof d.demoPM25 !== 'number' || !Number.isFinite(d.demoPM25)) return [];
@@ -2952,13 +3033,18 @@ export default function App({
   const bannerIssues = bannerReadings.filter(r => r.state === 'critico' || r.state === 'peligroso');
   const preventiveNotices = isFirebaseConnected ? bannerReadings.filter(r => r.level === 'preventivo' && typeof r.value === 'number').map(r => ({ id: `${r.deviceId}:${r.name}`, device: r.device, sector: r.sector, variable: r.name, value: r.value!, threshold: r.threshold!, unit: r.unit })) : [];
   const stateLabels = {normal: 'LECTURAS EN RANGO (PROTOTIPO)', critico: 'NIVELES PREVENTIVOS / ADVERTENCIA (PROTOTIPO)', peligroso: 'NIVELES PELIGROSOS (PROTOTIPO)', sin_datos: 'SIN DATOS VÁLIDOS O CONFIGURACIÓN INCOMPLETA'};
+  if (hasPendingCritical && measuredState !== 'peligroso') {
+    stateLabels.peligroso = measuredState === 'normal'
+      ? 'Lectura normal · alerta crítica pendiente de resolución'
+      : 'Alerta crítica pendiente de resolución';
+  }
   const stateColors = {
     normal: { backgroundColor: '#00863D', color: '#FFFFFF' },
     critico: { backgroundColor: '#F5D900', color: '#161616' },
     peligroso: { backgroundColor: '#CE0000', color: '#FFFFFF' },
     sin_datos: { backgroundColor: '#475569', color: '#FFFFFF' },
   };
-  const hasMissingReadings = !isFirebaseConnected || bannerReadings.length === 0 || bannerReadings.some(r => r.state === 'sin_datos');
+  const showFirebaseStatus = bannerState !== 'sin_datos';
   const forceMeasurementDetails = activeAlerts.length > 0 || bannerState === 'peligroso';
   useEffect(() => {
     if (forceMeasurementDetails) setShowMeasurementDetails(false);
@@ -3116,7 +3202,40 @@ export default function App({
       )}
 
       {/* Compact when no incidents are pending; dangerous readings remain expanded. */}
-      <DraggableStatusPanel>
+      {(showUsbStatus || showFirebaseStatus || demoNotices.length > 0) && <DraggableStatusPanel>
+      {showUsbStatus && (
+        <>
+          {usbLevel && usbLevel !== 'sin_datos' && (
+            <div role="status" aria-live="polite" className="border-b border-current/30 px-4 py-3"
+              style={demoStatusColors[usbLevel]}>
+              <div data-drag-handle tabIndex={0} className="cursor-grab text-sm font-bold">
+                NIVEL ACTUAL · {demoThresholdLabels[usbLevel].toUpperCase()}
+              </div>
+              <div className="mt-1 text-xs">{usbLevelDetails(liveUsbReadings, usbLevel).join(' · ')}</div>
+              {!labCriticalPending && currentTab !== 'configuracion_alertas' && (
+                <button type="button" className="mt-2 rounded border border-current px-2 py-1 text-xs font-semibold"
+                  onClick={() => handleSelectTab('configuracion_alertas')}>Ver laboratorio</button>
+              )}
+            </div>
+          )}
+          <GatewayPm25Notice demo={gatewayPm25Demo} />
+          {labCriticalPending && (
+            <div role="status" aria-live="polite" className="border-b border-current/30 px-4 py-3"
+              style={demoStatusColors.critico}>
+              <div data-drag-handle tabIndex={0} className="cursor-grab text-sm font-bold">ALERTA CRÍTICA PENDIENTE</div>
+              <div className="mt-1 text-xs font-semibold">
+                {criticalLabDetails.length ? criticalLabDetails.join(' · ') : 'Lectura de origen no registrada'}
+              </div>
+              <div className="text-xs">Pendiente de resolución manual.</div>
+              {currentTab !== 'configuracion_alertas' && (
+                <button type="button" className="mt-2 rounded border border-current px-2 py-1 text-xs font-semibold"
+                  onClick={() => handleSelectTab('configuracion_alertas')}>Ver laboratorio</button>
+              )}
+            </div>
+          )}
+        </>
+      )}
+      {showFirebaseStatus &&
       <div role="status" aria-live="polite" className="px-4 py-3" style={stateColors[bannerState]}>
         <div className="flex flex-col gap-3">
           <div className="min-w-0">
@@ -3133,10 +3252,10 @@ export default function App({
               </li>)}
             </ul>}
             </>}
-            {hasMissingReadings && <div className="text-xs mt-1">Hay canales sin datos válidos o configuración activa.</div>}
           </div>
         </div>
       </div>
+      }
       {demoNotices.length > 0 && <div role="status" aria-live="polite" aria-label="Avisos de prueba PM2.5" className="bg-slate-950 text-slate-100 border-t border-slate-600 px-4 py-3 text-xs">
         <div className="font-bold text-cyan-300">PM2.5 · AVISOS DEMO</div>
         {demoNotices.map(n => <div key={n.id} className="mt-1 flex justify-between gap-2 items-baseline">
@@ -3145,7 +3264,7 @@ export default function App({
         </div>)}
         <div className="text-slate-400 mt-1">Clasificación de prueba; no activa actuadores.</div>
       </div>}
-      </DraggableStatusPanel>
+      </DraggableStatusPanel>}
       {alarmReported && <div role="alert" className="bg-red-950 text-red-100 border-b border-red-700 px-4 py-2 text-sm font-bold">
         {isDrillActive ? 'MODO SIMULACRO ACTIVO · NO ES UNA EMERGENCIA REAL' : 'ALARMA REPORTADA / ACTIVACIÓN WEB'} — {reportedAlarmNodes.length ? reportedAlarmNodes.map(d => `${d.name || d.id}: ${d.gatewayOnline ? 'activa según último reporte' : 'estado sin confirmar (sin conexión)'}`).join(' · ') : 'Activación web; actuación física no confirmada.'}
       </div>}
@@ -3185,8 +3304,16 @@ export default function App({
           </div>
         ) : (
           <>
+            {isTabVisibleForUser('configuracion_alertas', currentUser, platformConfig) &&
+              <div hidden={currentTab !== 'dashboard' && currentTab !== 'configuracion_alertas'}>
+                <GatewayUsbPanel key={labKey} criticalPending={labCriticalPending} criticalDetails={criticalLabDetails} canResolve={canResolveLab} setCriticalPending={setLabCriticalPending}
+                  onLevel={handleLabLevel} onReading={handleLabReading} onLiveReadings={setLiveUsbReadings} />
+              </div>}
+            {labStorageError && (currentTab === 'alertas' || currentTab === 'reportes' || currentTab === 'configuracion_alertas') &&
+              <p role="alert" className="my-2 text-sm text-amber-400">El navegador no pudo guardar los registros del laboratorio.</p>}
             {currentTab === 'dashboard' && (
               <DashboardView
+                liveUsbReadings={liveUsbReadings}
                 variables={variables}
                 telemetryHistory={telemetryHistory}
                 activeAlerts={activeAlerts}
@@ -3196,7 +3323,7 @@ export default function App({
                 organizations={scopedOrganizations}
                 activeOrganizationId={effectiveOrgId}
                 onSelectOrganization={setActiveOrganizationId}
-                devices={visibleDevices}
+                devices={dashboardMonitoringDevices}
                 activeTelemetryDeviceId={activeTelemetryDeviceId}
                 onSelectTelemetryDevice={setActiveTelemetryDeviceId}
                 onNavigateTab={handleSelectTab}
@@ -3225,7 +3352,7 @@ export default function App({
 
             {currentTab === 'monitoreo' && (
               <MonitoringView
-                devices={visibleDevices}
+                devices={dashboardMonitoringDevices}
                 currentSite={scopedCurrentSite}
                 sites={scopedSites}
                 crews={scopedCrews}
@@ -3243,6 +3370,10 @@ export default function App({
 
             {currentTab === 'alertas' && (
               <AlertsView
+                labAlerts={labLog.alerts}
+                onDocumentLab={documentLabAlert}
+                canResolveLab={canResolveLab}
+                onResolveLab={resolveLabAlert}
                 alerts={scopedAlerts}
                 preventiveNotices={preventiveNotices}
                 devices={visibleDevices}
@@ -3261,6 +3392,11 @@ export default function App({
               />
             )}
 
+            {currentTab === 'configuracion_alertas' && activeDevice && (
+              <LocalThresholdDemoPanel key={activeDevice.id}
+                config={alertEngine.getConfigForDevice(activeDevice.id)}
+                deviceName={activeDevice.name || activeDevice.id} />
+            )}
             {currentTab === 'configuracion_alertas' && (
               <AlertConfigurationView
                 devices={visibleDevices}
@@ -3333,6 +3469,9 @@ export default function App({
 
             {currentTab === 'reportes' && (
               <HistoricalReportsView
+                labSamples={labLog.samples}
+                labAlerts={labLog.alerts}
+                labConnected={usbLevel !== null}
                 variables={variables}
                 currentSite={scopedCurrentSite}
                 currentUser={currentUser}

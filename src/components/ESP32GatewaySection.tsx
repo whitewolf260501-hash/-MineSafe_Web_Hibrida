@@ -151,7 +151,7 @@ export const ESP32GatewaySection: React.FC<ESP32GatewaySectionProps> = ({
         gateway: gw,
         linkedNodes: linked,
         targetDeviceIds,
-        sectorLabel: gw.sectorName || 'Sector Principal',
+        sectorLabel: gw.sectorName || 'Sector sin asignar',
         siteLabel: gw.siteName || 'Faena Operativa',
         crewLabel: gw.crewName || 'Cuadrilla Asignada',
         isOnline: isDeviceOnline(gw),

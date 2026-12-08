@@ -662,7 +662,7 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
                         <MapPin className="w-3.5 h-3.5 text-cyan-400 shrink-0 mt-0.5" />
                         <span className="text-slate-400 shrink-0">Sector:</span>
                         <span className="text-cyan-300 font-semibold break-words min-w-0">
-                          {device.sectorName || 'Sector General'}
+                          {device.sectorName || 'Sector sin asignar'}
                         </span>
                       </div>
                     </div>
@@ -804,7 +804,7 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
                   <strong className="text-slate-200">
                     {resolveDeviceCrew(selectedDevice)?.name || 'Sin cuadrilla'}
                   </strong>{' '}
-                  · Sector: <strong className="text-cyan-400">{selectedDevice.sectorName}</strong>
+                  · Sector: <strong className="text-cyan-400">{selectedDevice.sectorName || 'Sector sin asignar'}</strong>
                 </p>
               </div>
 

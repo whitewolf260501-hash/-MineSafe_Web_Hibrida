@@ -205,7 +205,7 @@ export interface AlarmAuditRecord {
   metricSummary?: string;
   correctiveActions?: string;
   resolvedBy?: string;
-  sourceKind?: 'esp32' | 'bitacora_web';
+  sourceKind?: 'esp32' | 'bitacora_web' | 'laboratorio_local';
   alertTitle?: string;
   closingTitle?: string;
   attachments?: AlertAttachment[];

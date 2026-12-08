@@ -1866,9 +1866,10 @@ async function runTests() {
       dualCardsSrc.includes('...(effectiveShowBatteryAirflow') &&
       dualCardsSrc.includes('BATERÍA DISPOSITIVO IoT') &&
       dualCardsSrc.includes('FLUJO DE VENTILACIÓN') &&
-      dualCardsSrc.includes('TEMPERATURA AMBIENTE') &&
+      dualCardsSrc.includes('DHT11 — Temperatura') &&
       dualCardsSrc.includes("id: 'pm25'") &&
-      dualCardsSrc.includes('PM2.5 (ÚLTIMO VALOR POSITIVO)') &&
+      dualCardsSrc.includes('PM2.5 — Partículas (estimación)') &&
+      dualCardsSrc.includes('PM2.5 · Simulado') &&
       dualCardsSrc.includes('PM2.5 · DEMO') &&
       dashboardViewSrc.includes("isSectionVisibleForUser('dash_gateway_section'") &&
       dashboardViewSrc.includes("isSectionVisibleForUser('dash_capabilities_grid'") &&

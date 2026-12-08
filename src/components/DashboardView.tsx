@@ -34,6 +34,7 @@ import {
   PlatformConfig,
 } from '../types';
 import { ESP32GatewaySection } from './ESP32GatewaySection';
+import type { LiveUsbReadings } from '../services/gatewayUsb';
 import { DualReadingSensorCards } from './DualReadingSensorCards';
 import { InteractiveDeviceChartAndUsers } from './InteractiveDeviceChartAndUsers';
 import { BenchTelemetryPanel } from './BenchTelemetryPanel';
@@ -50,6 +51,7 @@ import {
 } from '../services/firebase';
 
 interface DashboardViewProps {
+  liveUsbReadings?: LiveUsbReadings | null;
   variables?: TelemetryVariable[];
   telemetryHistory?: TelemetryHistoryPoint[];
   activeAlerts: SafetyAlert[];
@@ -87,6 +89,7 @@ interface DashboardViewProps {
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
+  liveUsbReadings,
   variables = [],
   telemetryHistory = [],
   activeAlerts,
@@ -165,7 +168,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     }
     return {
       activeDevice:
-        operationalDevices.find((d) => d.id === activeTelemetryDeviceId) || operationalDevices[0],
+        operationalDevices.find(d => d.id === activeTelemetryDeviceId) || operationalDevices[0],
       isOperatorUnassigned: false,
     };
   }, [isOperador, currentUser, crews, operationalDevices, activeTelemetryDeviceId]);
@@ -275,6 +278,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   ) : showDual && activeDevice ? (
     <div className="relative z-10">
       <DualReadingSensorCards
+        liveUsbReadings={liveUsbReadings}
         device={activeDevice}
         isSuperAdmin={isSuperAdmin}
         quickVariables={variables}

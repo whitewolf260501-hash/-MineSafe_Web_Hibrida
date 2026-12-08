@@ -1,3 +1,6 @@
+import { usbDemoPm25 } from '../services/gatewayUsb';
+import { LabMeasurements } from './LabRecords';
+import type { LabAlert, LabSample } from '../services/labLog';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   BarChart3,
@@ -40,6 +43,9 @@ export interface TelemetryRangeWindow {
 }
 
 interface HistoricalReportsViewProps {
+  labSamples?: LabSample[];
+  labAlerts?: LabAlert[];
+  labConnected?: boolean;
   variables: TelemetryVariable[];
   currentSite: MiningSite;
   currentUser?: UserProfile | null;
@@ -351,6 +357,9 @@ const CONSOLIDATED_SERIES: ConsolidatedSeriesMeta[] = [
 
 export const HistoricalReportsView: React.FC<HistoricalReportsViewProps> = ({
   variables,
+  labSamples,
+  labAlerts,
+  labConnected = false,
   currentSite,
   currentUser,
   platformConfig,
@@ -387,6 +396,13 @@ export const HistoricalReportsView: React.FC<HistoricalReportsViewProps> = ({
   const [showExportSuccess, setShowExportSuccess] = useState(false);
   const [isExportingCsv, setIsExportingCsv] = useState(false);
 
+  const [historySource, setHistorySource] = useState<'auto' | 'local' | 'firebase'>('auto');
+  const localHistory = historySource === 'local' || (historySource === 'auto' && Boolean(labSamples?.length));
+  const chartPoints = useMemo(() => localHistory ? (labSamples ?? []).map(({ time, data }) => ({
+    timestamp: time, deviceId: data.nodeId || 'laboratorio-local',
+    co: data.mq2, pm25: data.pm25, temperatura: data.temperature, humedad: data.humidity,
+  })) : telemetryHistory, [localHistory, labSamples, telemetryHistory]);
+
   const currentVar = variables.find((v) => v.id === selectedVarId) || variables[0];
   const todayIso = getTodayIsoDate();
 
@@ -408,15 +424,19 @@ export const HistoricalReportsView: React.FC<HistoricalReportsViewProps> = ({
   const filteredHistoryPoints = useMemo(() => {
     if (!customRangeValidation.valid) return [];
     const windowBounds = computeTelemetryWindow(timeRange, customStartDate, customEndDate);
-    return telemetryHistory
+    return chartPoints
       .filter((pt) => pt.timestamp >= windowBounds.startMs && pt.timestamp <= windowBounds.endMs)
       .sort((a, b) => a.timestamp - b.timestamp);
-  }, [telemetryHistory, timeRange, customStartDate, customEndDate, customRangeValidation.valid]);
+  }, [chartPoints, timeRange, customStartDate, customEndDate, customRangeValidation.valid]);
+
+  const consolidatedDisplayPoints = useMemo(() => localHistory
+    ? filteredHistoryPoints.map(point => ({ ...point, pm25: usbDemoPm25(point.co) }))
+    : filteredHistoryPoints, [filteredHistoryPoints, localHistory]);
 
   const consolidatedChartSeries = useMemo(() => {
     const includeDate =
       timeRange === '7d' || timeRange === '30d' || timeRange === 'custom' || timeRange === 'all';
-    const sampled = downsampleChartPoints(filteredHistoryPoints, 72);
+    const sampled = downsampleChartPoints(consolidatedDisplayPoints, 72);
     return sampled.map((pt) => ({
       ...pt,
       shortLabel: includeDate
@@ -439,11 +459,11 @@ export const HistoricalReportsView: React.FC<HistoricalReportsViewProps> = ({
         second: '2-digit',
       }),
     }));
-  }, [filteredHistoryPoints, timeRange]);
+  }, [consolidatedDisplayPoints, timeRange]);
 
   const consolidatedStats = useMemo(() => {
     const calc = (key: ConsolidatedSeriesKey) => {
-      const nums = filteredHistoryPoints
+      const nums = consolidatedDisplayPoints
         .map((p) => p[key])
         .filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
       if (nums.length === 0) {
@@ -467,7 +487,7 @@ export const HistoricalReportsView: React.FC<HistoricalReportsViewProps> = ({
       co: calc('co'),
       pm25: calc('pm25'),
     };
-  }, [filteredHistoryPoints]);
+  }, [consolidatedDisplayPoints]);
 
   const fullSeries = useMemo(() => {
     if (!customRangeValidation.valid) return [];
@@ -647,10 +667,18 @@ export const HistoricalReportsView: React.FC<HistoricalReportsViewProps> = ({
         : 'text-amber-400',
     }));
 
-    return [...fromEvents, ...fromAlerts]
+    const local = (labAlerts ?? []).flatMap(alert => alert.documentation ? [{
+      id: `lab-${alert.id}`, sortTs: alert.sample.time,
+      fechaHora: new Date(alert.sample.time).toLocaleString('es-CL'),
+      variable: alert.documentation.text, sector: 'Laboratorio local',
+      valor: alert.details.join(' · '), umbral: alert.level,
+      dictamen: alert.closed ? 'Resuelta' : 'Pendiente de resolución',
+      tone: alert.closed ? 'text-emerald-400' : 'text-amber-400',
+    }] : []);
+    return [...fromEvents, ...fromAlerts, ...local]
       .sort((a, b) => b.sortTs - a.sortTs)
       .slice(0, 50);
-  }, [alertEvents, alerts]);
+  }, [alertEvents, alerts, labAlerts]);
 
   const exportSampleCount =
     chartMode === 'consolidated' ? filteredHistoryPoints.length : fullSeries.length;
@@ -665,8 +693,8 @@ export const HistoricalReportsView: React.FC<HistoricalReportsViewProps> = ({
     setIsExportingCsv(true);
     soundAlert.playFeedbackBeep();
     try {
-      const safeDeviceId = activeDeviceId || 'sin_dispositivo';
-      const sectorName = currentSite.activeSectors?.[0]?.name || activeDeviceName || 'Sector Minero';
+      const safeDeviceId = localHistory ? 'laboratorio-local' : activeDeviceId || 'sin_dispositivo';
+      const sectorName = localHistory ? 'Laboratorio local' : currentSite.activeSectors?.[0]?.name || activeDeviceName || 'Sector Minero';
       const rawCsvContent =
         chartMode === 'consolidated'
           ? await buildConsolidatedCsvContentAsync({
@@ -752,6 +780,14 @@ export const HistoricalReportsView: React.FC<HistoricalReportsViewProps> = ({
 
   return (
     <div className="space-y-6">
+      <label className="inline-flex items-center gap-2 text-sm">
+        Fuente del gráfico
+        <select className="rounded border bg-slate-900 px-2 py-1 text-white" value={localHistory ? 'local' : 'firebase'}
+          onChange={event => { setHistorySource(event.target.value === 'local' ? 'local' : 'firebase'); setHoveredConsolidatedIdx(null); }}>
+          <option value="local">Laboratorio local {labConnected ? '· En vivo' : ''}</option>
+          <option value="firebase">Firebase</option>
+        </select>
+      </label>
       <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-4 sm:p-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="min-w-0">
@@ -760,7 +796,7 @@ export const HistoricalReportsView: React.FC<HistoricalReportsViewProps> = ({
               <span className="break-words">Historial de Mediciones y Reportes Técnicos</span>
             </h1>
             <p className="text-xs text-slate-400 mt-1 break-words">
-              Serie histórica real persistida en Firebase RTDB (
+              {localHistory ? 'Mediciones del laboratorio guardadas en este navegador.' : <>Serie histórica real persistida en Firebase RTDB (
               <span className="font-mono break-all text-slate-300">
                 /historial_telemetria/{activeDeviceId || 'sin_dispositivo'}
               </span>
@@ -771,7 +807,7 @@ export const HistoricalReportsView: React.FC<HistoricalReportsViewProps> = ({
                   <span className="font-mono break-all text-cyan-300">/{BENCH_HISTORY_PATH}</span>
                 </>
               )}
-              ) y auditoría de eventos. Polvo óptico: sensor OPEN-SMART (estimación sin calibración oficial).
+              ) y auditoría de eventos.</>} Polvo óptico: sensor OPEN-SMART (estimación sin calibración oficial).
             </p>
           </div>
 
@@ -800,7 +836,7 @@ export const HistoricalReportsView: React.FC<HistoricalReportsViewProps> = ({
           )}
         </div>
 
-        {historyError && (
+        {!localHistory && historyError && (
           <div className="mt-4 p-3 bg-rose-950/75 border border-rose-800 text-rose-200 rounded-lg text-xs flex items-start gap-2">
             <Info className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
             <span className="break-words min-w-0">
@@ -809,7 +845,7 @@ export const HistoricalReportsView: React.FC<HistoricalReportsViewProps> = ({
           </div>
         )}
 
-        {historyTruncated && !historyError && (
+        {!localHistory && historyTruncated && !historyError && (
           <div className="mt-4 p-3 bg-amber-950/70 border border-amber-800 text-amber-200 rounded-lg text-xs flex items-start gap-2">
             <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
             <span className="break-words min-w-0">
@@ -818,7 +854,7 @@ export const HistoricalReportsView: React.FC<HistoricalReportsViewProps> = ({
           </div>
         )}
 
-        {isHistoryLoading && (
+        {!localHistory && isHistoryLoading && (
           <div className="mt-4 p-2.5 bg-cyan-950/40 border border-cyan-800/50 text-cyan-200 rounded-lg text-xs flex items-center gap-2">
             <Info className="w-4 h-4 text-cyan-400 shrink-0" />
             <span>Sincronizando historial de mediciones desde Firebase RTDB...</span>
@@ -960,10 +996,10 @@ export const HistoricalReportsView: React.FC<HistoricalReportsViewProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800/80">
             <div className="min-w-0">
               <span className="text-xs uppercase tracking-wider text-cyan-400 block font-bold">
-                Gráfico Consolidado de Mediciones ({filteredHistoryPoints.length} muestras reales en Firebase)
+                Gráfico Consolidado de Mediciones ({filteredHistoryPoints.length} muestras · {localHistory ? 'Laboratorio local' : 'Firebase'})
               </span>
               <p className="text-xs text-slate-400 mt-0.5 break-words">
-                Dispositivo: <strong className="text-white">{activeDeviceName}</strong> · Comparativa normalizada (0–100% por rango observado) de Temperatura, Humedad, Gas MQ-2 y Polvo PM2.5.
+                Dispositivo: <strong className="text-white">{localHistory ? 'Laboratorio local' : activeDeviceName}</strong> · Comparativa normalizada (0–100% por rango observado) de Temperatura, Humedad, Gas MQ-2 y {localHistory ? 'PM2.5 simulado a partir del MQ-2' : 'Polvo PM2.5'}.
               </p>
             </div>
 
@@ -1000,7 +1036,7 @@ export const HistoricalReportsView: React.FC<HistoricalReportsViewProps> = ({
                         className="w-2.5 h-2.5 rounded-full shrink-0"
                         style={{ backgroundColor: meta.color }}
                       />
-                      {meta.shortLabel}
+                      {localHistory && meta.key === 'pm25' ? 'PM2.5 · Simulado' : meta.shortLabel}
                     </span>
                     <span className="text-[10px] font-mono text-slate-400">
                       {isEnabled ? 'Visible' : 'Oculta'}
@@ -1056,7 +1092,7 @@ export const HistoricalReportsView: React.FC<HistoricalReportsViewProps> = ({
                         className="w-2 h-2 rounded-full"
                         style={{ backgroundColor: meta.color }}
                       />
-                      <span className="text-slate-400">{meta.shortLabel}:</span>
+                      <span className="text-slate-400">{localHistory && meta.key === 'pm25' ? 'PM2.5 · Simulado' : meta.shortLabel}:</span>
                       <strong className="text-white">
                         {typeof val === 'number' ? val.toFixed(1) : '--'} {meta.unit}
                       </strong>
@@ -1198,7 +1234,7 @@ export const HistoricalReportsView: React.FC<HistoricalReportsViewProps> = ({
                 <Info className="w-4 h-4 text-cyan-400 shrink-0" />
                 <span>
                   <strong>Sin muestras suficientes en la ventana ({timeRange}):</strong> Selecciona{' '}
-                  <strong>Todo</strong> para cargar todo el historial almacenado en Firebase RTDB.
+                  <strong>Todo</strong> para cargar todo el historial de la fuente seleccionada.
                 </span>
               </div>
               {timeRange !== 'all' && (
@@ -1215,7 +1251,7 @@ export const HistoricalReportsView: React.FC<HistoricalReportsViewProps> = ({
             <div className="p-2.5 bg-emerald-950/20 rounded-lg border border-emerald-800/40 text-xs text-emerald-300 flex items-center gap-2">
               <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
               <span>
-                Gráfico consolidado generado con {filteredHistoryPoints.length} registros reales desde Firebase RTDB. Pasa el cursor o toca sobre la curva para inspeccionar los valores exactos de cada sensor.
+                Gráfico consolidado generado con {filteredHistoryPoints.length} registros de {localHistory ? 'laboratorio local' : 'Firebase RTDB'}. Pasa el cursor o toca sobre la curva para inspeccionar los valores exactos de cada sensor.
               </span>
             </div>
           )}
@@ -1372,6 +1408,8 @@ export const HistoricalReportsView: React.FC<HistoricalReportsViewProps> = ({
           </div>
         </div>
       )}
+
+      {labSamples && showChartCard && <LabMeasurements samples={labSamples} />}
 
       {showAuditTable && (
         <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-4 sm:p-6 space-y-4">

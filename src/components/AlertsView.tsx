@@ -1,3 +1,5 @@
+import { LabAlerts } from './LabRecords';
+import type { LabAlert } from '../services/labLog';
 import React, { useState } from 'react';
 import { 
   AlertTriangle, 
@@ -54,6 +56,10 @@ import { getTodayIsoDate, validateDateRange } from '../utils/dateRange';
 import { signCsvExportWithIntegritySeal } from '../utils/securityCompliance';
 
 interface AlertsViewProps {
+  labAlerts?: LabAlert[];
+  onDocumentLab?: (id: string, text: string) => void;
+  canResolveLab?: boolean;
+  onResolveLab?: (id: string, note: string) => void;
   alerts: SafetyAlert[];
   preventiveNotices?: { id: string; device: string; sector: string; variable: string; value: number; threshold: number; unit: string }[];
   devices?: SensorDevice[];
@@ -70,6 +76,10 @@ interface AlertsViewProps {
 
 export const AlertsView: React.FC<AlertsViewProps> = ({
   alerts,
+  labAlerts,
+  onDocumentLab,
+  canResolveLab,
+  onResolveLab,
   preventiveNotices = [],
   devices = [],
   currentUser,
@@ -140,7 +150,25 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
   // Combine hardware alarm records with web-documented alert resolutions
   const esp32AuditRecords: AlarmAuditRecord[] = extractAlarmAuditRecords(devices);
   const webBitacoraAuditRecords: AlarmAuditRecord[] = buildAuditRecordsFromAlerts(alerts);
-  const allAuditRecords: AlarmAuditRecord[] = [...webBitacoraAuditRecords, ...esp32AuditRecords].sort(
+  const localAuditRecords: AlarmAuditRecord[] = (labAlerts ?? []).flatMap(alert => {
+    const doc = alert.documentation;
+    if (!doc) return [];
+    const { time, data } = alert.sample;
+    const timestamp = new Date(time);
+    return [{
+      id: alert.id, deviceId: data.nodeId || 'laboratorio-local', deviceName: 'Laboratorio local',
+      fecha: timestamp.toLocaleDateString('es-CL'), hora: timestamp.toLocaleTimeString('es-CL'),
+      origen: 'LABORATORIO_LOCAL', descripcion: `${doc.text} · Documentada por ${doc.by} el ${new Date(doc.time).toLocaleString('es-CL')}`,
+      co: data.mq2, pm25: data.pm25 ?? 0, temperatura: data.temperature ?? 0, humedad: data.humidity ?? 0,
+      via: data.source === 'gateway' ? 'GATEWAY_ESPNOW' : 'NODO_DIRECTO',
+      timestampServer: time, metricSummary: alert.details.join(' · '),
+      correctiveActions: alert.closed?.note, resolvedBy: alert.closed?.by,
+      sourceKind: 'laboratorio_local' as const,
+      alertTitle: `Alerta ${alert.level} · Laboratorio local`,
+      closingTitle: alert.closed ? 'Alerta resuelta' : 'Pendiente de resolución',
+    }];
+  });
+  const allAuditRecords: AlarmAuditRecord[] = [...localAuditRecords, ...webBitacoraAuditRecords, ...esp32AuditRecords].sort(
     (a, b) => (b.timestampServer || 0) - (a.timestampServer || 0)
   );
 
@@ -305,12 +333,12 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
         rec.fecha,
         rec.hora,
         rec.origen,
-        rec.sourceKind === 'bitacora_web' ? (rec.metricSummary || '-') : rec.co,
-        rec.sourceKind === 'bitacora_web' ? '-' : rec.pm25,
-        rec.sourceKind === 'bitacora_web' ? '-' : rec.temperatura,
-        rec.sourceKind === 'bitacora_web' ? '-' : rec.humedad,
+        (rec.sourceKind === 'bitacora_web' || rec.sourceKind === 'laboratorio_local') ? (rec.metricSummary || '-') : rec.co,
+        (rec.sourceKind === 'bitacora_web' || rec.sourceKind === 'laboratorio_local') ? '-' : rec.pm25,
+        (rec.sourceKind === 'bitacora_web' || rec.sourceKind === 'laboratorio_local') ? '-' : rec.temperatura,
+        (rec.sourceKind === 'bitacora_web' || rec.sourceKind === 'laboratorio_local') ? '-' : rec.humedad,
         rec.via || 'WIFI_DIRECTO',
-        `"${cleanDesc}"`
+        `"${cleanDesc.replace(/"/g, '""')}"`
       ];
       csvRows.push(row.join(';'));
     });
@@ -555,6 +583,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
          ============================================================== */}
       {effectiveSubTab === 'alertas_activas' && (
         <div className="space-y-6">
+          {labAlerts && <LabAlerts alerts={labAlerts} canResolve={canResolveLab && !isOperadorReadOnly} onResolve={isOperadorReadOnly ? undefined : onResolveLab} />}
           {/* Severity Count Cards */}
           {showSummaryCards && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -992,6 +1021,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
          ============================================================== */}
       {effectiveSubTab === 'auditoria_rtdb' && (
         <div className="space-y-5 animate-in fade-in">
+          {labAlerts && <LabAlerts alerts={labAlerts} audit onDocument={isOperadorReadOnly ? undefined : onDocumentLab} />}
           
           {/* Auditoría Header & Export Bar */}
           <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xl">
@@ -1085,6 +1115,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                   className="px-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-300 focus:outline-none focus:border-cyan-500"
                 >
                   <option value="all">Todos los orígenes ({allAuditRecords.length})</option>
+                  <option value="LABORATORIO_LOCAL">Laboratorio local</option>
                   <option value="BITACORA_EMERGENCIA_REAL">Bitácora: Emergencia Real</option>
                   <option value="BITACORA_SIMULACRO">Bitácora: Simulacro</option>
                   <option value="BITACORA_FALSA_ALARMA">Bitácora: Falsa Alarma / Sensor</option>
@@ -1171,7 +1202,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                 <div className="xl:hidden divide-y divide-slate-800/70">
                   {filteredAuditRecords.map((rec) => {
                     const isNatural = rec.origen.includes('NATURAL') || rec.origen.includes('EMERGENCIA_REAL');
-                    const isWeb = rec.sourceKind === 'bitacora_web';
+                    const isWeb = (rec.sourceKind === 'bitacora_web' || rec.sourceKind === 'laboratorio_local');
                     return (
                       <div
                         key={`card-${rec.sourceKind || 'esp'}-${rec.deviceId}-${rec.id}`}
@@ -1283,7 +1314,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                     <tbody className="divide-y divide-slate-800/60">
                       {filteredAuditRecords.map((rec) => {
                         const isNatural = rec.origen.includes('NATURAL') || rec.origen.includes('EMERGENCIA_REAL');
-                        const isWeb = rec.sourceKind === 'bitacora_web';
+                        const isWeb = (rec.sourceKind === 'bitacora_web' || rec.sourceKind === 'laboratorio_local');
                         return (
                           <tr key={`${rec.sourceKind || 'esp'}-${rec.deviceId}-${rec.id}`} className="hover:bg-slate-800/40 transition-colors align-top">
                             <td className="py-3 px-3.5 whitespace-nowrap">
@@ -1698,7 +1729,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                         </td>
                         <td className="p-2 font-mono text-[10px]">{r.origen}</td>
                         <td className="p-2 font-mono text-[10px]">
-                          {r.sourceKind === 'bitacora_web'
+                          {(r.sourceKind === 'bitacora_web' || r.sourceKind === 'laboratorio_local')
                             ? r.metricSummary || '-'
                             : `CO: ${r.co} ADC | PM2.5: ${r.pm25} µg/m³ | ${r.temperatura}°C | ${r.humedad}%`}
                         </td>

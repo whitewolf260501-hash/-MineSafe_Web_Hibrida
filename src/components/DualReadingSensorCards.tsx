@@ -1,4 +1,5 @@
 import { deviceReadings, aggregateStates, demoThresholdLevel, demoThresholdLabels, type ReadingState } from '../services/readingState';
+import { usbDemoPm25, type LiveUsbReadings } from '../services/gatewayUsb';
 import { alertEngine } from '../services/alertEngine';
 import React from 'react';
 import { 
@@ -21,7 +22,10 @@ import {
 } from 'lucide-react';
 import { SensorDevice, TelemetryVariable } from '../types';
 
+const localMetricKeys = { temp: 'temperature', hum: 'humidity', co: 'mq2' } as const;
+
 interface DualReadingSensorCardsProps {
+  liveUsbReadings?: LiveUsbReadings | null;
   device: SensorDevice;
   isSuperAdmin?: boolean;
   quickVariables?: TelemetryVariable[];
@@ -33,6 +37,7 @@ interface DualReadingSensorCardsProps {
 
 export const DualReadingSensorCards: React.FC<DualReadingSensorCardsProps> = ({
   device,
+  liveUsbReadings,
   isSuperAdmin = false,
   quickVariables = [],
   showDiagnosticRow = true,
@@ -126,10 +131,12 @@ export const DualReadingSensorCards: React.FC<DualReadingSensorCardsProps> = ({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {showQuickCore && <span className="rounded-lg border border-cyan-800 px-2.5 py-1 text-[11px] text-cyan-300">
+            Lectura rápida · {liveUsbReadings ? 'Laboratorio local' : 'Firebase'}
+          </span>}
           <span className="text-[11px] font-semibold text-cyan-300 bg-cyan-950 px-2.5 py-1 rounded-lg border border-cyan-800">
-            {isSuperAdmin
-              ? `Dispositivo: ${device.name} (${device.id})`
-              : `${device.sectorName || 'Sector Principal'} · ${device.name}`}
+            {[device.siteName, device.sectorName || 'Sector sin asignar',
+              isSuperAdmin ? `${device.name} (${device.id})` : device.name].filter(Boolean).join(' · ')}
           </span>
           {device.isBenchTelemetry && (
             <span className="text-[11px] font-mono text-amber-200 bg-amber-950/70 px-2.5 py-1 rounded-lg border border-amber-700/60">
@@ -333,7 +340,7 @@ export const DualReadingSensorCards: React.FC<DualReadingSensorCardsProps> = ({
             ? [
                 {
                   id: 'temp',
-                  title: 'TEMPERATURA AMBIENTE',
+                  title: 'DHT11 — Temperatura',
                   value: !isOnline || tempFault ? '--' : (tempVar?.value ?? tempVal ?? '--'),
                   unit: '°C',
                   trendLabel: !isOnline ? 'Sin señal' : tempVar?.trend === 'alza critica' ? 'Alza Crítica' : 'Estable',
@@ -344,7 +351,7 @@ export const DualReadingSensorCards: React.FC<DualReadingSensorCardsProps> = ({
                 },
                 {
                   id: 'hum',
-                  title: 'HUMEDAD RELATIVA',
+                  title: 'DHT11 — Humedad',
                   value: !isOnline || humFault ? '--' : (humVar?.value ?? humVal ?? '--'),
                   unit: '%',
                   trendLabel: !isOnline ? 'Sin señal' : 'Estable',
@@ -355,7 +362,7 @@ export const DualReadingSensorCards: React.FC<DualReadingSensorCardsProps> = ({
                 },
                 {
                   id: 'co',
-                  title: 'GASES / CO (MQ-2 ADC)',
+                  title: 'MQ-2 — Gas (ADC)',
                   value: !isOnline || coFault ? '--' : (coVal ?? gasVar?.value ?? '--'),
                   unit: 'ADC',
                   trendLabel: !isOnline
@@ -392,7 +399,7 @@ export const DualReadingSensorCards: React.FC<DualReadingSensorCardsProps> = ({
                 },
                 {
                   id: 'pm25',
-                  title: demoPM25 !== undefined ? 'PM2.5 · DEMO' : 'PM2.5 (ÚLTIMO VALOR POSITIVO)',
+                  title: demoPM25 !== undefined ? 'PM2.5 · DEMO' : 'PM2.5 — Partículas (estimación)',
                   value: demoPM25 !== undefined ? demoPM25.toFixed(1) : pmDisplay ? pmDisplay.value : '--',
                   unit: demoPM25 !== undefined || pmDisplay ? 'µg/m³' : '',
                   trendLabel: !isOnline
@@ -457,6 +464,30 @@ export const DualReadingSensorCards: React.FC<DualReadingSensorCardsProps> = ({
             : []),
         ];
 
+        const visibleCards = quickCards.map(card => {
+          if (!liveUsbReadings) return { ...card, local: false };
+          if (card.id === 'pm25') {
+            const gas = liveUsbReadings.readings.find(reading => reading.key === 'mq2');
+            const value = usbDemoPm25(gas?.value ?? null);
+            return {
+              ...card, local: true, title: 'PM2.5 · Simulado', value: value?.toFixed(1) ?? '--', unit: 'µg/m³',
+              trendLabel: value === null ? 'Sin lectura de MQ-2' : 'Calculado a partir del MQ-2',
+              isAlertTrend: false, statusLabel: value === null ? 'Sin datos' : 'Simulado',
+              statusTone: value === null ? 'desconectado' : 'normal',
+            };
+          }
+          const key = localMetricKeys[card.id as keyof typeof localMetricKeys];
+          if (!key) return { ...card, local: false };
+          const reading = liveUsbReadings.readings.find(item => item.key === key);
+          const level = reading?.level ?? 'sin_datos';
+          return {
+            ...card, local: true, value: reading?.value ?? '--', isAlertTrend: false,
+            trendLabel: reading?.value == null ? 'Sin datos del dispositivo' :
+              liveUsbReadings.simulatedChannels?.includes(key) ? 'Simulado · Laboratorio local' : 'Laboratorio local',
+            statusLabel: demoThresholdLabels[level], statusTone: level === 'sin_datos' ? 'desconectado' : level,
+          };
+        });
+
         const o2Val = isOnline && typeof device.metrics?.o2 === 'number' && device.metrics.o2 > 0 ? device.metrics.o2 : null;
         const noiseVal = isOnline && typeof device.metrics?.ruido === 'number' && device.metrics.ruido > 0 ? device.metrics.ruido : null;
 
@@ -472,7 +503,7 @@ export const DualReadingSensorCards: React.FC<DualReadingSensorCardsProps> = ({
                   : 'sm:grid-cols-2'
               }`}
             >
-              {quickCards.map((card) => (
+              {visibleCards.map((card) => (
                 <div
                   key={card.id}
                   className="rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-cyan-500/50 transition-all p-4 flex flex-col justify-between shadow-md"
@@ -493,7 +524,7 @@ export const DualReadingSensorCards: React.FC<DualReadingSensorCardsProps> = ({
                       </span>
                       <span className="text-xs font-semibold text-cyan-300">{card.unit}</span>
                     </div>
-                    {card.id === 'pm25' && demoPM25 !== undefined ? null : card.id === 'pm25' ? (
+                    {!card.local && card.id === 'pm25' && demoPM25 !== undefined ? null : !card.local && card.id === 'pm25' ? (
                       <div className="mt-1 text-[11px] font-semibold text-amber-400" title={pmValid && pmVal === 0 ? 'El reporte actual del firmware es cero; se conserva el último valor positivo.' : 'Estimación experimental del sensor'}>
                         {pmCurrentPositive ? 'Reporte actual' : 'Último positivo · en espera de otro'}
                       </div>
@@ -514,7 +545,7 @@ export const DualReadingSensorCards: React.FC<DualReadingSensorCardsProps> = ({
                   </div>
 
                   <div className="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px]">
-                    <span className="text-slate-500">{card.id === 'pm25' ? (demoPM25 !== undefined ? 'Escenario de prueba' : pmDisplay ? `Medición: ${new Date(pmDisplay.time).toLocaleString('es-CL')}` : 'Sin valor previo') : `Última act.: ${device.lastPing || 'en vivo'}`}</span>
+                    <span className="text-slate-500">{card.local && liveUsbReadings ? `Actualizado: ${new Date(liveUsbReadings.receivedAt).toLocaleTimeString('es-CL')}` : card.id === 'pm25' ? (demoPM25 !== undefined ? 'Escenario de prueba' : pmDisplay ? `Medición: ${new Date(pmDisplay.time).toLocaleString('es-CL')}` : 'Sin valor previo') : `Última act.: ${device.lastPing || 'en vivo'}`}</span>
                     <span
                       className={`font-bold ${
                         card.statusTone === 'critico'

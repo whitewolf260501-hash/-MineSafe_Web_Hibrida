@@ -1,5 +1,5 @@
 import { alertEngine } from '../src/services/alertEngine';
-import { SensorDevice, DeviceThresholdsConfig } from '../src/types';
+import { SensorDevice, DeviceThresholdsConfig, SafetyAlert } from '../src/types';
 
 const testConfig: DeviceThresholdsConfig = {
   dispositivo_id: 'device_TEST_01',
@@ -131,12 +131,22 @@ const resCrit = alertEngine.processDeviceTelemetry(critDev);
 assert(resCrit.highestSeverity === 'critico', '5. Detección de nivel Crítico');
 assert(resCrit.newEvents.length === 1 && resCrit.newEvents[0].nivel === 'critico', '5.1 Evento emitido por escalamiento a crítico');
 
-// Test 6: Mecanismo de Recuperación (temperatura baja a 22°C < 26°C preventivo)
+// Test 6: La lectura se normaliza y el incidente crítico requiere resolución.
 const recDev = createMockDevice({ rawTemp: 22 });
 const resRec = alertEngine.processDeviceTelemetry(recDev);
 assert(resRec.highestSeverity === 'normal', '6. Vuelta a la normalidad detectada');
-assert(resRec.recoveredEvents.length === 1, '6.1 Se emitió evento de recuperación');
-assert(resRec.recoveredEvents[0].estado === 'recuperada', '6.2 El estado se marca como recuperada');
+assert(resRec.recoveredEvents.length === 0, '6.1 La recuperación no cierra un incidente crítico');
+const pendingCritical = alertEngine.getActiveIncidentsSnapshot().find(incident => incident.severity === 'critico');
+assert(pendingCritical?.id === resCrit.newEvents[0].id, '6.2 Sigue activo el mismo incidente crítico');
+const editedConfig = {
+  ...testConfig,
+  temperatura: { ...testConfig.temperatura, preventivo: 45, advertencia: 50, critico: 55 },
+};
+const afterConfigEdit = alertEngine.processDeviceTelemetry(critDev, editedConfig);
+assert(afterConfigEdit.highestSeverity === 'normal' && afterConfigEdit.recoveredEvents.length === 0,
+  '6.3 Editar los límites cambia el nivel de lectura sin cerrar la alerta crítica');
+alertEngine.syncExistingActiveAlerts([{ id: resCrit.newEvents[0].id, resolved: true } as SafetyAlert]);
+assert(!alertEngine.getActiveIncidentsSnapshot().some(incident => incident.id === resCrit.newEvents[0].id), '6.4 La resolución elimina el incidente crítico');
 
 // Test 7: Protección contra lecturas falsas de dispositivos desconectados
 const discDev = createMockDevice({ status: 'desconectado', rawCO: 4095, rawPM25: 4095 });
